@@ -8,7 +8,7 @@ import { PAGE, PortraitPhoto } from './base-parts';
  *  regenerated at exact A4 0.707 ±1% with width ≥1588 before final verify).
  *  Art = single flattened raster. No SVG redraw of deity/panel/border.
  */
-export function T3Template({ data, accent = '#8A5A30' }: { data: Biodata; accent?: string }) {
+export function T3Template({ data, accent = '#8A5A30', lazyArtwork = false }: { data: Biodata; accent?: string; lazyArtwork?: boolean }) {
   const l = labelsFor(data.docLocale);
   const b = buildSections(data);
   // Measured: photo rect opening (543,136,678,333) w135 h197; deity panel (350,60,520,310);
@@ -21,7 +21,7 @@ export function T3Template({ data, accent = '#8A5A30' }: { data: Biodata; accent
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: '#F0E6CC', color: '#3A2416', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontSize: 14, lineHeight: 1.36 }}>
       {/* Decorative parchment background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_9372ce8f.jpg" alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
+      <img src="/Design Template/image_9372ce8f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: rectangular opening (drawn wood-texture frame) */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F3E4D0" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, border: '2px solid #C2963F', boxShadow: 'inset 0 0 0 1px #F0E6CC', overflow: 'hidden' }} />

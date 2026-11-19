@@ -21,7 +21,7 @@ export async function renderOrderPdf(token: string, revision: number): Promise<B
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    const response = await page.goto(target, { waitUntil: 'networkidle', timeout: 30_000 });
+    const response = await page.goto(target, { waitUntil: 'load', timeout: 30_000 });
     if (!response || !response.ok()) {
       throw new Error(`Print page returned ${response?.status() ?? 'no response'}`);
     }

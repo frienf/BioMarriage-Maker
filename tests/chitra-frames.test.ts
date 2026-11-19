@@ -42,6 +42,65 @@ test('vaibhav-lakshmi is registered with the existing Lakshmi motif and chamfere
   assert.equal(frame.plate, undefined);
 });
 
+test('diya-circular has its own Om Chitra frame and separate print and preview copies', async () => {
+  const frame = CHITRA_FRAMES['diya-circular'];
+  const template = TEMPLATES.find((t) => t.slug === 'diya-circular');
+  assert.ok(frame);
+  assert.ok(template);
+  assert.equal(frame.motif, 'om');
+  assert.equal(frame.slot.shape, 'oval');
+  assert.equal(template.layout, 'chitra');
+  assert.equal(template.collection, 'devotional');
+  assert.deepEqual(template.docLocales, ['en', 'hi', 'mr']);
+  assert.equal(template.pricePaise, 4900);
+  assert.equal(template.pages, 1);
+  const print = await sharp(file('assets/frames/diya-circular.jpg')).metadata();
+  const preview = await sharp(file('public/frames/diya-circular.jpg')).metadata();
+  assert.deepEqual([print.width, print.height], [1588, 2246]);
+  assert.equal(preview.width, 600);
+});
+
+test('saraswati-pustak is a separate devotional Chitra frame with a white rectangular portrait opening', async () => {
+  const frame = CHITRA_FRAMES['saraswati-pustak'];
+  const template = TEMPLATES.find((t) => t.slug === 'saraswati-pustak');
+  assert.ok(frame);
+  assert.ok(template);
+  assert.equal(frame.motif, 'saraswati');
+  assert.equal(frame.slot.shape, 'rect');
+  assert.equal(frame.plate, undefined);
+  assert.equal(slotSpacer(frame), null);
+  assert.equal(template.layout, 'chitra');
+  assert.equal(template.collection, 'devotional');
+  assert.deepEqual(template.docLocales, ['en', 'hi', 'mr']);
+  assert.equal(template.pricePaise, 4900);
+  assert.equal(template.pages, 1);
+  assert.ok(contrast(frame.paper, frame.accent) >= 4.5);
+  assert.ok(contrast(frame.paper, frame.ink) >= 7);
+  const print = await sharp(file('assets/frames/saraswati-pustak.jpg')).metadata();
+  const preview = await sharp(file('public/frames/saraswati-pustak.jpg')).metadata();
+  assert.deepEqual([print.width, print.height], [1588, 2246]);
+  assert.equal(preview.width, 600);
+  const opening = await sharp(file('assets/frames/saraswati-pustak.jpg'))
+    .extract({ left: 1320, top: 330, width: 1, height: 1 }).raw().toBuffer();
+  assert.ok([...opening].every((c) => c >= 240), 'photo opening must stay blank');
+});
+
+test('saraswati-pustak preserves a printable white edge and clears the generator mark', async () => {
+  const { data, info } = await sharp(file('assets/frames/saraswati-pustak.jpg')).raw().toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) => [...data.subarray((y * info.width + x) * info.channels, (y * info.width + x) * info.channels + 3)];
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (x >= 40 && x < info.width - 40 && y >= 40 && y < info.height - 40) continue;
+      assert.ok(at(x, y).every((c) => c >= 245), `art enters 20px print margin at ${x},${y}`);
+    }
+  }
+  for (let y = 1915; y < 2125; y += 4) {
+    for (let x = 1280; x < 1465; x += 4) {
+      assert.ok(at(x, y).every((c) => c >= 235), `generator mark remains at ${x},${y}`);
+    }
+  }
+});
+
 test('kanha uses the Krishna Chitra frame and is offered in all three languages', () => {
   const frame = CHITRA_FRAMES.kanha;
   const template = TEMPLATES.find((t) => t.slug === 'kanha');
@@ -306,4 +365,45 @@ test('portrait slots match the openings measured from the artwork', async () => 
       assert.ok(Math.abs(actual - measured) <= 3, `${slug}: ${edge} slot ${actual}, artwork ${measured}`);
     }
   }
+});
+
+test('durga-simha leaves the outer 20 CSS pixels free of artwork', async () => {
+  // Sample the 40-print-px safety band (20 CSS px) on all four sides.
+  for (const x of [0, 20, 38, 1549, 1570, 1587]) {
+    for (const y of [140, 600, 1123, 1700, 2245]) {
+      const { data } = await sharp(file('assets/frames/durga-simha.jpg'))
+        .extract({ left: x, top: Math.min(y, 2245), width: 1, height: 1 })
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      assert.ok(data[0] >= 245 && data[1] >= 245 && data[2] >= 245, `edge art at ${x},${y}`);
+    }
+  }
+  for (const y of [0, 40, 47, 2200, 2245]) {
+    const { data } = await sharp(file('assets/frames/durga-simha.jpg'))
+      .extract({ left: 700, top: y, width: 1, height: 1 })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assert.ok(data[0] >= 245 && data[1] >= 245 && data[2] >= 245, `edge art at 700,${y}`);
+  }
+});
+
+test('durga-simha uses the drawn inner opening and the Durga motif', () => {
+  const frame = CHITRA_FRAMES['durga-simha'];
+  const template = TEMPLATES.find((t) => t.slug === 'durga-simha');
+  assert.ok(frame);
+  assert.ok(template);
+  assert.equal(frame.motif, 'durga');
+  assert.equal(frame.slot.shape, 'path');
+  assert.ok(frame.slot.path?.endsWith('Z'));
+  assert.equal(frame.plate, undefined);
+  assert.equal(slotSpacer(frame), null);
+  assert.equal(template.layout, 'chitra');
+  assert.equal(template.collection, 'devotional');
+  assert.deepEqual(template.docLocales, ['en', 'hi', 'mr']);
+  assert.equal(template.pricePaise, 4900);
+  assert.equal(template.pages, 1);
+  assert.ok(contrast(frame.paper, frame.accent) >= 4.5);
+  assert.ok(contrast(frame.paper, frame.ink) >= 7);
 });

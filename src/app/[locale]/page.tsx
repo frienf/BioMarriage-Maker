@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { ScaledSheet, TemplateSheet } from '@/templates/render';
 import { sampleFor } from '@/templates/sample';
-import { TEMPLATES } from '@/templates/catalog';
+import { TEMPLATES, templateMetadata } from '@/templates/catalog';
 import type { DocLocale } from '@/lib/biodata';
 import { HomePageAnimations } from './page.client';
 
@@ -33,9 +33,10 @@ const _STYLE_BLURBS: Record<string, string> = {
 
 function _sheet(slug: string, locale: DocLocale, width: number) {
   const def = TEMPLATES.find((t) => t.slug === slug)!;
-  const data = { ...sampleFor(slug, locale), templateSlug: slug };
+  const metadata = templateMetadata(def, locale);
+  const data = sampleFor(slug, locale);
   return (
-    <ScaledSheet width={width} label={`${def.title} example`}>
+    <ScaledSheet width={width} label={`${metadata.title} example`}>
       <TemplateSheet data={data} accent={def.accent} instanceId={`home-${slug}`} />
     </ScaledSheet>
   );
@@ -55,7 +56,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <SiteHeader variant="dark" active="home" />
-      <HomePageAnimations _locale={locale as DocLocale} cheapest={cheapest} tiers={tiers} />
+      <HomePageAnimations locale={locale as DocLocale} cheapest={cheapest} tiers={tiers} />
       <SiteFooter />
     </>
   );

@@ -1,12 +1,19 @@
-PHASE 0 CONTRACT — durga-trishul (chitra, motif durga)
-Route: chitra (CHITRA_FRAMES + TEMPLATES row, no new component).
-Art rules: Trishul-with-Durga-face (R3), Sri Yantra (R5), borders (R6) untouched; sparkle rebuilt (R7); no redrawn iconography.
-Print margin: 20 CSS px from sheet edge; art scaled uniformly (~0.96-0.98); margin filled with deep maroon #4C000A (matches top border, cleaner than white).
-Text box: starts below torn-paper edge + 12-16 px; never crosses torn edge; clears gold border by 8px; header (invocation + kicker + name) centered under Trishul.
-Oval opening: inside innermost gold rim of ornate frame (top-right); moulding measured from frame reach; photo covers opening fully (no beige hairline at 400%).
-Colours: paper warm cream #FEF9E5, maroon panel #4C000A, accent gold/brown from Trishul, ink dark brown #2B2116; contrast ratios reported (accent ≥4.5:1, ink ≥7:1 vs cream).
-Fonts: DEV_THEMES durga (rozha/martel); invocation 'ॐ दुं दुर्गायै नमः'; locales en/hi/mr; Devanagari digits for mr.
-Scale/upscale: uniform Lanczos; source 864x1232 → 1588x2246 (or 1240x1754 print); report softness at 200% before continuing.
-No stretch; art outside public/ (assets/frames/); preview at public/frames/; 600px preview; no loading='lazy'; no SVG <pattern>.
-Verification: all locale/photo/no-photo × 3 loads; scrollHeight 1123; sparkle 400% clean; margin ≥20px; overlay 50% vs reference within 1.5px.
-Stop conditions: missing recon file; duplicate art; sparkle unrebuildable; R8 softness; torn edge/text conflict; fit fails at size 14.
+# PHASE 0 Contract — balaji-murti chitra template
+
+## Numeric rules honoured (from the repo spec, in my own words)
+
+1. Source art is 864×1232 px (ratio 0.7013, 0.81% off A4, ~105 dpi). Scale uniformly only; never stretch. Reach A4 ratio by margin on a white 1588×2246 canvas. Outermost drawn pixel clears ≥20 CSS px (40 print px) from every sheet edge.
+2. Slot = inside of the innermost gold rim of the deep-red oval opening, measured on the print copy at 4× zoom (2 print px = 1 CSS px).
+3. Moulding = largest reach of the ornate rim toward the text (left and below the opening), measured at 4×. Drives slotSpacer and text.top.
+4. Text box sides sit inside the innermost leaf-border tips, ≥8 CSS px clear of all ornaments.
+5. Home-inkjet margin: ≥20 CSS px from every sheet edge, filled with pure white. No art within 20 px of the paper edge.
+6. Colours sampled from the art. Accent ≥4.5:1 vs paper; ink ≥7:1 vs paper. No hue not present in the art.
+7. Motif 'balaji' reused as-is from DEV_THEMES (invocation ॥ ॐ नमो वेंकटेशाय ॥, fonts from the theme). No hard-coded Georgia or unloaded fonts.
+8. Strategy A (preferred): text.top below the oval frame bottom + 16 CSS px; header (invocation + kicker + name) centres under the top symbol group. SlotSpacer clears the oval if it reaches into the box.
+9. Sparkle (bottom-right four-point logo) painted out via mirrored corner repair; verified clean at 400%. Balaji murti, top symbols, oval frame, leaf border: ART — never touched.
+10. One CHITRA_FRAMES row (key 'balaji-murti', motif 'balaji', shape 'oval', no plate) + one TEMPLATES row (collection 'devotional', layout 'chitra', locales ALL, price standard, pages 1) added at end of Chitra block. No existing row/frame/component edited.
+11. Print copy → assets/frames/balaji-murti.jpg (1588×2246); 600px preview → public/frames/balaji-murti.jpg. Nothing under public/ that is printable.
+12. Slot geometry measured at 4× on the print copy, never estimated, never copied from another frame.
+
+## Route
+Chitra route: one prepare-frames.ts entry, one CHITRA_FRAMES row, one TEMPLATES row, no new component/LayoutKind/TSX.

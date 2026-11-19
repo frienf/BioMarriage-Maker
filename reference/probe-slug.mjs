@@ -1,0 +1,10 @@
+const slug = process.argv[2] ?? 't1-lakshmi-elephants';
+const r = await fetch(`http://localhost:3000/print/sample/${slug}`);
+const t = await r.text();
+console.log('status', r.status);
+console.log('ready true:', t.includes('data-print-ready="true"'));
+const i = t.indexOf('data-print-ready');
+console.log('context:', JSON.stringify(t.slice(i - 60, i + 40)));
+const imgs = [...t.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+console.log('imgs', imgs.length);
+for (const s of imgs) console.log(' -', s.slice(0, 160));

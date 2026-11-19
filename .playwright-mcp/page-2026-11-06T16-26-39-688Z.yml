@@ -1,0 +1,50 @@
+- article [ref=e3]:
+  - figure [ref=e4]:
+    - img "Photo placeholder" [ref=e6]
+  - generic [ref=e7]:
+    - generic [ref=e8]:
+      - heading "Ananya Prakash Kulkarni" [level=1] [ref=e9]
+      - paragraph [ref=e10]: Senior Data Analyst, Pune
+    - generic [ref=e11]:
+      - generic [ref=e12]:
+        - heading "Personal details" [level=2] [ref=e13]
+        - generic [ref=e14]:
+          - generic [ref=e15]:
+            - term [ref=e16]: Date of birth
+            - definition [ref=e17]: 14 March 1997
+          - generic [ref=e18]:
+            - term [ref=e19]: Time of birth
+            - definition [ref=e20]: 6:40 am
+          - generic [ref=e21]:
+            - term [ref=e22]: Place of birth
+            - definition [ref=e23]: Pune
+          - generic [ref=e24]:
+            - term [ref=e25]: Height
+            - definition [ref=e26]: 5 ft 4 in
+          - generic [ref=e27]:
+            - term [ref=e28]: Religion
+            - definition [ref=e29]: Hindu
+          - generic [ref=e30]:
+            - term [ref=e31]: Mother tongue
+            - definition [ref=e32]: Marathi
+          - generic [ref=e33]:
+            - term [ref=e34]: Native place
+            - definition [ref=e35]: Satara, Maharashtra
+          - generic [ref=e36]:
+            - term [ref=e37]: Diet
+            - definition [ref=e38]: Vegetarian
+      - generic [ref=e39]:
+        - heading "About" [level=2] [ref=e40]
+        - paragraph [ref=e41]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+      - generic [ref=e42]:
+        - heading "Contact details" [level=2] [ref=e43]
+        - generic [ref=e44]:
+          - generic [ref=e45]:
+            - term [ref=e46]: Contact
+            - definition [ref=e47]: Prakash Kulkarni
+          - generic [ref=e48]:
+            - term [ref=e49]: Phone
+            - definition [ref=e50]: +91 98000 00010
+          - generic [ref=e51]:
+            - term [ref=e52]: Address
+            - definition [ref=e53]: Kothrud, Pune

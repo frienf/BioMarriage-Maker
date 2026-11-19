@@ -3,8 +3,8 @@
  *
  *   npm run frames
  *
- * For each frame: repair the generator sparkle with the mirror image of the
- * opposite corner, paint out any listed rectangles, crop to the paper, then fit
+ * For each frame: repair the generator sparkle with a mirrored corner or clean
+ * paper, paint out any listed rectangles, crop to the paper, then fit
  * into A4 without stretching. Writes two copies:
  *   assets/frames/<slug>.jpg  1588 x 2246, the print copy. Not public: only the
  *                             paid print page embeds it, as a data URI.
@@ -29,12 +29,18 @@ type Prep = {
   /** The sparkle's box. Unset (and no crop) means the bottom-right 80px corner;
    *  false skips the repair. */
   sparkle?: Box | false;
-  /** Feather the mirrored repair within its box, preserving the adjacent art. */
+  /** Clone intact paper instead of mirroring when the opposite corner has art. */
+  repairFrom?: { x: number; y: number };
+  /** Feather the repair within its box, preserving the adjacent art. */
   sparkleFeather?: number;
   /** PNG mask (same size as the sparkle box) restricting the mirrored paste
    *  to the sparkle's silhouette — for a sparkle bigger than the feathered box
    *  can safely cover. The mask's own alpha decides each pixel. */
   sparkleMask?: string;
+  /** Integer mirror axis for the sparkle patch (extract left = mirrorAbout - box.x - box.w + 1, then flop).
+   *  Use when the art is symmetric about an axis other than the image centreline (the 896 px-wide
+   *  sheet's corner pair flips about 896, not 895). */
+  mirrorAbout?: number;
   fills?: Array<Box & { colour: string }>;
   /** Optional pre-scale factor. When set, the art is scaled uniformly by this
    *  factor and centred on a paper-colour A4 canvas, so the outermost drawn
@@ -467,6 +473,218 @@ const FRAMES: Record<string, Prep> = {
     fillColour: { r: 255, g: 255, b: 255 },
     printSize: { w: 1588, h: 2246 },
     sharpen: true
+  },
+  // Shiva Ghanta (new chitra frame): cream parchment field framed by a continuous
+  // border of alternating golden bells and crescent moons, an arched gold portrait
+  // opening crowned by the crescent and third eye of Shiva, hanging temple bells on
+  // chains on both sides, and a large faint radiant sunburst watermark centred on
+  // the page. Source 896 x 1200 (ratio 0.7467, 5.6% off A4). Generator sparkle
+  // (four-point logo, bottom-right over the border; star core source x 821-851,
+  // y 1126-1157) painted out by mirroring the bottom-left corner; crescent,
+  // third-eye, hanging bells and sunburst untouched. Verified clean at 400%.
+  // Uniform scale 1506/896 on a pure white 1588 x 2246 canvas: art 1506 x 2017
+  // centred leaves 20.5 CSS px sides and 57 CSS px top/bottom (>= 20 CSS px rule).
+  // Lanczos + light unsharp; upscaled, not sharper.
+  'shiva-ghanta': {
+    src: 'image_a4365a6e.jpg',
+    sparkle: { x: 800, y: 1080, w: 96, h: 120 },
+    scale: 1506 / 896,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Garuda (new chitra frame, R1-R8): soft warm cream field inside an elegant
+  // continuous gold floral vine-and-lotus border (plus the filled band behind
+  // the top vine and a thin inner gold rule, all ART), a near-perfect circular
+  // gold photo frame with a beaded / petal rim centred near the top, crowned by
+  // a small seated golden goddess (Lakshmi) on a lotus with hanging temple
+  // bells on chains at either side, and a large faint forward-facing Garuda
+  // (eagle head, wings raised) inside a multi-layered lotus mandala centred
+  // behind the details. Source image_98002921.jpg (896 x 1200, ratio 0.7467,
+  // 5.6% off A4), referenced from reference/garuda.jpg and never committed.
+  // Generator sparkle (translucent four-point logo over the bottom-right corner
+  // scroll, global ~x 790-885, y 1085-1200) removed by compositing the flopped
+  // bottom-left corner through reference/garuda-sparkle-mask.png — the star's
+  // own connected components in the BL/BR pixel diff (d > 45, 3-channel sum),
+  // max-dilated 2 px and feathered with two box-blur passes, ramped to alpha;
+  // no other source pixel is replaced. Verified clean at 400%.
+  // Uniform scale 1504/896 = 1.6786 (0.9470 of A4 contain) on a pure white
+  // 1588 x 2246 canvas: the 2 px Lanczos bleed at the full-bleed art edge
+  // lands the outermost drawn pixel at >= 40 print px (20.0 CSS px) on EVERY
+  // side (the 42/42/116/116 even split survives the asymmetric bleed; larger
+  // scales leave 39 on one side). 56-58 CSS px top/bottom. Lanczos + light
+  // unsharp; upscaled, not sharper.
+  garuda: {
+    src: 'reference/garuda.jpg',
+    sparkle: { x: 736, y: 1000, w: 160, h: 200 },
+    sparkleMask: 'reference/garuda-sparkle-mask.png',
+    scale: 1504 / 896,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Saraswati Quill (new chitra frame, R1-R13): soft warm cream field inside a
+  // thin gold double line, teal outer border with peacock-feather corner motifs,
+  // an ink pot (kalamdan) with quill and lotus at the head, a multi-foil cusped
+  // gold arched portrait frame top-right over a cream opening, and a large faint
+  // geometric lotus watermark centred. Source 896 x 1200 (ratio 0.7467, 5.6% off
+  // A4). Generator sparkle (four-point logo, bottom-right over the peacock
+  // corner, glow x ~781-861, y ~1080-1167) painted out by feathered mirror of
+  // the bottom-left corner; verified clean at 400%. Uniform scale 1506/896 =
+  // 1.6808 on a pure white 1588 x 2246 canvas: side margins ~20.5 CSS px,
+  // top/bottom ~57 CSS px (>= 20 CSS px rule). Lanczos + light unsharp;
+  // upscaled, not sharper.
+  'saraswati-quill': {
+    src: 'reference/saraswati-quill.jpg',
+    sparkle: { x: 760, y: 1060, w: 136, h: 140 },
+    sparkleFeather: 8,
+    scale: 1506 / 896,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  'diya-circular': {
+    src: 'reference/diya-circular.jpg',
+    sparkle: { x: 782, y: 1098, w: 100, h: 90 },
+    sparkleFeather: 12,
+    scale: 1504 / 896,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // The generator's hamsa/4% mark sits on blank paper, while the opposite
+  // corner contains lotus art. Clone an intact paper patch instead of mirroring.
+  'saraswati-pustak': {
+    src: 'image_500d63f7.jpg',
+    sparkle: { x: 695, y: 1045, w: 145, h: 165 },
+    repairFrom: { x: 650, y: 650 },
+    sparkleFeather: 12,
+    scale: 1504 / 864,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Saraswati Hamsa (new chitra frame): soft warm cream field inside an elegant
+  // continuous gold floral scroll border on all four sides, a circular gold
+  // lotus-petal photo frame centred near the top crowned by a small Om symbol
+  // and quill, and a large faint swan (hamsa) inside a lotus mandala behind
+  // the details. Source 864 x 1232 (ratio 0.7013, 0.82% off A4). The generator
+  // sparkle (four-point logo, bottom-right over the border, glow ~x 788-836,
+  // y 1156-1206 source) is removed by a feathered mirror of the bottom-left
+  // corner; sacred art (Om+quill, circular frame, swan mandala, border)
+  // untouched; verify clean at 400%. All four borders run to the source edge,
+  // so the margin is pure white. Uniform scale 1508/864 = 1.7454 (Lanczos +
+  // light unsharp; upscaled, not sharper) centred on a pure white
+  // 1588 x 2246 canvas: ~20 CSS px sides, ~24 CSS px top/bottom (>= 20 CSS px
+  // rule; Lanczos bleed verified against jagannath-dark / durga-yantra which
+  // use the same scale on an 864 x 1232 source).
+  'saraswati-hamsa': {
+    src: 'reference/saraswati-hamsa.jpg',
+    sparkle: { x: 788, y: 1156, w: 48, h: 50 },
+    sparkleFeather: 8,
+    scale: 1508 / 864,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Durga Simha (new chitra frame, R1-R13): soft warm cream field inside a rich
+  // maroon temple-style border of continuous gold rope/bead bands, a golden
+  // Trishul with two full lotuses at the head, an ornate multi-foil cusped gold
+  // arch for the portrait top-right (carved pillars and base), short gold
+  // pillars in the bottom corners, and a faint Goddess Durga seated on her lion
+  // (her vahana) in the lower right. Source 864 x 1232 (ratio 0.7013, 0.82% off
+  // A4). Generator sparkle (translucent four-point logo over the bottom-right
+  // pillar base and border, source ~x 766-844, y 1131-1219) painted out by a
+  // feathered mirror of the bottom-left corner; verify clean at 400%. Uniform
+  // scale 1508/864 = 1.7454 (Lanczos + light unsharp; upscaled, not sharper) on
+  // a pure white 1588 x 2246 canvas: 20.0 CSS px sides, 24.0 CSS px top/bottom.
+  'durga-simha': {
+    src: 'reference/durga-simha.jpg',
+    sparkle: { x: 766, y: 1131, w: 78, h: 88 },
+    sparkleFeather: 12,
+    scale: 1508 / 864,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Raghuveer (new chitra frame, R1-R13): warm cream field inside a crimson
+  // double-rule border with side cartouches and a gold sunburst in each corner,
+  // four-armed Ram with bow and arrow in a gold sun at the head, jewelled oval
+  // portrait frame top right, large faint yantra watermark. Source 864 x 1232
+  // (page 792 x 1141, ratio 1.84% off A4, ~95 dpi). Cropped 2px inside the page
+  // edge to drop the backdrop and its shadow; no generator sparkle anywhere in
+  // the page, so `sparkle: false` leaves every corner exactly as drawn. The
+  // page's own top margin was 19 CSS px, so a uniform 1.955 scale on a pure
+  // white 1588 x 2246 canvas carries the A4 ratio by margin only and lifts the
+  // drawn border clear of the 20 CSS px print-safe margin on all four sides.
+  // Lanczos + light unsharp; upscaled, not sharper.
+  raghuveer: {
+    src: 'reference/raghuveer.jpg',
+    crop: { x: 43, y: 57, w: 788, h: 1137 },
+    sparkle: false,
+    scale: 1.955,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Balaji Murti (new chitra frame): soft warm cream field inside a continuous
+  // gold leaf border with corner chakra ornaments, the shankha-namam-chakra
+  // triad at the head, an ornate gold oval frame with deep red interior for the
+  // portrait top right, and a large faint standing Balaji murti watermark.
+  // Source 864 x 1232 (ratio 0.7013, 0.81% off A4, ~105 dpi). The generator
+  // sparkle (translucent four-point logo over the bottom-right corner chakra)
+  // is a large soft X; it is removed by pasting the flopped bottom-left corner
+  // through a star-shaped mask (reference/balaji-murti-sparkle-mask.png: the
+  // largest connected component of pixels differing between the two corners
+  // by d>16, dilated 2px, feathered 1.5px). Uniform scale
+  // 1490/864 = 1.7245 (Lanczos + light unsharp; upscaled, not sharper) on a
+  // pure white 1588 x 2246 canvas: outermost drawn pixel clears 24.5/30.5
+  // CSS px on every side with a strictly white outer 40-print-px band.
+  'balaji-murti': {
+    src: 'reference/balaji-murti.jpg',
+    sparkle: { x: 776, y: 1146, w: 56, h: 44 },
+    sparkleMask: 'reference/balaji-murti-sparkle-mask.png',
+    // 1490/864 = 1.7245 (Lanczos + light unsharp): the largest scale whose
+    // outer JPEG antialias stays a pure-white 40-print-px band on every
+    // side (1490/864 leaves zero pixels below 245 in the band; 1508/864
+    // let 1,881 230-248-level JPEG fringes sit at 19-20 CSS px).
+    scale: 1490 / 864,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
+  },
+  // Shri Chakra (new chitra frame, R1-R13): soft warm cream field framed by a
+  // dark navy stepped border with gold Celtic-knotwork bands and corner lotuses;
+  // a golden royal crown (mukut) with an intertwined garland at the head; a
+  // chamfered (octagonal) double-gold portrait frame top-right; and a large faint
+  // Sri Yantra (Shri Chakra) with bhupura gates, eight lotuses and forty-three
+  // triangles behind the details. Source image_dd5e0e78.jpg (896 x 1200, ratio
+  // 0.7467, 5.6% off A4, ~108 dpi); the source carries a 20-24 px off-white
+  // artefact border (lum 240-249) which is cropped away so the outermost drawn
+  // pixel is the border's gold outer line (crop 21,23,855,1154). Generator
+  // sparkle (four-point logo over the bottom-right corner lotus, source
+  // x ~800-868, y ~1110-1171) is removed by pasting the bottom-left corner
+  // flopped about the corner-pair flip axis 896 (not the image centreline 895 -
+  // the two corners flip about 896: mean abs diff 13.6 vs 21.8 at 895, measured
+  // on the star-free pixels) through the star silhouette
+  // (reference/shri-chakra-sparkle-mask.png, flop-diff vs the same flop, dilated
+  // and feathered); the underlying lotus is byte-identical art, so only the star
+  // is replaced. Verified clean at 9x/12x.
+  // Uniform scale 1502/855 = 1.7567: the largest scale whose outermost drawn
+  // pixel (including the ~2 px Lanczos bleed of the border's hard gold edge)
+  // clears 40 print px = 20 CSS px on every side (art 1502 x 2026, margins
+  // ~43 print px L/R, ~110 top/bottom) on a pure white 1588 x 2246 canvas.
+  // Lanczos + light unsharp; the result is upscaled, not sharper.
+  'shri-chakra': {
+    src: 'reference/shri-chakra.jpg',
+    crop: { x: 21, y: 23, w: 855, h: 1154 },
+    sparkle: { x: 790, y: 1100, w: 106, h: 92 },
+    sparkleMask: 'reference/shri-chakra-sparkle-mask.png',
+    mirrorAbout: 896,
+    scale: 1502 / 855,
+    fillColour: { r: 255, g: 255, b: 255 },
+    printSize: { w: 1588, h: 2246 },
+    sharpen: true
   }
 };
 
@@ -509,7 +727,9 @@ if (process.argv[2] === '--standardize-existing') {
 
 for (const [slug, p] of Object.entries(FRAMES)) {
   if (process.argv[2] && process.argv[2] !== slug) continue;
-  const file = path.join(srcDir, p.src);
+  // A src with a path separator is resolved from the repo root (e.g. a
+  // reference copy outside Design Template/); bare names stay in srcDir.
+  const file = /[/\\]/.test(p.src) ? path.resolve(p.src) : path.join(srcDir, p.src);
   const { width: W = 0, height: H = 0 } = await sharp(file).metadata();
   const layers: sharp.OverlayOptions[] = [];
 
@@ -518,7 +738,11 @@ for (const [slug, p] of Object.entries(FRAMES)) {
     // Mirror about the paper's centre line: a photographed sheet is not centred
     // in its image, and the image's own centre would copy in a strip of backdrop.
     const axis = p.crop ? 2 * p.crop.x + p.crop.w - 1 : W - 1;
-    let mirror = await sharp(file).extract({ left: axis - box.x - box.w + 1, top: box.y, width: box.w, height: box.h }).flop().toBuffer();
+    let mirror = p.repairFrom
+      ? await sharp(file).extract({ left: p.repairFrom.x, top: p.repairFrom.y, width: box.w, height: box.h }).toBuffer()
+      : p.mirrorAbout !== undefined
+        ? await sharp(file).extract({ left: p.mirrorAbout - box.x - box.w + 1, top: box.y, width: box.w, height: box.h }).flop().toBuffer()
+        : await sharp(file).extract({ left: axis - box.x - box.w + 1, top: box.y, width: box.w, height: box.h }).flop().toBuffer();
     if (p.sparkleMask) {
       // A bespoke mask (e.g. a large translucent sparkle): the mirrored crop
       // is kept only where the mask is opaque, leaving the untouched source

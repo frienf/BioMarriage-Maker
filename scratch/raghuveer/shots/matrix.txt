@@ -1,0 +1,34 @@
+PASS  max load en scrollHeight == 1123 — scrollHeight 1123
+PASS  max load en invocation is Ram — "॥ जय श्री राम ॥"
+PASS  max load en live text inside the measured box — l 72.0 r 719.0 t 296.0 b 925.9 vs box {"left":72,"right":719,"top":296,"bottom":937}
+PASS  max load en body starts below the oval moulding (365.5) — body top 395.7
+PASS  max load en header clears the photo field — h1 text right 477.8 vs float 505
+PASS  max load en latin clock
+PASS  max load hi scrollHeight == 1123 — scrollHeight 1123
+PASS  max load hi invocation is Ram — "॥ जय श्री राम ॥"
+PASS  max load hi live text inside the measured box — l 72.0 r 719.0 t 296.0 b 910.5 vs box {"left":72,"right":719,"top":296,"bottom":937}
+PASS  max load hi body starts below the oval moulding (365.5) — body top 395.7
+PASS  max load hi header clears the photo field — h1 text right 486.6 vs float 505
+PASS  max load mr scrollHeight == 1123 — scrollHeight 1123
+PASS  max load mr invocation is Ram — "॥ जय श्री राम ॥"
+PASS  max load mr live text inside the measured box — l 72.0 r 719.0 t 296.0 b 910.5 vs box {"left":72,"right":719,"top":296,"bottom":937}
+PASS  max load mr body starts below the oval moulding (365.5) — body top 395.7
+PASS  max load mr header clears the photo field — h1 text right 486.6 vs float 505
+PASS  max load mr Devanagari digits
+PASS  long name en scrollHeight == 1123 — scrollHeight 1123
+PASS  long name en stays clear of the oval — h1 text right 503.3, w 429.6, top 319.6
+PASS  long name hi scrollHeight == 1123 — scrollHeight 1123
+PASS  long name hi stays clear of the oval — h1 text right 486.6, w 396.3, top 319.6
+PASS  long name mr scrollHeight == 1123 — scrollHeight 1123
+PASS  long name mr stays clear of the oval — h1 text right 486.6, w 396.3, top 319.6
+PASS  photo portrait scrollHeight == 1123 — scrollHeight 1123
+PASS  photo portrait fills the drawn oval opening — {"l":567,"t":136,"r":688.5,"b":303.5,"w":121.5,"h":167.5}
+PASS  photo square scrollHeight == 1123 — scrollHeight 1123
+PASS  photo square fills the drawn oval opening — {"l":567,"t":136,"r":688.5,"b":303.5,"w":121.5,"h":167.5}
+PASS  photo landscape scrollHeight == 1123 — scrollHeight 1123
+PASS  photo landscape fills the drawn oval opening — {"l":567,"t":136,"r":688.5,"b":303.5,"w":121.5,"h":167.5}
+PASS  sample page responds — status 200
+PASS  sample hi has no photo (clean opening)
+PASS  sample hi scrollHeight == 1123 — scrollHeight 1123
+PASS  max hi no-photo scrollHeight == 1123 — scrollHeight 1123
+PASS  no-photo header clears the emblem (top >= 296) — head top 296.0

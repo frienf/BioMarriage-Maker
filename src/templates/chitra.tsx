@@ -14,14 +14,14 @@ import { CHITRA_FRAMES, slotSpacer } from './chitra-frames';
  * scrollHeight above A4, which is exactly what the editor's warning, the review
  * page's payment block and `npm run fit` measure: none of them needed to change.
  */
-export function ChitraTemplate({ data, slug, frameSrc }: { data: Biodata; slug: string; frameSrc?: string }) {
+export function ChitraTemplate({ data, slug, frameSrc, lazyArtwork = false }: { data: Biodata; slug: string; frameSrc?: string; lazyArtwork?: boolean }) {
   const f = CHITRA_FRAMES[slug];
   if (!f) return null;
   const t = DEV_THEMES[f.motif];
   const l = labelsFor(data.docLocale);
   const built = buildSections(
     data,
-    (slug === 'vaibhav-lakshmi' || slug === 'jagannath-mandir' || slug === 'aditya' || slug === 'shankha-mandala' || slug === 'annapurna' || slug === 'kamadeva' || slug === 'balaji-namam' || slug === 'sheshashayi' || slug === 'parvati' || slug === 'lakshmi-padma-cream' || slug === 'jagannath-soft') &&
+    (slug === 'vaibhav-lakshmi' || slug === 'jagannath-mandir' || slug === 'aditya' || slug === 'shankha-mandala' || slug === 'annapurna' || slug === 'kamadeva' || slug === 'balaji-namam' || slug === 'sheshashayi' || slug === 'parvati' || slug === 'lakshmi-padma-cream' || slug === 'jagannath-soft' || slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'balaji-murti' || slug === 'shri-chakra') &&
       data.docLocale === 'mr'
       ? 'devanagari'
       : 'latin'
@@ -54,14 +54,14 @@ export function ChitraTemplate({ data, slug, frameSrc }: { data: Biodata; slug: 
         color: f.ink,
         fontFamily: t.body,
         fontSize: f.size,
-        lineHeight: slug === 'aditya' ? 1.24 : slug === 'shankha-mandala' ? 1.2 : slug === 'annapurna' ? 1.18 : slug === 'kamadeva' ? 1.18 : slug === 'balaji-namam' ? 1.18 : slug === 'jagannath-dark' ? 1.18 : slug === 'sheshashayi' ? 1.18 : slug === 'jagannath-soft' ? 1.15 : slug === 'lakshmi-padma-cream' ? 1.15 : 1.32
+        lineHeight: slug === 'aditya' ? 1.24 : slug === 'balaji-murti' ? 1.24 : slug === 'shankha-mandala' || slug === 'sri-yantra' ? 1.2 : slug === 'annapurna' ? 1.18 : slug === 'kamadeva' ? 1.18 : slug === 'balaji-namam' ? 1.18 : slug === 'jagannath-dark' ? 1.18 : slug === 'sheshashayi' ? 1.18 : slug === 'jagannath-soft' ? 1.15 : slug === 'lakshmi-padma-cream' ? 1.15 : slug === 'garuda' ? 1.12 : slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 1.1 : slug === 'saraswati-quill' || slug === 'saraswati-pustak' ? 1.1 : slug === 'shri-chakra' ? 1.1 : 1.32
       }}
     >
-      {/* Never loading="lazy": PrintReady waits for every image to decode, and a
-          lazy one that never loads would hold the PDF render until it times out. */}
+      {/* PrintReady needs eager artwork; only gallery cards opt into lazy loading. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={frameSrc ?? `/frames/${slug}.jpg`}
+        loading={lazyArtwork ? 'lazy' : 'eager'}
         alt=""
         aria-hidden="true"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}
@@ -82,7 +82,7 @@ export function ChitraTemplate({ data, slug, frameSrc }: { data: Biodata; slug: 
       <div style={{ position: 'relative' }}>
         {spacer ? <div aria-hidden="true" style={{ float: 'right', width: spacer.w, height: spacer.h }} /> : null}
 
-        <header data-chitra-head="" style={{ textAlign: f.headerAlign ?? 'center', marginBottom: slug === 'shankha-mandala' ? 6 : slug === 'annapurna' ? 6 : slug === 'kamadeva' ? 6 : slug === 'lakshmi-padma-cream' ? 6 : slug === 'jagannath-soft' ? 6 : 10, display: f.containHeader ? 'flow-root' : undefined }}>
+        <header data-chitra-head="" style={{ textAlign: f.headerAlign ?? 'center', marginBottom: slug === 'shankha-mandala' ? 6 : slug === 'annapurna' ? 6 : slug === 'kamadeva' ? 6 : slug === 'lakshmi-padma-cream' ? 6 : slug === 'jagannath-soft' ? 6 : slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 4 : slug === 'saraswati-quill' || slug === 'saraswati-pustak' ? 4 : slug === 'shri-chakra' ? 4 : 10, display: f.containHeader ? 'flow-root' : undefined }}>
           <p lang={t.invLang} style={{ margin: 0, fontFamily: t.invFont, fontSize: 13, color: f.accent }}>
             {t.invocation}
           </p>
@@ -107,26 +107,26 @@ export function ChitraTemplate({ data, slug, frameSrc }: { data: Biodata; slug: 
                 : undefined
             }
           >
-            <p style={{ margin: '2px 0 0', fontSize: 13, fontWeight: 600 }}>{built.kicker}</p>
-            <h1 style={{ margin: 0, fontFamily: t.head, fontWeight: t.headWeight, fontSize: (slug === 'simha' || slug === 'aditya' || slug === 'annapurna' || slug === 'kamadeva' || slug === 'balaji-namam' || slug === 'sheshashayi' || slug === 'lakshmi-padma-cream' || slug === 'jagannath-soft') ? 26 : slug === 'shankha-mandala' ? 22 : 28, lineHeight: (slug === 'simha' || slug === 'aditya' || slug === 'annapurna' || slug === 'kamadeva' || slug === 'balaji-namam' || slug === 'sheshashayi' || slug === 'lakshmi-padma-cream' || slug === 'jagannath-soft') ? 1.1 : slug === 'shankha-mandala' ? 1.05 : 1.15, color: f.accent }}>
+            <p style={{ margin: '2px 0 0', fontSize: 13, fontWeight: 600, marginTop: slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 0 : slug === 'saraswati-quill' ? 0 : slug === 'shri-chakra' ? 0 : undefined }}>{built.kicker}</p>
+            <h1 style={{ margin: 0, fontFamily: t.head, fontWeight: t.headWeight, fontSize: (slug === 'simha' || slug === 'aditya' || slug === 'annapurna' || slug === 'kamadeva' || slug === 'balaji-namam' || slug === 'sheshashayi' || slug === 'lakshmi-padma-cream' || slug === 'jagannath-soft' || slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'shri-chakra') ? (slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'shri-chakra' ? 24 : 26) : slug === 'shankha-mandala' ? 22 : 28, lineHeight: (slug === 'simha' || slug === 'aditya' || slug === 'annapurna' || slug === 'kamadeva' || slug === 'balaji-namam' || slug === 'sheshashayi' || slug === 'lakshmi-padma-cream' || slug === 'jagannath-soft' || slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'shri-chakra') ? (slug === 'garuda' || slug === 'shri-chakra' ? 1.0 : 1.1) : slug === 'shankha-mandala' ? 1.05 : 1.15, color: f.accent }}>
               {built.name}
             </h1>
           </div>
-          {built.subtitle ? <p style={{ margin: '2px 0 0', fontSize: slug === 'shankha-mandala' ? 13 : 14 }}>{built.subtitle}</p> : null}
+          {built.subtitle ? <p style={{ margin: '2px 0 0', fontSize: slug === 'shankha-mandala' ? 13 : slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 13 : slug === 'saraswati-quill' ? 13 : slug === 'shri-chakra' ? 13 : 14, marginTop: slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 0 : slug === 'saraswati-quill' ? 0 : slug === 'shri-chakra' ? 0 : undefined }}>{built.subtitle}</p> : null}
         </header>
 
-        <div data-chitra-body="" style={{ clear: 'both', columnCount: 2, columnGap: slug === 'lakshmi-padma-cream' ? 16 : slug === 'shankha-mandala' ? 20 : slug === 'jagannath-soft' ? 20 : 24 }}>
+        <div data-chitra-body="" style={{ clear: 'both', columnCount: 2, columnGap: slug === 'lakshmi-padma-cream' ? 16 : slug === 'shankha-mandala' ? 20 : slug === 'jagannath-soft' ? 20 : slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 16 : slug === 'saraswati-quill' || slug === 'saraswati-pustak' ? 16 : slug === 'shri-chakra' ? 16 : 24 }}>
           {built.sections.map((sec, i) => (
-            <section key={i} style={{ marginBottom: slug === 'simha' ? 9 : slug === 'aditya' ? 5 : slug === 'shankha-mandala' ? 2 : slug === 'lakshmi-padma-cream' ? 2 : slug === 'annapurna' ? 3 : slug === 'kamadeva' ? 3 : slug === 'balaji-namam' ? 3 : slug === 'jagannath-dark' ? 3 : slug === 'sheshashayi' ? 3 : slug === 'jagannath-soft' ? 3 : 7 }}>
+            <section key={i} style={{ marginBottom: slug === 'simha' ? 9 : slug === 'aditya' ? 5 : slug === 'shankha-mandala' ? 2 : slug === 'lakshmi-padma-cream' ? 2 : slug === 'annapurna' ? 3 : slug === 'kamadeva' ? 3 : slug === 'balaji-namam' ? 3 : slug === 'jagannath-dark' ? 3 : slug === 'sheshashayi' ? 3 : slug === 'jagannath-soft' ? 3 : slug === 'garuda' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' ? 2 : slug === 'saraswati-quill' || slug === 'saraswati-pustak' ? 2 : slug === 'shri-chakra' ? 2 : 7 }}>
               <h2
                 style={{
-                  margin: slug === 'shankha-mandala' || slug === 'lakshmi-padma-cream' ? '0 0 2px' : '0 0 3px',
-                  paddingBottom: slug === 'shankha-mandala' || slug === 'lakshmi-padma-cream' ? 1 : 2,
+                  margin: slug === 'shankha-mandala' || slug === 'lakshmi-padma-cream' || slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'shri-chakra' ? '0 0 2px' : '0 0 3px',
+                  paddingBottom: slug === 'shankha-mandala' || slug === 'lakshmi-padma-cream' || slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'shri-chakra' ? 1 : 2,
                   borderBottom: `1px solid ${f.rule}`,
                   fontFamily: t.head,
                   fontWeight: t.headWeight,
-                  fontSize: slug === 'shankha-mandala' || slug === 'lakshmi-padma-cream' ? 14 : 16,
-                  lineHeight: 1.25,
+                  fontSize: slug === 'shankha-mandala' || slug === 'lakshmi-padma-cream' || slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'durga-simha' || slug === 'raghuveer' || slug === 'shri-chakra' ? 14 : 16,
+                  lineHeight: slug === 'garuda' || slug === 'saraswati-quill' || slug === 'saraswati-pustak' || slug === 'saraswati-hamsa' || slug === 'shri-chakra' ? 1.15 : 1.25,
                   color: f.accent,
                   breakAfter: 'avoid'
                 }}

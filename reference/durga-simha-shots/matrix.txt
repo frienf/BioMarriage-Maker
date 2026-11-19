@@ -1,0 +1,24 @@
+PASS  max load en scrollHeight == 1123 — scrollHeight 1123
+PASS  max load en invocation Devanagari — ॥ ॐ दुं दुर्गायै नमः ॥
+PASS  max load en latin clock
+PASS  max load hi scrollHeight == 1123 — scrollHeight 1123
+PASS  max load hi invocation Devanagari — ॥ ॐ दुं दुर्गायै नमः ॥
+PASS  max load mr scrollHeight == 1123 — scrollHeight 1123
+PASS  max load mr invocation Devanagari — ॥ ॐ दुं दुर्गायै नमः ॥
+PASS  max load mr Devanagari digits
+PASS  long name en scrollHeight == 1123 — scrollHeight 1123
+PASS  long name hi scrollHeight == 1123 — scrollHeight 1123
+PASS  long name mr scrollHeight == 1123 — scrollHeight 1123
+PASS  photo portrait scrollHeight == 1123 — scrollHeight 1123
+PASS  photo portrait fills the arch — {"x":549.296875,"y":129.1875,"w":129.1875,"h":185.796875}
+PASS  photo square scrollHeight == 1123 — scrollHeight 1123
+PASS  photo square fills the arch — {"x":549.296875,"y":129.1875,"w":129.1875,"h":185.796875}
+PASS  photo landscape scrollHeight == 1123 — scrollHeight 1123
+PASS  photo landscape fills the arch — {"x":549.296875,"y":129.1875,"w":129.1875,"h":185.796875}
+PASS  sample page responds — status 200
+PASS  sample hi has no photo (empty niche)
+PASS  sample hi scrollHeight == 1123 — scrollHeight 1123
+PASS  max hi no-photo scrollHeight == 1123 — scrollHeight 1123
+PASS  no-photo header below the Trishul-lotus group — head top 368.0
+PASS  header top clears art (>= 322 CSS px) — head top 368.0
+PASS  header top is below the arch outline (no overlap) — head top 368.0

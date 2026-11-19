@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { motionTokens } from '@/lib/motion-tokens';
 import { useLocale, useTranslations } from 'next-intl';
@@ -9,7 +9,7 @@ import type { Biodata, DocLocale } from '@/lib/biodata';
 import { biodataSchema, checkBiodata, emptyBiodata } from '@/lib/biodata';
 import { unsupportedIn } from '@/lib/glyphs';
 import { clearDraft, loadDraft, saveDraft } from '@/lib/draft';
-import { TEMPLATES, templateBySlug, templatesForEditor } from '@/templates/catalog';
+import { TEMPLATES, templateBySlug, templateMetadata, templatesForEditor } from '@/templates/catalog';
 import { A4, ScaledSheet, TemplateSheet } from '@/templates/render';
 import { sampleFor } from '@/templates/sample';
 import { formatINR } from '@/lib/money';
@@ -18,8 +18,12 @@ import { StepAbout, StepContact, StepFamily, StepHoroscope, StepPersonal, StepWo
 import { allowedTemplate, overflowingPages } from '@/lib/paid-editor';
 import type { PaidEdit } from './paid-editor-loader';
 import { createEditHistoryGuard } from '@/lib/edit-history';
+import { PreviewZoom } from '@/components/preview-zoom';
+import { useToast } from '@/components/toast-provider';
+import { detectDocumentLocale, resolveDetectedLocale } from '@/lib/language-detection';
 
 const STEP_KEYS = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7'] as const;
+const DOC_LANGUAGE_NAMES: Record<DocLocale, string> = { en: 'English', hi: 'हिन्दी', mr: 'मराठी' };
 
 /** A short slide in the direction of travel. `custom` carries +1 forward,
  *  -1 back, so going back does not look like going on. */
@@ -35,6 +39,7 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
   const to = useTranslations('order');
   const tg = useTranslations('gallery');
   const tc = useTranslations('common');
+  const notify = useToast();
   const router = useRouter();
   const [data, setData] = useState<Biodata>(() => paid?.biodata ?? emptyBiodata(initialSlug, 'en'));
   const [step, setStep] = useState(0);
@@ -46,8 +51,11 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [photoPending, setPhotoPendingState] = useState(false);
+  const [languageNotice, setLanguageNotice] = useState('');
   const [saveError, setSaveError] = useState('');
   const sheetRef = useRef<HTMLDivElement>(null);
+  const lastDetectedEdit = useRef<{ target: HTMLInputElement | HTMLTextAreaElement; value: string } | null>(null);
+  const languageDetectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const def = templateBySlug(data.templateSlug) ?? TEMPLATES[0];
   const dirty = !!paid && (photoPending || JSON.stringify(data) !== JSON.stringify(paid.biodata));
   const isPaid = !!paid;
@@ -66,7 +74,7 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
     if (paid) { setHydrated(true); return; }
     const saved = loadDraft();
     if (saved) setData({ ...saved, templateSlug: initialSlug || saved.templateSlug });
-    else if (useSample) setData({ ...sampleFor(initialSlug, 'en'), templateSlug: initialSlug });
+    else if (useSample) setData(sampleFor(initialSlug, 'en'));
     setHydrated(true);
   }, [initialSlug, useSample, paid]);
 
@@ -140,6 +148,33 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
   }, [data, measurePages]);
 
   const set = useCallback((patch: Partial<Biodata>) => setData((d) => ({ ...d, ...patch })), []);
+  const detectEditedText = useCallback((event: FormEvent<HTMLFormElement>) => {
+    const target = event.target;
+    let value: string;
+    if (target instanceof HTMLTextAreaElement) value = target.value;
+    else if (target instanceof HTMLInputElement) {
+      if (target.type !== 'text' || ['email', 'numeric', 'tel'].includes(target.inputMode)) return;
+      value = target.value;
+    } else return;
+    if (lastDetectedEdit.current?.target === target && lastDetectedEdit.current.value === value) return;
+    lastDetectedEdit.current = { target, value };
+    if (languageDetectionTimer.current) clearTimeout(languageDetectionTimer.current);
+    languageDetectionTimer.current = setTimeout(() => {
+      const detected = detectDocumentLocale(value);
+      const result = resolveDetectedLocale(detected, def.docLocales, data.docLocale);
+      if (result.status === 'changed' && detected) {
+        set({ docLocale: result.locale });
+        setLanguageNotice(t('languageDetected', { language: DOC_LANGUAGE_NAMES[detected] }));
+      } else if (result.status === 'unsupported' && detected) {
+        setLanguageNotice(t('languageUnsupported', { language: DOC_LANGUAGE_NAMES[detected] }));
+      } else {
+        setLanguageNotice('');
+      }
+    }, 300);
+  }, [data.docLocale, def.docLocales, set, t]);
+  useEffect(() => () => {
+    if (languageDetectionTimer.current) clearTimeout(languageDetectionTimer.current);
+  }, []);
   const setPhotoPending = useCallback((pending: boolean) => {
     photoPendingRef.current = pending;
     setPhotoPendingState(pending);
@@ -183,7 +218,9 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
       if (['fullName', 'dob'].includes(first)) setStep(0);
       else if (['education', 'occupation', 'employer', 'workLocation', 'income'].includes(first)) setStep(1);
       else if (['phone', 'altPhone', 'email', 'address', 'contactName'].includes(first)) setStep(5);
-      setSaveError(clipped === null ? t('measuringPages') : clipped.length ? to('editOverflow') : to('editInvalid'));
+      const message = clipped === null ? t('measuringPages') : clipped.length ? to('editOverflow') : to('editInvalid');
+      setSaveError(message);
+      notify(message, 'error');
       return;
     }
     savingRef.current = true;
@@ -195,11 +232,13 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
         method: 'PATCH', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ biodata: data, expectedRevision: paid.editsUsed })
       });
-      if (!res.ok) { setSaveError(to(res.status === 409 || res.status === 404 ? 'editConflict' : 'editError')); return; }
+      if (!res.ok) { const message = to(res.status === 409 || res.status === 404 ? 'editConflict' : 'editError'); setSaveError(message); notify(message, 'error'); return; }
       savedRef.current = true;
       setSaved(true);
+      notify(to('editSaved'));
     } catch {
       setSaveError(to('editError'));
+      notify(to('editError'), 'error');
     } finally {
       if (!savedRef.current) { savingRef.current = false; setSaving(false); }
     }
@@ -323,6 +362,7 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
               key={step}
               custom={direction}
               onSubmit={(e) => e.preventDefault()}
+              onChangeCapture={detectEditedText}
               inert={saving}
               variants={STEP_SLIDE}
               initial="enter"
@@ -389,19 +429,29 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
                   // Switching template never discards typed details, but a
                   // Devanagari-only template forces a document language it can set.
                   const docLocale: DocLocale = nextDef && !nextDef.docLocales.includes(data.docLocale) ? nextDef.docLocales[0] : data.docLocale;
+                  if (languageDetectionTimer.current) clearTimeout(languageDetectionTimer.current);
+                  languageDetectionTimer.current = null;
+                  lastDetectedEdit.current = null;
+                  setLanguageNotice('');
                   set({ templateSlug: slug, docLocale });
                 }}
               >
                 {templatesForEditor(data.templateSlug, paid?.templateSlug).filter((x) => !paid || allowedTemplate(x, paid.templateSlug, paid.pricePaise)).map((x) => (
-                  <option key={x.slug} value={x.slug}>
-                    {x.title}, {formatINR(x.pricePaise)}
+                  <option key={x.slug} value={x.slug} lang={data.docLocale}>
+                    {templateMetadata(x, data.docLocale).title}, {formatINR(x.pricePaise)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="field" style={{ flex: '1 1 180px', fontSize: 14 }}>
               {tg('docLanguage')}
-              <select value={data.docLocale} disabled={saving} onChange={(e) => set({ docLocale: e.target.value as DocLocale })}>
+              <select value={data.docLocale} disabled={saving} onChange={(e) => {
+                if (languageDetectionTimer.current) clearTimeout(languageDetectionTimer.current);
+                languageDetectionTimer.current = null;
+                lastDetectedEdit.current = null;
+                setLanguageNotice('');
+                set({ docLocale: e.target.value as DocLocale });
+              }}>
                 {def.docLocales.map((l) => (
                   <option key={l} value={l} lang={l}>
                     {l === 'en' ? 'English' : l === 'hi' ? 'हिन्दी' : 'मराठी'}
@@ -410,14 +460,16 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
               </select>
             </label>
           </div>
+          <p className="xsmall muted" lang={data.docLocale}>{templateMetadata(def, data.docLocale).blurb}</p>
+          <p role="status" aria-live="polite" aria-atomic="true" className="xsmall muted">{languageNotice}</p>
 
           <div ref={sheetRef} onLoadCapture={() => setOverflowPages(measurePages())} style={{ alignSelf: 'center', width: '100%', maxWidth: 445, display: 'flex', flexDirection: 'column', gap: 14 }}>
             {([1, 2] as const).slice(0, def.pages).map((page) => (
               <div key={page} style={{ maxWidth: '100%' }}>
                 {def.pages > 1 && <p className="small muted">{t('previewPage', { page, total: def.pages })}</p>}
-                <ScaledSheet width={445} responsive shadow watermark={tc('previewStamp')}>
+                <PreviewZoom><ScaledSheet width={445} responsive shadow watermark={tc('previewStamp')}>
                   <TemplateSheet data={data} accent={def.accent} page={page} instanceId={`editor-${page}`} />
-                </ScaledSheet>
+                </ScaledSheet></PreviewZoom>
               </div>
             ))}
           </div>

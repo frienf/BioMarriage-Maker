@@ -7,7 +7,7 @@ import { PAGE, PortraitPhoto } from './base-parts';
  *  Source: Design Template/image_30039c0.jpg (864x1232, ratio 0.7013 — A4 pass within 1%).
  *  Art = single flattened JPG; no SVG redraw.
  */
-export function T4Template({ data, accent = '#5A3A2B' }: { data: Biodata; accent?: string }) {
+export function T4Template({ data, accent = '#5A3A2B', lazyArtwork = false }: { data: Biodata; accent?: string; lazyArtwork?: boolean }) {
   const l = labelsFor(data.docLocale);
   const b = buildSections(data);
   // Remeasured visual: carved niche/deity panel (90,65,460,330); inner arch opening.
@@ -22,7 +22,7 @@ export function T4Template({ data, accent = '#5A3A2B' }: { data: Biodata; accent
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: '#EAE0C8', color: '#3A2A1C', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontSize: 14, lineHeight: 1.36 }}>
       {/* Full decorative stone-art background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_30039c0.jpg" alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
+      <img src="/Design Template/image_30039c0.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: arched opening */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F3E4D0" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, border: '2px solid #C2963F', borderRadius: '6px 6px 0 0', clipPath: archClip, overflow: 'hidden' }} />

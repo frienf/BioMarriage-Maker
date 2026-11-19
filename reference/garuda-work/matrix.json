@@ -1,0 +1,82 @@
+[
+  {
+    "name": "en-sample",
+    "scrollHeight": 1123,
+    "photo": null
+  },
+  {
+    "name": "hi-sample",
+    "scrollHeight": 1123,
+    "photo": null
+  },
+  {
+    "name": "mr-sample",
+    "scrollHeight": 1123,
+    "photo": null
+  },
+  {
+    "name": "en-max",
+    "scrollHeight": 1123,
+    "photo": null
+  },
+  {
+    "name": "hi-max",
+    "scrollHeight": 1123,
+    "photo": null
+  },
+  {
+    "name": "mr-max",
+    "scrollHeight": 1123,
+    "photo": null
+  },
+  {
+    "name": "en-max-portrait",
+    "scrollHeight": 1123,
+    "photo": {
+      "x": 322.5,
+      "y": 183,
+      "w": 151,
+      "h": 151
+    }
+  },
+  {
+    "name": "en-max-square",
+    "scrollHeight": 1123,
+    "photo": {
+      "x": 322.5,
+      "y": 183,
+      "w": 151,
+      "h": 151
+    }
+  },
+  {
+    "name": "en-max-landscape",
+    "scrollHeight": 1123,
+    "photo": {
+      "x": 322.5,
+      "y": 183,
+      "w": 151,
+      "h": 151
+    }
+  },
+  {
+    "name": "mr-max-portrait",
+    "scrollHeight": 1123,
+    "photo": {
+      "x": 322.5,
+      "y": 183,
+      "w": 151,
+      "h": 151
+    }
+  },
+  {
+    "name": "hi-max-portrait",
+    "scrollHeight": 1123,
+    "photo": {
+      "x": 322.5,
+      "y": 183,
+      "w": 151,
+      "h": 151
+    }
+  }
+]

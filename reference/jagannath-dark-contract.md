@@ -1,0 +1,14 @@
+# Jagannath Dark — Phase 0 contract (jagannath-dark)
+
+1. The owner's image is the page. Never redraw; only lay live text/photo over it via ONE `CHITRA_FRAMES` row + ONE `TEMPLATES` row (layout `chitra`, devotional, PRICE.standard = 4900, en/hi/mr, 1 page). No new component, LayoutKind or TSX file; no other template's row/frame/component is touched.
+2. Rows are APPENDED at the end of the Chitra block / CHITRA_FRAMES map. Slug `jagannath-dark`; print copy `assets/frames/jagannath-dark.jpg` (never `public/`), 600 px preview in `public/frames/`. Tests require BOTH at [1588, 2246] / width 600.
+3. Never stretch. A4 ratio by uniform scale + margin only. Outermost drawn pixel ≥ 20 CSS px (40 print px) from every sheet edge; nothing that matters within 20 px of the paper edge; pure-white margin (art's border runs to the source edge).
+4. Sparkle (generator logo) removed by mirrored copy of the equivalent opposite corner, feathered/masked as needed; border rebuilt beneath; verified at 400 % zoom. Jagannath face, chariot wheel and geometric border are ART — never retouched, recoloured or overprinted.
+5. Geometry measured on the print copy at 4× zoom (2 image px = 1 CSS px), never estimated, never copied from another frame. Slot = INSIDE of the innermost drawn line; text box ≥ 8 CSS px clear of border art and 14 px inside the border's inner edge (8 px per the brief — spec/repo win); bottom 14 px above lowest border art.
+6. accent and ink must reach ≥ 4.5:1 against paper (test-enforced); brief wants ≥ 7:1 on the dark field — aim for that and report exact ratios; do not introduce a hue absent from the art.
+7. Body size 13–14.5 px; 13 only with `npm run fit` evidence. Two columns; fit must pass en/hi/mr at the absolute maximum load; size 13 only if the spec permits (it does, with fit evidence).
+8. motif `jagannath` already exists in MOTIFS/DEV_THEMES (invocation ॥ जय जगन्नाथ ॥, invFont/head Martel + Hind, tileOpacity 0.11, no figure/twoPage) — reuse it; DEV_THEMES colour fields are shared with the two light Jagannath frames and stay untouched (precedent: sudarshana/vaibhav-lakshmi dark rows carry their own colours; chitra reads only fonts + invocation). No new font file.
+9. All text live; every baked name/photo/placeholder/logo painted out; no `loading="lazy"`; no SVG `<pattern>`; print file quality ~90 (flag if > 3 MB), preview 600 px q80; sRGB.
+10. Print copy is upscaled (≈1.84×), NOT sharper — say so in the report; if border/face lines look smeared at 200 %, stop and show the owner.
+11. Contrast/legibility over the dark field is a verified item (per-glyph check on the max load), not an assumption; report measured ratios.
+12. Repo wins wherever it disagrees with the prompt (e.g. 1588×2246 required by tests though spec text says 1240×1754; 14 px box inset over brief's 8 px); disagreements reported explicitly.

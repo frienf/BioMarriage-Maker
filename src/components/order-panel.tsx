@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { AlertIcon, Tick } from '@/components/toran';
 import { editAvailability } from '@/lib/paid-editor';
+import { OrderCelebration } from '@/components/order-celebration';
+import { useToast } from '@/components/toast-provider';
 
 export type OrderStatus = {
   status: 'awaiting_payment' | 'paid' | 'failed' | 'refunded';
@@ -36,6 +38,8 @@ const STATE_SWAP = {
 
 export function OrderPanel({ token, initial }: { token: string; initial: OrderStatus }) {
   const t = useTranslations('order');
+  const tt = useTranslations('toast');
+  const notify = useToast();
   const [state, setState] = useState(initial);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -124,11 +128,11 @@ export function OrderPanel({ token, initial }: { token: string; initial: OrderSt
           <p className="muted">
             {t('readyBody', { used: state.downloadsUsed, limit: state.downloadLimit, until })}
           </p>
-          <a
-            className="btn btn-primary btn-lg"
+          <OrderCelebration
             href={`/api/download/${token}`}
-            style={{ alignSelf: 'start' }}
-            onClick={() => {
+            downloadLabel={downloading ? '…' : t('download')}
+            celebrateLabel={t('celebrate')}
+            onDownload={() => {
               setDownloading(true);
               setError('');
               // The first download renders the PDF, which takes a few seconds.
@@ -137,21 +141,13 @@ export function OrderPanel({ token, initial }: { token: string; initial: OrderSt
                 void refresh();
               }, 6000);
             }}
-          >
-            {downloading ? '…' : t('download')}
-          </a>
+          />
           <p className="xsmall muted">
             {t('orderNumber')}: {state.orderNumber} · {t('edits', { left: Math.max(0, state.editLimit - state.editsUsed), total: state.editLimit })}
           </p>
           {editState === 'available' ? (
             <Link href={`/orders/${token}/edit`} className="btn btn-outline-brand" style={{ alignSelf: 'start' }}>{t('editAction')}</Link>
           ) : <p className="small muted">{t(editState === 'exhausted' ? 'editExhausted' : 'editExpired')}</p>}
-          {error ? (
-            <p className="error">
-              <AlertIcon />
-              {error}
-            </p>
-          ) : null}
         </motion.section>
       ) : null}
 
@@ -176,6 +172,8 @@ export function OrderPanel({ token, initial }: { token: string; initial: OrderSt
       {state.status === 'refunded' ? <p className="note">{t('editRefunded')}</p> : null}
       </AnimatePresence>
 
+      {error ? <p className="error"><AlertIcon />{error}</p> : null}
+
       <section className="note" style={{ flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
         <strong>{t('keepLink')}</strong>
         <span>{t('keepLinkBody')}</span>
@@ -186,9 +184,11 @@ export function OrderPanel({ token, initial }: { token: string; initial: OrderSt
             try {
               await navigator.clipboard.writeText(window.location.href);
               setCopied(true);
+              notify(t('copied'));
               window.setTimeout(() => setCopied(false), 3000);
             } catch {
-              setError('Copy the address from the address bar.');
+              setError(tt('copyError'));
+              notify(tt('copyError'), 'error');
             }
           }}
         >

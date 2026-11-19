@@ -1,0 +1,65 @@
+- article [ref=f13e3]:
+  - figure [ref=f13e4]:
+    - img "Photo placeholder" [ref=f13e6]
+  - generic [ref=f13e7]:
+    - generic [ref=f13e8]:
+      - heading "Ananya Prakash Kulkarni" [level=1] [ref=f13e9]
+      - paragraph [ref=f13e10]: Senior Data Analyst, Pune
+    - generic [ref=f13e12]:
+      - generic [ref=f13e13]:
+        - heading "Personal details" [level=2] [ref=f13e14]
+        - generic [ref=f13e15]:
+          - generic [ref=f13e16]:
+            - term [ref=f13e17]: Date of birth
+            - definition [ref=f13e18]: 14 March 1997
+          - generic [ref=f13e19]:
+            - term [ref=f13e20]: Time of birth
+            - definition [ref=f13e21]: 6:40 am
+          - generic [ref=f13e22]:
+            - term [ref=f13e23]: Place of birth
+            - definition [ref=f13e24]: Pune
+          - generic [ref=f13e25]:
+            - term [ref=f13e26]: Height
+            - definition [ref=f13e27]: 5 ft 4 in
+          - generic [ref=f13e28]:
+            - term [ref=f13e29]: Religion
+            - definition [ref=f13e30]: Hindu
+          - generic [ref=f13e31]:
+            - term [ref=f13e32]: Mother tongue
+            - definition [ref=f13e33]: Marathi
+          - generic [ref=f13e34]:
+            - term [ref=f13e35]: Native place
+            - definition [ref=f13e36]: Satara, Maharashtra
+          - generic [ref=f13e37]:
+            - term [ref=f13e38]: Diet
+            - definition [ref=f13e39]: Vegetarian
+      - generic [ref=f13e40]:
+        - heading "Education and career" [level=2] [ref=f13e41]
+        - generic [ref=f13e42]:
+          - generic [ref=f13e43]:
+            - term [ref=f13e44]: Education
+            - definition [ref=f13e45]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+          - generic [ref=f13e46]:
+            - term [ref=f13e47]: Occupation
+            - definition [ref=f13e48]: Senior Data Analyst
+          - generic [ref=f13e49]:
+            - term [ref=f13e50]: Employer
+            - definition [ref=f13e51]: Healthcare technology
+          - generic [ref=f13e52]:
+            - term [ref=f13e53]: Work location
+            - definition [ref=f13e54]: Pune
+      - generic [ref=f13e55]:
+        - heading "About" [level=2] [ref=f13e56]
+        - paragraph [ref=f13e57]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+      - generic [ref=f13e58]:
+        - heading "Contact details" [level=2] [ref=f13e59]
+        - generic [ref=f13e60]:
+          - generic [ref=f13e61]:
+            - term [ref=f13e62]: Contact
+            - definition [ref=f13e63]: Prakash Kulkarni
+          - generic [ref=f13e64]:
+            - term [ref=f13e65]: Phone
+            - definition [ref=f13e66]: +91 98000 00010
+          - generic [ref=f13e67]:
+            - term [ref=f13e68]: Address
+            - definition [ref=f13e69]: Kothrud, Pune

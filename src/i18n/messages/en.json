@@ -1,4 +1,6 @@
 {
+  "previewZoom": { "controls": "Preview zoom", "in": "Zoom in", "out": "Zoom out", "reset": "Reset", "pan": "Zoomed preview. Use arrow keys to pan." },
+  "toast": { "notifications": "Notifications", "dismiss": "Dismiss notification", "photoAdded": "Photo added", "photoRemoved": "Photo removed", "copyError": "Could not copy the link. Copy it from the address bar.", "paymentError": "Could not start payment. Please try again." },
   "nav": {
     "brand": "Biodata Maker",
     "home": "Home",
@@ -63,6 +65,9 @@
     "noneTitle": "No templates match these filters",
     "noneBody": "Try another style, or show every language.",
     "clear": "Clear filters",
+    "closePreview": "Close preview",
+    "viewDetails": "View template details",
+    "previewLabel": "{name} preview",
     "allDesignsForDeity": "Show all {name} designs"
   },
   "detail": {
@@ -104,6 +109,8 @@
     "privacyNote": "Everything you type stays on this device. Nothing is sent to us until you choose Review and pay.",
     "preview": "Live preview",
     "template": "Template",
+    "languageDetected": "Document language changed to {language} based on the text you entered.",
+    "languageUnsupported": "This template does not support {language}. The template and document language were left unchanged.",
     "fitsOnePage": "Fits on one page",
     "mayOverflow": "The details do not fit on the available pages. Please shorten them before paying.",
     "back": "Back",
@@ -248,6 +255,7 @@
     "failedTitle": "We could not make the PDF",
     "failedBody": "Nothing was charged twice. Try again, or write to support with your order number.",
     "download": "Download the PDF",
+    "celebrate": "Celebrate",
     "retry": "Try again",
     "orderNumber": "Order number",
     "keepLink": "Keep this link",

@@ -1,9 +1,9 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ContactShadows, PerformanceMonitor, useTexture, Html } from '@react-three/drei';
+import { ContactShadows, PerformanceMonitor, useProgress, useTexture } from '@react-three/drei';
 import { PaperSheet } from './paper-sheet';
 import { TEMPLATES } from '@/templates/catalog';
 import { useGSAP } from '@gsap/react';
@@ -38,11 +38,23 @@ function LoadingPlaceholder() {
         <planeGeometry args={[2.1, 2.97]} />
         <meshBasicMaterial wireframe color="#666" />
       </mesh>
-      <Html center position={[0, -1.8, 0]}>
-        <p className="muted" style={{ fontSize: 14 }}>Loading template…</p>
-      </Html>
     </group>
   );
+}
+
+function LoadingStatus() {
+  const active = useProgress((state) => state.active);
+  return active ? (
+    <p role="status" className="muted" style={{ position: 'absolute', bottom: 16, left: 0, right: 0, textAlign: 'center', fontSize: 14, pointerEvents: 'none' }}>
+      Loading template…
+    </p>
+  ) : null;
+}
+
+function ResponsiveSheet({ children }: { children: React.ReactNode }) {
+  const { width, height } = useThree((state) => state.viewport);
+  const scale = Math.min(1, width / (2.1 * 1.15), height / (2.97 * 1.15));
+  return <group scale={scale}>{children}</group>;
 }
 
 export function Showcase() {
@@ -85,6 +97,7 @@ export function Showcase() {
   // Keyboard navigation for template switching
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target !== containerRef.current) return;
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'ArrowRight') step(1);
       // Space/Enter to scroll to next section
@@ -92,7 +105,9 @@ export function Showcase() {
         e.preventDefault();
         const sections = scrollContainerRef.current?.querySelectorAll('.showcase-section');
         if (sections && sections[index + 1]) {
-          (sections[index + 1] as HTMLElement).scrollIntoView({ behavior: 'smooth' });
+          (sections[index + 1] as HTMLElement).scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+          });
         }
       }
     };
@@ -213,7 +228,7 @@ export function Showcase() {
         <div
           onPointerMove={still ? undefined : onPointerMove}
           onPointerLeave={_onPointerLeave}
-          style={{ flex: 1, minHeight: 0, cursor: still ? 'default' : 'grab' }}
+          style={{ position: 'relative', flex: 1, minHeight: 0, cursor: still ? 'default' : 'grab' }}
         >
           <Canvas
             shadows
@@ -236,27 +251,27 @@ export function Showcase() {
 
             <PreloadThumbnails />
 
-            <Suspense fallback={<LoadingPlaceholder />}>
-              <PaperSheet
-                key={current.slug}
-                src={`/brand/thumbs/${current.slug}.png`}
-                tilt={tilt}
-                still={still}
-                groupRef={groupRef}
-              />
-            </Suspense>
+            <ResponsiveSheet>
+              <Suspense fallback={<LoadingPlaceholder />}>
+                <PaperSheet
+                  key={current.slug}
+                  src={`/brand/thumbs/${current.slug}.png`}
+                  tilt={tilt}
+                  still={still}
+                  groupRef={groupRef}
+                />
+              </Suspense>
 
-            <ContactShadows position={[0, -1.62, 0]} opacity={0.38} scale={7} blur={2.6} far={3} resolution={512} />
+              <ContactShadows position={[0, -1.62, 0]} opacity={0.38} scale={7} blur={2.6} far={3} resolution={512} />
+            </ResponsiveSheet>
           </Canvas>
+          <LoadingStatus />
         </div>
 
         <nav
           aria-label="Templates"
+          className="showcase-controls"
           style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
             display: 'flex',
             flexWrap: 'wrap',
             gap: 12,

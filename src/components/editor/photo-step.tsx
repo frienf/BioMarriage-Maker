@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Biodata } from '@/lib/biodata';
 import { AlertIcon } from '@/components/toran';
+import { useToast } from '@/components/toast-provider';
 
 /** Roughly what survives a 1200px JPEG. Bigger and localStorage starts
  *  throwing quota errors on a phone. */
@@ -18,6 +19,8 @@ const MAX_BYTES = 3_000_000;
  */
 export function PhotoStep({ data, set, paid = false, pending, onPending }: { data: Biodata; set: (p: Partial<Biodata>) => void; paid?: boolean; pending: boolean; onPending: (pending: boolean) => void }) {
   const f = useTranslations('fields');
+  const tt = useTranslations('toast');
+  const notify = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const src = data.photo?.src ?? '';
@@ -55,6 +58,7 @@ export function PhotoStep({ data, set, paid = false, pending, onPending }: { dat
         return;
       }
       set({ photo: { src: url, position: data.photo?.position || '50% 30%' } });
+      notify(tt('photoAdded'));
     } catch {
       setError(f('photoUnreadable'));
     } finally {
@@ -114,6 +118,7 @@ export function PhotoStep({ data, set, paid = false, pending, onPending }: { dat
               disabled={pending}
               onClick={() => {
                 set({ photo: { src: '', position: '50% 30%' } });
+                notify(tt('photoRemoved'));
                 if (input.current) input.current.value = '';
               }}
             >

@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { templateFontClass } from '@/lib/fonts';
 import { MotionProvider } from '@/components/motion-provider';
+import { ToastProvider } from '@/components/toast-provider';
 import '../globals.css';
 
 export function generateStaticParams() {
@@ -39,7 +40,7 @@ export default async function LocaleLayout({
       <body>
         <a href="#main" className="skip-link">Skip to main content</a>
         <NextIntlClientProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <MotionProvider><ToastProvider>{children}</ToastProvider></MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

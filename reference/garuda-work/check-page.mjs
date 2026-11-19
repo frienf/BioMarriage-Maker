@@ -1,0 +1,11 @@
+import { writeFileSync } from 'node:fs';
+const url = process.argv[2];
+const res = await fetch(url);
+const html = await res.text();
+const i = html.indexOf('data:image/jpeg;base64,');
+const b64 = html.slice(i + 'data:image/jpeg;base64,'.length, i + 'data:image/jpeg;base64,'.length + 200);
+console.log('page status', res.status, 'len', html.length);
+console.log('dataUri head 200:', b64);
+const fileHead = '/9j/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUV'.slice(0, 80);
+console.log('matches garuda.jpg head:', b64.startsWith(fileHead));
+writeFileSync('reference/garuda-work/sample-page.html', html);

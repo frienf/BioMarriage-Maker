@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto('http://localhost:3000/print/sample/balaji-namam?lang=mr', { waitUntil: 'networkidle', timeout: 60000 });
+await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 30000 });
+const text = await page.evaluate(() => document.querySelector('article')?.textContent ?? '');
+const devDigits = text.match(/[०१२३४५६७८९]+/g) || [];
+const latinDigits = text.match(/[0-9]+/g) || [];
+console.log('Devanagari digit runs:', devDigits.slice(0, 20).join(', '));
+console.log('Latin digit runs:', latinDigits.slice(0, 20).join(', '));
+const idx = text.search(/[०१२३४५६७८९]/);
+console.log('Context:', idx >= 0 ? text.slice(Math.max(0, idx - 30), idx + 30) : 'none');
+await browser.close();

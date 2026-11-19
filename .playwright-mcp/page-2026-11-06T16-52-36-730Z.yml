@@ -1,0 +1,64 @@
+- article [ref=f25e3]:
+  - figure [ref=f25e4]
+  - generic [ref=f25e9]:
+    - generic [ref=f25e10]:
+      - heading "Ananya Prakash Kulkarni" [level=1] [ref=f25e11]
+      - paragraph [ref=f25e12]: Senior Data Analyst, Pune
+    - generic [ref=f25e14]:
+      - generic [ref=f25e15]:
+        - heading "Personal details" [level=2] [ref=f25e16]
+        - generic [ref=f25e17]:
+          - generic [ref=f25e18]:
+            - term [ref=f25e19]: Date of birth
+            - definition [ref=f25e20]: 14 March 1997
+          - generic [ref=f25e21]:
+            - term [ref=f25e22]: Time of birth
+            - definition [ref=f25e23]: 6:40 am
+          - generic [ref=f25e24]:
+            - term [ref=f25e25]: Place of birth
+            - definition [ref=f25e26]: Pune
+          - generic [ref=f25e27]:
+            - term [ref=f25e28]: Height
+            - definition [ref=f25e29]: 5 ft 4 in
+          - generic [ref=f25e30]:
+            - term [ref=f25e31]: Religion
+            - definition [ref=f25e32]: Hindu
+          - generic [ref=f25e33]:
+            - term [ref=f25e34]: Mother tongue
+            - definition [ref=f25e35]: Marathi
+          - generic [ref=f25e36]:
+            - term [ref=f25e37]: Native place
+            - definition [ref=f25e38]: Satara, Maharashtra
+          - generic [ref=f25e39]:
+            - term [ref=f25e40]: Diet
+            - definition [ref=f25e41]: Vegetarian
+      - generic [ref=f25e42]:
+        - heading "Education and career" [level=2] [ref=f25e43]
+        - generic [ref=f25e44]:
+          - generic [ref=f25e45]:
+            - term [ref=f25e46]: Education
+            - definition [ref=f25e47]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+          - generic [ref=f25e48]:
+            - term [ref=f25e49]: Occupation
+            - definition [ref=f25e50]: Senior Data Analyst
+          - generic [ref=f25e51]:
+            - term [ref=f25e52]: Employer
+            - definition [ref=f25e53]: Healthcare technology
+          - generic [ref=f25e54]:
+            - term [ref=f25e55]: Work location
+            - definition [ref=f25e56]: Pune
+      - generic [ref=f25e57]:
+        - heading "About" [level=2] [ref=f25e58]
+        - paragraph [ref=f25e59]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+      - generic [ref=f25e60]:
+        - heading "Contact details" [level=2] [ref=f25e61]
+        - generic [ref=f25e62]:
+          - generic [ref=f25e63]:
+            - term [ref=f25e64]: Contact
+            - definition [ref=f25e65]: Prakash Kulkarni
+          - generic [ref=f25e66]:
+            - term [ref=f25e67]: Phone
+            - definition [ref=f25e68]: +91 98000 00010
+          - generic [ref=f25e69]:
+            - term [ref=f25e70]: Address
+            - definition [ref=f25e71]: Kothrud, Pune

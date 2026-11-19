@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { TemplateCard } from '@/components/template-card';
 import { TemplateGrid } from '@/components/template-grid';
-import { COLLECTIONS, TEMPLATES, type Collection } from '@/templates/catalog';
+import { COLLECTIONS, TEMPLATES, templateMetadata, type Collection } from '@/templates/catalog';
 import { DOC_LOCALES, type DocLocale } from '@/lib/biodata';
 import { DEITY_IDS, DEITIES, deityLabel, matchesDeity, deitiesWithTemplates } from '@/templates/deities';
 
@@ -52,7 +52,8 @@ export default async function GalleryPage({
           return `${dd.label.en} ${dd.label.hi} ${dd.label.mr} ${dd.aliases.join(' ')}`;
         })
         .join(' ');
-      const haystack = `${tpl.title} ${tpl.blurb} ${tpl.collection} ${deityLabels}`.toLowerCase();
+      const metadata = templateMetadata(tpl, locale as DocLocale);
+      const haystack = `${metadata.title} ${metadata.blurb} ${tpl.collection} ${deityLabels}`.toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
@@ -182,7 +183,7 @@ export default async function GalleryPage({
           <TemplateGrid
             items={shown.map((tpl) => ({
               slug: tpl.slug,
-              node: <TemplateCard def={tpl} collectionLabel={COLLECTIONS.find((c) => c.id === tpl.collection)?.label ?? ''} locale={locale} />
+              node: <TemplateCard def={tpl} collectionLabel={COLLECTIONS.find((c) => c.id === tpl.collection)?.label ?? ''} locale={locale as DocLocale} />
             }))}
           />
         ) : (

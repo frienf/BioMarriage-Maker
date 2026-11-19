@@ -25,14 +25,6 @@ export async function SiteHeader({ variant = 'light', active = 'none' }: { varia
         borderBottom: `1px solid ${dark ? 'var(--teal-600)' : 'var(--line)'}`
       }}
     >
-      <a
-        href="#main"
-        className="btn btn-primary"
-        style={{ position: 'absolute', left: -9999, top: 8, zIndex: 10 }}
-        onFocus={undefined}
-      >
-        {t('skipToContent')}
-      </a>
       <div
         className="shell"
         style={{ paddingBlock: 14, minHeight: 60, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 32px' }}

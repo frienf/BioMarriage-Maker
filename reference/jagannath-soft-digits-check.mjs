@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const origin = process.env.APP_ORIGIN ?? 'http://localhost:3001';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+const data = { templateSlug: 'jagannath-soft', docLocale: 'mr', fullName: 'अनन्या प्रकाश कुलकर्णी', profileType: 'bride', dob: '1997-03-14', tob: '06:40', heightCm: 163, showFamily: true, fatherName: 'Prakash', showHoroscope: true };
+await page.goto(`${origin}/print/debug-max/jagannath-soft?lang=mr&data=${encodeURIComponent(JSON.stringify(data))}`, { waitUntil: 'networkidle' });
+await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 30000 });
+await page.evaluate(() => document.fonts.ready);
+const txt = await page.evaluate(() => document.querySelector('[data-chitra-body]')?.textContent);
+console.log(txt);
+console.log('has devanagari digits:', /[०-९]/.test(txt ?? ''));
+await page.screenshot({ path: 'reference/jagannath-soft-mr-digits.png' });
+await browser.close();

@@ -1,0 +1,251 @@
+- generic [active] [ref=f8e1]:
+  - link "Skip to main content" [ref=f8e2] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f8e3]:
+    - banner [ref=f8e4]:
+      - generic [ref=f8e5]:
+        - link "Biodata Maker" [ref=f8e6] [cursor=pointer]:
+          - /url: /en
+        - status [ref=f8e7]: Saved on this device a moment ago
+        - link "Save and exit" [ref=f8e11] [cursor=pointer]:
+          - /url: /en
+      - navigation "Steps" [ref=f8e12]:
+        - list [ref=f8e13]:
+          - listitem [ref=f8e14]:
+            - link "Template" [ref=f8e15] [cursor=pointer]:
+              - /url: /en/templates
+          - listitem [ref=f8e18]:
+            - button "2 Personal" [ref=f8e19] [cursor=pointer]
+          - listitem [ref=f8e20]:
+            - button "3 Education and work" [ref=f8e21] [cursor=pointer]
+          - listitem [ref=f8e22]:
+            - button "4 Family" [ref=f8e23] [cursor=pointer]
+          - listitem [ref=f8e24]:
+            - button "5 Horoscope (optional)" [ref=f8e25] [cursor=pointer]
+          - listitem [ref=f8e26]:
+            - button "6 About and preferences" [ref=f8e27] [cursor=pointer]
+          - listitem [ref=f8e28]:
+            - button "7 Contact" [ref=f8e29] [cursor=pointer]
+          - listitem [ref=f8e30]:
+            - button "8 Photo" [ref=f8e31] [cursor=pointer]
+    - generic [ref=f8e32]:
+      - main [ref=f8e33]:
+        - generic [ref=f8e34]:
+          - heading "Personal" [level=1] [ref=f8e35]
+          - paragraph [ref=f8e36]: Fields marked optional are left off the biodata if you skip them.
+        - paragraph [ref=f8e37]: Everything you type stays on this device. Nothing is sent to us until you choose Review and pay.
+        - generic [ref=f8e41]:
+          - generic [ref=f8e42]:
+            - text: Full name
+            - textbox "Full name Write it as it should appear, in any script." [ref=f8e43]
+            - generic [ref=f8e44]: Write it as it should appear, in any script.
+          - group "This biodata is for" [ref=f8e45]:
+            - generic [ref=f8e47]:
+              - generic [ref=f8e48] [cursor=pointer]:
+                - radio "A bride" [ref=f8e49]
+                - text: A bride
+              - generic [ref=f8e50] [cursor=pointer]:
+                - radio "A groom" [ref=f8e51]
+                - text: A groom
+              - generic [ref=f8e52] [cursor=pointer]:
+                - radio "Prefer not to say" [checked] [ref=f8e53]
+                - text: Prefer not to say
+          - generic [ref=f8e54]:
+            - text: Date of birth
+            - textbox "Date of birth" [ref=f8e55]
+          - generic [ref=f8e56]:
+            - text: Time of birth
+            - generic [ref=f8e57]: (optional)
+            - textbox "Time of birth (optional)" [ref=f8e58]
+          - generic [ref=f8e59]:
+            - text: Place of birth
+            - generic [ref=f8e60]: (optional)
+            - textbox "Place of birth (optional)" [ref=f8e61]
+          - generic [ref=f8e62]:
+            - text: Height
+            - generic [ref=f8e63]: (optional)
+            - combobox "Height (optional)" [ref=f8e64]:
+              - option "Not specified" [selected]
+              - option "4 ft 0 in"
+              - option "4 ft 1 in"
+              - option "4 ft 2 in"
+              - option "4 ft 3 in"
+              - option "4 ft 4 in"
+              - option "4 ft 5 in"
+              - option "4 ft 6 in"
+              - option "4 ft 7 in"
+              - option "4 ft 8 in"
+              - option "4 ft 9 in"
+              - option "4 ft 10 in"
+              - option "4 ft 11 in"
+              - option "5 ft 0 in"
+              - option "5 ft 1 in"
+              - option "5 ft 2 in"
+              - option "5 ft 3 in"
+              - option "5 ft 4 in"
+              - option "5 ft 5 in"
+              - option "5 ft 6 in"
+              - option "5 ft 7 in"
+              - option "5 ft 8 in"
+              - option "5 ft 9 in"
+              - option "5 ft 10 in"
+              - option "5 ft 11 in"
+              - option "6 ft 0 in"
+              - option "6 ft 1 in"
+              - option "6 ft 2 in"
+              - option "6 ft 3 in"
+              - option "6 ft 4 in"
+              - option "6 ft 5 in"
+              - option "6 ft 6 in"
+              - option "6 ft 7 in"
+              - option "6 ft 8 in"
+              - option "6 ft 9 in"
+              - option "6 ft 10 in"
+              - option "6 ft 11 in"
+              - option "7 ft 0 in"
+              - option "7 ft 1 in"
+              - option "7 ft 2 in"
+              - option "7 ft 3 in"
+              - option "7 ft 4 in"
+              - option "7 ft 5 in"
+              - option "7 ft 6 in"
+              - option "7 ft 7 in"
+              - option "7 ft 8 in"
+              - option "7 ft 9 in"
+              - option "7 ft 10 in"
+              - option "7 ft 11 in"
+              - option "8 ft 0 in"
+              - option "8 ft 1 in"
+              - option "8 ft 2 in"
+              - option "8 ft 3 in"
+              - option "8 ft 4 in"
+              - option "8 ft 5 in"
+              - option "8 ft 6 in"
+              - option "8 ft 7 in"
+          - generic [ref=f8e65]:
+            - text: Religion
+            - generic [ref=f8e66]: (optional)
+            - textbox "Religion (optional)" [ref=f8e67]
+          - generic [ref=f8e68]:
+            - text: Caste or community
+            - generic [ref=f8e69]: (optional)
+            - textbox "Caste or community (optional)" [ref=f8e70]
+          - generic [ref=f8e71]:
+            - text: Mother tongue
+            - generic [ref=f8e72]: (optional)
+            - textbox "Mother tongue (optional)" [ref=f8e73]
+          - generic [ref=f8e74]:
+            - text: Native place
+            - generic [ref=f8e75]: (optional)
+            - textbox "Native place (optional)" [ref=f8e76]
+          - generic [ref=f8e77]:
+            - text: Diet
+            - generic [ref=f8e78]: (optional)
+            - combobox "Diet (optional)" [ref=f8e79]:
+              - option "Not specified" [selected]
+              - option "Vegetarian"
+              - option "Eggetarian"
+              - option "Non-vegetarian"
+              - option "Jain"
+              - option "Vegan"
+          - generic [ref=f8e80]:
+            - text: Complexion
+            - generic [ref=f8e81]: (optional)
+            - textbox "Complexion (optional)" [ref=f8e82]
+        - generic [ref=f8e83]:
+          - link "Back" [ref=f8e84] [cursor=pointer]:
+            - /url: /en/templates
+          - generic [ref=f8e85]:
+            - button "Start again" [ref=f8e86] [cursor=pointer]
+            - button "Continue" [ref=f8e87] [cursor=pointer]
+      - complementary "Live preview" [ref=f8e88]:
+        - generic [ref=f8e89]:
+          - generic [ref=f8e90]:
+            - text: Template
+            - combobox "Template" [ref=f8e91]:
+              - option "Kumkum, ₹49" [selected]
+              - option "Rangoli, ₹49"
+              - option "Toran, ₹49"
+              - option "Ganesh Mangal, ₹49"
+              - option "Om Shanti, ₹49"
+              - option "Murli Manohar, ₹49"
+              - option "Shiv Shakti, ₹49"
+              - option "Lakshmi, ₹49"
+              - option "Ram, ₹49"
+              - option "Hanuman, ₹49"
+              - option "Saraswati, ₹49"
+              - option "Shiva, ₹49"
+              - option "Durga, ₹49"
+              - option "Ambabai, ₹49"
+              - option "Vitthal, ₹49"
+              - option "Tirupati Balaji, ₹49"
+              - option "Khandoba, ₹49"
+              - option "Vinayak, ₹49"
+              - option "Gajanan, ₹49"
+              - option "Ekadanta, ₹49"
+              - option "Siddhivinayak, ₹49"
+              - option "Gajmukh, ₹49"
+              - option "Neelkanth, ₹49"
+              - option "Bholenath, ₹49"
+              - option "Vrindavan, ₹49"
+              - option "Govind, ₹49"
+              - option "Kodanda, ₹49"
+              - option "Dhanu, ₹49"
+              - option "Gajalakshmi, ₹49"
+              - option "Vithoba, ₹49"
+              - option "Sankat Mochan, ₹49"
+              - option "Sheshashayi, ₹49"
+              - option "Kanha, ₹49"
+              - option "Akash, ₹49"
+              - option "Setu, ₹49"
+              - option "Kshitij, ₹49"
+              - option "Saral, ₹29"
+              - option "Shuddh, ₹29"
+              - option "Mayur, ₹99"
+              - option "Kamal, ₹99"
+              - option "हिंदी पारंपरिक, ₹49"
+              - option "मराठी पारंपरिक, ₹49"
+              - option "Lakshmi Elephants, ₹49"
+              - option "Green Lotus, ₹49"
+              - option "Murugan Vel, ₹49"
+              - option "Stone Arch, ₹99"
+              - option "Shrinathji, ₹49"
+              - option "Murugan Vel, ₹49"
+              - option "Padma Shankha, ₹49"
+              - option "Surya, ₹49"
+              - option "Dhanalakshmi, ₹49"
+              - option "Bajrangbali, ₹49"
+              - option "Lakshmi Padma, ₹49"
+              - option "Gokul, ₹49"
+              - option "Kartikeya, ₹49"
+              - option "Simha, ₹49"
+              - option "Trinetra, ₹49"
+              - option "Sri Yantra, ₹49"
+              - option "Sudarshana, ₹49"
+              - option "Jagannath, ₹49"
+              - option "Brahma, ₹49"
+              - option "Durga Trishul, ₹49"
+              - option "Vaibhav Lakshmi, ₹49"
+              - option "Jagannath Mandir, ₹49"
+              - option "Aditya, ₹49"
+              - option "Shankha Mandala, ₹49"
+              - option "Annapurna, ₹49"
+              - option "Kamadeva, ₹49"
+          - generic [ref=f8e92]:
+            - text: Document language
+            - combobox "Document language" [ref=f8e93]:
+              - option "English" [selected]
+              - option "हिन्दी"
+              - option "मराठी"
+        - generic [ref=f8e95]:
+          - article [ref=f8e97]:
+            - generic [ref=f8e112]:
+              - generic [ref=f8e113]:
+                - paragraph [ref=f8e114]: ॥ श्री गणेशाय नमः ॥
+                - heading [level=1]
+              - generic [ref=f8e117]:
+                - heading "Personal details" [level=2] [ref=f8e119]
+                - figure [ref=f8e120]
+          - generic [aria-hidden]:
+            - generic: Preview
+        - paragraph [ref=f8e125]: Fits on one page

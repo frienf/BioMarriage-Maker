@@ -22,18 +22,14 @@ export function ToranStrip({ height = 56 }: { height?: number }) {
   );
 }
 
-/** The brand mark: the same toran, shrunk to a logo. */
+/** The brand mark: a lotus in the site's ceremonial colours. */
 export function BrandMark({ dark }: { dark?: boolean }) {
   const gold = dark ? 'var(--gold-on-dark)' : 'var(--gold)';
   const leaf = dark ? 'var(--leaf-on-dark)' : 'var(--leaf)';
   return (
-    <svg aria-hidden="true" width="34" height="28" viewBox="0 0 34 28">
-      <path d="M2 5 Q17 11 32 5" fill="none" stroke={gold} strokeWidth="2" />
-      <path d="M9 7.5 C 5 12, 6 19, 9 24 C 12 19, 13 12, 9 7.5 Z" fill={leaf} />
-      <path d="M17 9 C 13 14, 14 21, 17 26 C 20 21, 21 14, 17 9 Z" fill={leaf} />
-      <path d="M25 7.5 C 21 12, 22 19, 25 24 C 28 19, 29 12, 25 7.5 Z" fill={leaf} />
-      <circle cx="13" cy="8.6" r="2.6" fill="var(--marigold)" />
-      <circle cx="21" cy="8.6" r="2.6" fill="var(--marigold)" />
+    <svg aria-hidden="true" width="34" height="28" viewBox="0 0 120 100" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M60 78 C35 68 38 38 60 22 C82 38 85 68 60 78 M60 78 C35 79 20 61 24 41 C40 42 52 55 60 78 M60 78 C85 79 100 61 96 41 C80 42 68 55 60 78" stroke={gold} strokeWidth="6" />
+      <path d="M34 87 Q60 97 86 87" stroke={leaf} strokeWidth="6" />
     </svg>
   );
 }

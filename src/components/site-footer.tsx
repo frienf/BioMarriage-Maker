@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { FooterReveal } from '@/components/footer-reveal';
 
 export async function SiteFooter() {
   const t = await getTranslations('common');
@@ -33,7 +34,7 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer style={{ background: 'var(--teal-900)', color: 'var(--teal-050)', fontSize: 16 }}>
+    <FooterReveal><footer style={{ background: 'var(--teal-900)', color: 'var(--teal-050)', fontSize: 16 }}>
       <div className="shell" style={{ paddingTop: 64, paddingBottom: 32, display: 'flex', flexDirection: 'column', gap: 48 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 40 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -94,6 +95,6 @@ export async function SiteFooter() {
           <p>{t('footerRazorpay')}</p>
         </div>
       </div>
-    </footer>
+    </footer></FooterReveal>
   );
 }

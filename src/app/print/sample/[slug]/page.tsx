@@ -40,7 +40,7 @@ export default async function SamplePrintPage({
   const locale: DocLocale = (DOC_LOCALES as readonly string[]).includes(lang ?? '')
     ? (lang as DocLocale)
     : def.docLocales[0];
-  const sample = { ...sampleFor(def.slug, locale), templateSlug: def.slug };
+  const sample = sampleFor(def.slug, locale);
   const data = galleryPhoto === '1' ? withGalleryPhoto(sample) : sample;
   if (photo === '1') data.photo = { src: TEST_PHOTO, position: '50% 50%' };
   const pages: Array<1 | 2> = def.pages === 2 ? [1, 2] : [1];

@@ -2,16 +2,18 @@
 
 import Script from 'next/script';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
-import type { Biodata } from '@/lib/biodata';
+import type { Biodata, DocLocale } from '@/lib/biodata';
 import { checkBiodata } from '@/lib/biodata';
 import { loadDraft } from '@/lib/draft';
-import { templateBySlug } from '@/templates/catalog';
+import { templateBySlug, templateMetadata } from '@/templates/catalog';
 import { A4, ScaledSheet, TemplateSheet } from '@/templates/render';
 import { formatINR } from '@/lib/money';
 import { AlertIcon, LockIcon } from '@/components/toran';
 import { overflowingPages } from '@/lib/paid-editor';
+import { PreviewZoom } from '@/components/preview-zoom';
+import { useToast } from '@/components/toast-provider';
 
 type Checkout = new (options: Record<string, unknown>) => { open: () => void };
 declare global {
@@ -23,9 +25,12 @@ declare global {
 const LANG = { en: 'English', hi: 'हिन्दी', mr: 'मराठी' } as const;
 
 export function ReviewPay() {
+  const locale = useLocale() as DocLocale;
   const t = useTranslations('review');
   const tc = useTranslations('common');
   const te = useTranslations('editor');
+  const tt = useTranslations('toast');
+  const notify = useToast();
   const router = useRouter();
   const [data, setData] = useState<Biodata | null>(null);
   const [consent, setConsent] = useState(false);
@@ -35,6 +40,7 @@ export function ReviewPay() {
   const [overflowPages, setOverflowPages] = useState<number[] | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const def = data ? templateBySlug(data.templateSlug) : undefined;
+  const metadata = data && def ? templateMetadata(def, locale) : undefined;
 
   useEffect(() => setData(loadDraft()), []);
 
@@ -90,7 +96,7 @@ export function ReviewPay() {
         amount: created.amount,
         currency: 'INR',
         name: 'Biodata Maker',
-        description: `${def.title} biodata`,
+        description: `${metadata!.title} biodata`,
         order_id: created.razorpayOrderId,
         // Never show success before the server has verified the signature.
         handler: async (response: Record<string, string>) => {
@@ -112,7 +118,9 @@ export function ReviewPay() {
       });
       checkout.open();
     } catch (err) {
-      setFailure(err instanceof Error ? err.message : 'Something went wrong.');
+      const message = err instanceof Error ? err.message : 'Something went wrong.';
+      setFailure(message);
+      notify(tt('paymentError'), 'error');
       setBusy(false);
     }
   }
@@ -160,9 +168,9 @@ export function ReviewPay() {
           >
             <div ref={sheetRef} style={{ width: '100%', maxWidth: 420, display: 'flex', flexDirection: 'column', gap: 14 }}>
               {([1, 2] as const).slice(0, def.pages).map((page) => (
-                <ScaledSheet key={page} width={420} responsive shadow watermark={tc('previewStamp')}>
+                <PreviewZoom key={page}><ScaledSheet width={420} responsive shadow watermark={tc('previewStamp')}>
                   <TemplateSheet data={data} accent={def.accent} page={page} instanceId={`review-${page}`} />
-                </ScaledSheet>
+                </ScaledSheet></PreviewZoom>
               ))}
             </div>
           </div>
@@ -187,7 +195,7 @@ export function ReviewPay() {
               <h2 style={{ fontSize: 20, fontWeight: 600 }}>{t('summary')}</h2>
               <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 16px' }}>
                 {[
-                  [t('templateRow'), def.title],
+                  [t('templateRow'), metadata!.title],
                   [t('languageRow'), LANG[data.docLocale]],
                   [t('pagesRow'), String(def.pages)],
                   [t('priceRow'), formatINR(def.pricePaise)]

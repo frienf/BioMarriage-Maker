@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { FadeIn, StaggeredFadeIn, SlideIn } from '@/components/animations';
@@ -9,10 +10,11 @@ import { ToranFieldCanvas } from '@/components/animations';
 
 import { ScaledSheet, TemplateSheet } from '@/templates/render';
 import { sampleFor } from '@/templates/sample';
-import { TEMPLATES } from '@/templates/catalog';
+import { TEMPLATES, templateMetadata, templatePreviewLocale } from '@/templates/catalog';
 import { formatINR } from '@/lib/money';
 import type { DocLocale } from '@/lib/biodata';
 import { ToranStrip } from '@/components/toran';
+import { PrivacyWordReveal } from '@/components/privacy-word-reveal';
 
 interface HeroItem {
   slug: string;
@@ -21,23 +23,22 @@ interface HeroItem {
   right?: number;
   top: number;
   z: number;
-  locale: DocLocale;
   center?: boolean;
 }
 
 const HERO: readonly HeroItem[] = [
-  { slug: 'akash', rotate: -7, left: 0, top: 40, z: 1, locale: 'en' as DocLocale },
-  { slug: 'marathi-paramparik', rotate: 7, right: 0, top: 40, z: 1, locale: 'mr' as DocLocale },
-  { slug: 'kumkum', rotate: 0, center: true, top: 0, z: 2, locale: 'en' as DocLocale },
+  { slug: 'akash', rotate: -7, left: 0, top: 40, z: 1 },
+  { slug: 'marathi-paramparik', rotate: 7, right: 0, top: 40, z: 1 },
+  { slug: 'kumkum', rotate: 0, center: true, top: 0, z: 2 },
 ] as const;
 
 const STYLE_CARDS = [
-  { slug: 'kumkum', titleKey: 'Traditional', locale: 'en' as DocLocale },
-  { slug: 'ganesh-mangal', titleKey: 'Devotional', locale: 'en' as DocLocale },
-  { slug: 'akash', titleKey: 'Modern', locale: 'en' as DocLocale },
-  { slug: 'saral', titleKey: 'Minimal', locale: 'en' as DocLocale },
-  { slug: 'mayur', titleKey: 'Premium', locale: 'en' as DocLocale },
-  { slug: 'marathi-paramparik', titleKey: 'Hindi and Marathi first', locale: 'mr' as DocLocale },
+  { slug: 'kumkum', titleKey: 'Traditional' },
+  { slug: 'ganesh-mangal', titleKey: 'Devotional' },
+  { slug: 'akash', titleKey: 'Modern' },
+  { slug: 'saral', titleKey: 'Minimal' },
+  { slug: 'mayur', titleKey: 'Premium' },
+  { slug: 'marathi-paramparik', titleKey: 'Hindi and Marathi first' },
 ] as const;
 
 const STYLE_BLURBS: Record<string, string> = {
@@ -51,35 +52,58 @@ const STYLE_BLURBS: Record<string, string> = {
 
 function sheet(slug: string, locale: DocLocale, width: number) {
   const def = TEMPLATES.find((t) => t.slug === slug)!;
-  const data = { ...sampleFor(slug, locale), templateSlug: slug };
+  const metadata = templateMetadata(def, locale);
+  const data = sampleFor(slug, templatePreviewLocale(def, locale));
   return (
-    <ScaledSheet width={width} label={`${def.title} example`}>
+    <ScaledSheet width={width} label={`${metadata.title} example`}>
       <TemplateSheet data={data} accent={def.accent} instanceId={`home-${slug}`} />
     </ScaledSheet>
   );
 }
 
 export function HomePageAnimations({
-  _locale,
+  locale,
   cheapest,
   tiers,
 }: {
-  _locale: DocLocale;
+  locale: DocLocale;
   cheapest: number;
   tiers: Array<{ label: string; paise: number; who: string; selected: boolean }>;
 }) {
   const t = useTranslations('home');
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || !('IntersectionObserver' in window)) return;
+
+    const targets = main.querySelectorAll<HTMLElement>(
+      'section:not(.hero) h2, .style-links > li, section[aria-labelledby="price-title"] .card'
+    );
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('scroll-arrived');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -5% 0px' });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       {/* Toran field: mango leaves & marigold flowers */}
       <ToranFieldCanvas
+        className="toran-field-background"
+        style={{ zIndex: 'var(--toran-field-layer, -1)' }}
         leafCount={28}
         flowerCount={18}
         speed={0.7}
         interactive={true}
       />
 
-      <main id="main">
+      <main id="main" ref={mainRef}>
         {/* Hero Section */}
         <section aria-labelledby="hero-title" className="band-dark hero" style={{ paddingBlock: 0 }}>
           <div aria-hidden="true" className="hero-bg" />
@@ -157,7 +181,7 @@ export function HomePageAnimations({
                     boxShadow: h.z === 2 ? '0 24px 56px rgba(0, 20, 18, 0.55)' : 'var(--shadow-card)',
                     transitionDelay: `${index * 0.1}s`,
                   }}>
-                    {sheet(h.slug, h.locale, 286)}
+                    {sheet(h.slug, locale, 286)}
                   </HoverLift>
                 ))}
               </div>
@@ -250,7 +274,7 @@ export function HomePageAnimations({
             slug: c.slug,
             title: c.titleKey,
             description: STYLE_BLURBS[c.titleKey],
-            preview: sheet(c.slug, c.locale, 176)
+            preview: sheet(c.slug, locale, 176)
           }))} />
         </section>
 
@@ -262,9 +286,7 @@ export function HomePageAnimations({
                 <h2 id="privacy-title" className="section-title">
                   {t('privacyTitle')}
                 </h2>
-                <p className="lede" style={{ maxWidth: '28em' }}>
-                  {t('privacyBody')}
-                </p>
+                <PrivacyWordReveal text={t('privacyBody')} />
                 <Link href="/legal" style={{ fontWeight: 600 }}>
                   {t('privacyLink')}
                 </Link>

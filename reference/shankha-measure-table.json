@@ -1,0 +1,25 @@
+{
+  "phase": "Phase 7 (final)",
+  "slug": "shankha-mandala",
+  "source": "Design Template/image_8dae3b9.jpg (896x1200)",
+  "canvas": "1588x2246",
+  "grid": "2 print px = 1 CSS px",
+  "items": [
+    { "item": "slot inside innermost gold rim", "print": "x 667..923, y 334..590", "css": "x 333.5, y 167, w 128, h 128", "evidence": "row 460 glow x679..911; col 794 glow y346..579" },
+    { "item": "lotus petal reach (moulding)", "print": "x 613..976, y 281..644", "css": "x 306.5..488, y 140.5..322; moulding 28", "evidence": "gold mask bbox" },
+    { "item": "left conch", "print": "x 470..575, y 379..543", "css": "x 235..287.5, y 189.5..271.5", "evidence": "gold mask bbox x420..600" },
+    { "item": "right conch", "print": "x 1013..1118, y 379..544", "css": "x 506.5..559, y 189.5..272", "evidence": "gold mask bbox x980..1160" },
+    { "item": "inner gold rule", "print": "x 176, x 1408, y 249, y 1997", "css": "x 88, x 704, y 124.5, y 998.5", "evidence": "source x81-82/813-814, y79-80/1119-1120 scaled 1.68080 + offset" },
+    { "item": "text box", "css": "top 339, right 99, bottom 133, left 98", "evidence": "Strategy A: slot bottom 295 + moulding 28 + 16" },
+    { "item": "mandala watermark", "css": "x 140..637, y 343..886", "evidence": "darker-than-local-background mask" }
+  ],
+  "colours": {
+    "paper": { "hex": "#E7D3AB" },
+    "accent": { "hex": "#5E3F10", "vsPaper": "6.52:1", "vsDarkestField": "4.70:1 en / 4.86:1 hi,mr", "sampled": "#82622D (3.83:1)" },
+    "rule": { "hex": "#A0783C", "sampled": "#B79862" },
+    "ink": { "hex": "#2B2116", "vsPaper": "10.74:1", "vsDarkestField": "7.57:1 en / 8.00:1 hi,mr", "sampled": "#796230 (4.24:1)" }
+  },
+  "fit": "max load scrollHeight 1123 in en, hi, mr at size 13 (14px overflows 182/131/131 px)",
+  "margin": "outermost drawn pixel 20.5 CSS px from every edge; 41 px sides / 115 top / 114 bottom pure white",
+  "sparkle": "0 bright low-saturation pixels in the repaired region; no seam vs the mirrored bottom-left at 4x"
+}

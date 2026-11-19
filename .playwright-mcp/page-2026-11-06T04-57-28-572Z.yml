@@ -1,0 +1,703 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - navigation "Main navigation" [ref=f1e4]:
+      - link "MyMarriageBiodata Home" [ref=f1e5] [cursor=pointer]:
+        - /url: /
+        - img "MyMarriageBiodata Logo" [ref=f1e6]
+        - generic [ref=f1e7]: MyMarriageBiodata
+      - list [ref=f1e8]:
+        - listitem [ref=f1e9]:
+          - link "Home" [ref=f1e10] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=f1e11]:
+          - link "Templates" [ref=f1e12] [cursor=pointer]:
+            - /url: /templates.php
+        - listitem [ref=f1e13]:
+          - link "Blog" [ref=f1e14] [cursor=pointer]:
+            - /url: /blog.php
+        - listitem [ref=f1e15]:
+          - link "About" [ref=f1e16] [cursor=pointer]:
+            - /url: /about.php
+        - listitem [ref=f1e17]:
+          - link "Contact" [ref=f1e18] [cursor=pointer]:
+            - /url: /contact.php
+        - listitem [ref=f1e19]:
+          - combobox "Select Language" [ref=f1e20] [cursor=pointer]:
+            - option "English" [selected]
+            - option "हिंदी"
+            - option "मराठी"
+            - option "বাংলা"
+            - option "தமிழ்"
+            - option "తెలుగు"
+            - option "ગુજરાતી"
+            - option "ಕನ್ನಡ"
+            - option "മലയാളം"
+            - option "ਪੰਜਾਬੀ"
+            - option "ଓଡ଼ିଆ"
+            - option "اردو"
+        - listitem [ref=f1e21]:
+          - link "Create Biodata →" [ref=f1e22] [cursor=pointer]:
+            - /url: /templates.php
+  - generic [ref=f1e24]:
+    - generic [ref=f1e25]:
+      - generic [ref=f1e26]: 
+      - text: Trusted by 50,000+ families across India
+    - heading "Create your free marriage biodata in just a few clicks" [level=1] [ref=f1e27]: Create your free marriage biodatain just a few clicks
+    - paragraph [ref=f1e28]:
+      - text: A free
+      - strong [ref=f1e29]: marriage biodata maker
+      - text: with 83 designer PDF templates for every community — Hindu, Muslim, Sikh, Christian, Jain. 12 Indian languages including
+      - link "Marathi" [ref=f1e30] [cursor=pointer]:
+        - /url: /marathi-biodata-maker/
+      - text: .
+      - strong [ref=f1e31]: No signup, no account, free PDF download.
+      - text: Three minutes from form to
+      - link "PDF download" [ref=f1e32] [cursor=pointer]:
+        - /url: /biodata-pdf/
+      - text: .
+    - generic [ref=f1e33]:
+      - generic [ref=f1e34]:
+        - generic [ref=f1e35]: 
+        - text: All 64 Free
+      - generic [ref=f1e36]:
+        - generic [ref=f1e37]: 
+        - text: No Signup
+      - generic [ref=f1e38]:
+        - generic [ref=f1e39]: 
+        - text: 83 Templates
+      - generic [ref=f1e40]:
+        - generic [ref=f1e41]: 
+        - text: 12 Languages
+    - link " Create My Biodata — It's Free" [ref=f1e43] [cursor=pointer]:
+      - /url: /templates.php
+      - generic [ref=f1e44]: 
+      - text: Create My Biodata — It's Free
+    - generic [ref=f1e45]:
+      - img "Blossom Grace — minimalist marriage biodata template sample" [ref=f1e47]
+      - img "Red Dahlias — modern bold marriage biodata template sample" [ref=f1e49]
+      - img "Cream peach blossoms — elegant marriage biodata template sample" [ref=f1e51]
+    - generic [ref=f1e52]:
+      - generic [ref=f1e53]:
+        - generic [ref=f1e54]: 50,000+
+        - generic [ref=f1e55]: Biodatas Created
+      - generic [ref=f1e56]:
+        - generic [ref=f1e57]: 52+
+        - generic [ref=f1e58]: Designer Templates
+      - generic [ref=f1e59]:
+        - generic [ref=f1e60]: 4.9★
+        - generic [ref=f1e61]: User Rating
+      - generic [ref=f1e62]:
+        - generic [ref=f1e63]: ₹0
+        - generic [ref=f1e64]: Always Free
+  - generic [ref=f1e67]:
+    - generic [ref=f1e68]:
+      - generic [ref=f1e69]: 
+      - text: 100% Secure & Private
+    - generic [ref=f1e70]:
+      - generic [ref=f1e71]: 
+      - text: Instant PDF Download
+    - generic [ref=f1e72]:
+      - generic [ref=f1e73]: 
+      - text: 64 Designer Templates
+    - generic [ref=f1e74]:
+      - generic [ref=f1e75]: 
+      - text: Every Template Free
+    - generic [ref=f1e76]:
+      - generic [ref=f1e77]: 
+      - text: Works on Mobile
+  - generic [ref=f1e79]:
+    - generic [ref=f1e80]: Simple Process
+    - heading "Create your marriage biodata in 3 easy steps" [level=2] [ref=f1e81]
+    - paragraph [ref=f1e82]: No design skills needed. From form to professional PDF in under 5 minutes.
+    - generic [ref=f1e83]:
+      - generic [ref=f1e84]:
+        - generic [ref=f1e85]: "1"
+        - heading "Enter Your Information" [level=3] [ref=f1e86]
+        - paragraph [ref=f1e87]: Fill in your personal, family, educational, professional and astrological details. Upload your photo.
+      - generic [ref=f1e88]:
+        - generic [ref=f1e89]: "2"
+        - heading "Choose a Template" [level=3] [ref=f1e90]
+        - paragraph [ref=f1e91]: Browse all 83 professionally designed templates. Every one is free — no signup, no charges to download.
+      - generic [ref=f1e92]:
+        - generic [ref=f1e93]: "3"
+        - heading "Download Your PDF" [level=3] [ref=f1e94]
+        - paragraph [ref=f1e95]: Preview your biodata, make sure everything looks perfect, then download your high-quality PDF.
+    - link " Start Creating Now" [ref=f1e97] [cursor=pointer]:
+      - /url: /templates.php
+      - generic [ref=f1e98]: 
+      - text: Start Creating Now
+  - generic [ref=f1e100]:
+    - generic [ref=f1e101]: Why Choose Us
+    - heading "Everything you need for a perfect biodata" [level=2] [ref=f1e102]
+    - paragraph [ref=f1e103]: We make the entire process seamless — from data entry to a print-ready PDF.
+    - generic [ref=f1e104]:
+      - generic [ref=f1e105]:
+        - generic [ref=f1e106]: 
+        - heading "52+ designer templates" [level=3] [ref=f1e108]
+        - paragraph [ref=f1e109]: Handcrafted designs for all communities — Hindu, Muslim, Sikh, Christian. Traditional and modern styles.
+      - generic [ref=f1e110]:
+        - generic [ref=f1e111]: 
+        - heading "High-Quality PDF" [level=3] [ref=f1e113]
+        - paragraph [ref=f1e114]: A4-size, print-ready PDF with crisp typography. Share instantly via WhatsApp or email.
+      - generic [ref=f1e115]:
+        - generic [ref=f1e116]: 
+        - heading "Private & Secure" [level=3] [ref=f1e118]
+        - paragraph [ref=f1e119]: Your data is only used to generate your biodata. HTTPS-secured. We never sell your information.
+      - generic [ref=f1e120]:
+        - generic [ref=f1e121]: 
+        - heading "Astrological Details" [level=3] [ref=f1e123]
+        - paragraph [ref=f1e124]: Include Nakshatra, Rashi, Manglik status — all important fields for Hindu families.
+      - generic [ref=f1e125]:
+        - generic [ref=f1e126]: 
+        - heading "Works on Any Device" [level=3] [ref=f1e128]
+        - paragraph [ref=f1e129]: Fill the form on your phone, tablet, or desktop. No app download needed.
+      - generic [ref=f1e130]:
+        - generic [ref=f1e131]: 
+        - heading "All 83 Templates, Free" [level=3] [ref=f1e133]
+        - paragraph [ref=f1e134]: Every one of our 83 designs is free to use and download — no signup, no account, no surprise charges. Free PDFs carry a small credit line; remove it for a one-time ₹49. Most biodata sites charge ₹99–499 for the same thing.
+  - generic [ref=f1e136]:
+    - generic [ref=f1e137]: Real Examples
+    - heading "See what your marriage biodata will look like" [level=2] [ref=f1e138]
+    - paragraph [ref=f1e139]: All 83 designs, filled with sample data. Click any one to start with that template — completely free.
+    - generic "Biodata template previews — scroll horizontally" [ref=f1e140]:
+      - link "Use template 62" [ref=f1e141] [cursor=pointer]:
+        - /url: /form.php?template=template62
+        - img "Marriage biodata template 62 — sample" [ref=f1e142]
+        - generic [ref=f1e143]: Free
+      - link "Use template 63" [ref=f1e144] [cursor=pointer]:
+        - /url: /form.php?template=template63
+        - img "Marriage biodata template 63 — sample" [ref=f1e145]
+        - generic [ref=f1e146]: Free
+      - link "Use template 64" [ref=f1e147] [cursor=pointer]:
+        - /url: /form.php?template=template64
+        - img "Marriage biodata template 64 — sample" [ref=f1e148]
+        - generic [ref=f1e149]: Free
+      - link "Use template 61" [ref=f1e150] [cursor=pointer]:
+        - /url: /form.php?template=template61
+        - img "Marriage biodata template 61 — sample" [ref=f1e151]
+        - generic [ref=f1e152]: Free
+      - link "Use template 52" [ref=f1e153] [cursor=pointer]:
+        - /url: /form.php?template=template52
+        - img "Marriage biodata template 52 — sample" [ref=f1e154]
+        - generic [ref=f1e155]: Free
+      - link "Use template 50" [ref=f1e156] [cursor=pointer]:
+        - /url: /form.php?template=template50
+        - img "Marriage biodata template 50 — sample" [ref=f1e157]
+        - generic [ref=f1e158]: Free
+      - link "Use template 51" [ref=f1e159] [cursor=pointer]:
+        - /url: /form.php?template=template51
+        - img "Marriage biodata template 51 — sample" [ref=f1e160]
+        - generic [ref=f1e161]: Free
+      - link "Use template 31" [ref=f1e162] [cursor=pointer]:
+        - /url: /form.php?template=template31
+        - img "Marriage biodata template 31 — sample" [ref=f1e163]
+        - generic [ref=f1e164]: Free
+      - link "Use template 34" [ref=f1e165] [cursor=pointer]:
+        - /url: /form.php?template=template34
+        - img "Marriage biodata template 34 — sample" [ref=f1e166]
+        - generic [ref=f1e167]: Free
+      - link "Use template 40" [ref=f1e168] [cursor=pointer]:
+        - /url: /form.php?template=template40
+        - img "Marriage biodata template 40 — sample" [ref=f1e169]
+        - generic [ref=f1e170]: Free
+      - link "Use template 26" [ref=f1e171] [cursor=pointer]:
+        - /url: /form.php?template=template26
+        - img "Marriage biodata template 26 — sample" [ref=f1e172]
+        - generic [ref=f1e173]: Free
+      - link "Use template 9" [ref=f1e174] [cursor=pointer]:
+        - /url: /form.php?template=template9
+        - img "Marriage biodata template 9 — sample" [ref=f1e175]
+        - generic [ref=f1e176]: Free
+      - link "Use template 20" [ref=f1e177] [cursor=pointer]:
+        - /url: /form.php?template=template20
+        - img "Marriage biodata template 20 — sample" [ref=f1e178]
+        - generic [ref=f1e179]: Free
+      - link "Use template 17" [ref=f1e180] [cursor=pointer]:
+        - /url: /form.php?template=template17
+        - img "Marriage biodata template 17 — sample" [ref=f1e181]
+        - generic [ref=f1e182]: Free
+      - link "Use template 16" [ref=f1e183] [cursor=pointer]:
+        - /url: /form.php?template=template16
+        - img "Marriage biodata template 16 — sample" [ref=f1e184]
+        - generic [ref=f1e185]: Free
+      - link "Use template 22" [ref=f1e186] [cursor=pointer]:
+        - /url: /form.php?template=template22
+        - img "Marriage biodata template 22 — sample" [ref=f1e187]
+        - generic [ref=f1e188]: Free
+      - link "Use template 3" [ref=f1e189] [cursor=pointer]:
+        - /url: /form.php?template=template3
+        - img "Marriage biodata template 3 — sample" [ref=f1e190]
+        - generic [ref=f1e191]: Free
+      - link "Use template 10" [ref=f1e192] [cursor=pointer]:
+        - /url: /form.php?template=template10
+        - img "Marriage biodata template 10 — sample" [ref=f1e193]
+        - generic [ref=f1e194]: Free
+      - link "Use template 21" [ref=f1e195] [cursor=pointer]:
+        - /url: /form.php?template=template21
+        - img "Marriage biodata template 21 — sample" [ref=f1e196]
+        - generic [ref=f1e197]: Free
+      - link "Use template 36" [ref=f1e198] [cursor=pointer]:
+        - /url: /form.php?template=template36
+        - img "Marriage biodata template 36 — sample" [ref=f1e199]
+        - generic [ref=f1e200]: Free
+      - link "Use template 1" [ref=f1e201] [cursor=pointer]:
+        - /url: /form.php?template=template1
+        - img "Marriage biodata template 1 — sample" [ref=f1e202]
+        - generic [ref=f1e203]: Free
+      - link "Use template 2" [ref=f1e204] [cursor=pointer]:
+        - /url: /form.php?template=template2
+        - img "Marriage biodata template 2 — sample" [ref=f1e205]
+        - generic [ref=f1e206]: Free
+      - link "Use template 4" [ref=f1e207] [cursor=pointer]:
+        - /url: /form.php?template=template4
+        - img "Marriage biodata template 4 — sample" [ref=f1e208]
+        - generic [ref=f1e209]: Free
+      - link "Use template 5" [ref=f1e210] [cursor=pointer]:
+        - /url: /form.php?template=template5
+        - img "Marriage biodata template 5 — sample" [ref=f1e211]
+        - generic [ref=f1e212]: Free
+      - link "Use template 6" [ref=f1e213] [cursor=pointer]:
+        - /url: /form.php?template=template6
+        - img "Marriage biodata template 6 — sample" [ref=f1e214]
+        - generic [ref=f1e215]: Free
+      - link "Use template 7" [ref=f1e216] [cursor=pointer]:
+        - /url: /form.php?template=template7
+        - img "Marriage biodata template 7 — sample" [ref=f1e217]
+        - generic [ref=f1e218]: Free
+      - link "Use template 8" [ref=f1e219] [cursor=pointer]:
+        - /url: /form.php?template=template8
+        - img "Marriage biodata template 8 — sample" [ref=f1e220]
+        - generic [ref=f1e221]: Free
+      - link "Use template 11" [ref=f1e222] [cursor=pointer]:
+        - /url: /form.php?template=template11
+        - img "Marriage biodata template 11 — sample" [ref=f1e223]
+        - generic [ref=f1e224]: Free
+      - link "Use template 12" [ref=f1e225] [cursor=pointer]:
+        - /url: /form.php?template=template12
+        - img "Marriage biodata template 12 — sample" [ref=f1e226]
+        - generic [ref=f1e227]: Free
+      - link "Use template 13" [ref=f1e228] [cursor=pointer]:
+        - /url: /form.php?template=template13
+        - img "Marriage biodata template 13 — sample" [ref=f1e229]
+        - generic [ref=f1e230]: Free
+      - link "Use template 14" [ref=f1e231] [cursor=pointer]:
+        - /url: /form.php?template=template14
+        - img "Marriage biodata template 14 — sample" [ref=f1e232]
+        - generic [ref=f1e233]: Free
+      - link "Use template 15" [ref=f1e234] [cursor=pointer]:
+        - /url: /form.php?template=template15
+        - img "Marriage biodata template 15 — sample" [ref=f1e235]
+        - generic [ref=f1e236]: Free
+      - link "Use template 18" [ref=f1e237] [cursor=pointer]:
+        - /url: /form.php?template=template18
+        - img "Marriage biodata template 18 — sample" [ref=f1e238]
+        - generic [ref=f1e239]: Free
+      - link "Use template 19" [ref=f1e240] [cursor=pointer]:
+        - /url: /form.php?template=template19
+        - img "Marriage biodata template 19 — sample" [ref=f1e241]
+        - generic [ref=f1e242]: Free
+      - link "Use template 23" [ref=f1e243] [cursor=pointer]:
+        - /url: /form.php?template=template23
+        - img "Marriage biodata template 23 — sample" [ref=f1e244]
+        - generic [ref=f1e245]: Free
+      - link "Use template 24" [ref=f1e246] [cursor=pointer]:
+        - /url: /form.php?template=template24
+        - img "Marriage biodata template 24 — sample" [ref=f1e247]
+        - generic [ref=f1e248]: Free
+      - link "Use template 25" [ref=f1e249] [cursor=pointer]:
+        - /url: /form.php?template=template25
+        - img "Marriage biodata template 25 — sample" [ref=f1e250]
+        - generic [ref=f1e251]: Free
+      - link "Use template 27" [ref=f1e252] [cursor=pointer]:
+        - /url: /form.php?template=template27
+        - img "Marriage biodata template 27 — sample" [ref=f1e253]
+        - generic [ref=f1e254]: Free
+      - link "Use template 28" [ref=f1e255] [cursor=pointer]:
+        - /url: /form.php?template=template28
+        - img "Marriage biodata template 28 — sample" [ref=f1e256]
+        - generic [ref=f1e257]: Free
+      - link "Use template 29" [ref=f1e258] [cursor=pointer]:
+        - /url: /form.php?template=template29
+        - img "Marriage biodata template 29 — sample" [ref=f1e259]
+        - generic [ref=f1e260]: Free
+      - link "Use template 30" [ref=f1e261] [cursor=pointer]:
+        - /url: /form.php?template=template30
+        - img "Marriage biodata template 30 — sample" [ref=f1e262]
+        - generic [ref=f1e263]: Free
+      - link "Use template 32" [ref=f1e264] [cursor=pointer]:
+        - /url: /form.php?template=template32
+        - img "Marriage biodata template 32 — sample" [ref=f1e265]
+        - generic [ref=f1e266]: Free
+      - link "Use template 33" [ref=f1e267] [cursor=pointer]:
+        - /url: /form.php?template=template33
+        - img "Marriage biodata template 33 — sample" [ref=f1e268]
+        - generic [ref=f1e269]: Free
+      - link "Use template 35" [ref=f1e270] [cursor=pointer]:
+        - /url: /form.php?template=template35
+        - img "Marriage biodata template 35 — sample" [ref=f1e271]
+        - generic [ref=f1e272]: Free
+      - link "Use template 37" [ref=f1e273] [cursor=pointer]:
+        - /url: /form.php?template=template37
+        - img "Marriage biodata template 37 — sample" [ref=f1e274]
+        - generic [ref=f1e275]: Free
+      - link "Use template 38" [ref=f1e276] [cursor=pointer]:
+        - /url: /form.php?template=template38
+        - img "Marriage biodata template 38 — sample" [ref=f1e277]
+        - generic [ref=f1e278]: Free
+      - link "Use template 39" [ref=f1e279] [cursor=pointer]:
+        - /url: /form.php?template=template39
+        - img "Marriage biodata template 39 — sample" [ref=f1e280]
+        - generic [ref=f1e281]: Free
+      - link "Use template 41" [ref=f1e282] [cursor=pointer]:
+        - /url: /form.php?template=template41
+        - img "Marriage biodata template 41 — sample" [ref=f1e283]
+        - generic [ref=f1e284]: Free
+      - link "Use template 42" [ref=f1e285] [cursor=pointer]:
+        - /url: /form.php?template=template42
+        - img "Marriage biodata template 42 — sample" [ref=f1e286]
+        - generic [ref=f1e287]: Free
+      - link "Use template 43" [ref=f1e288] [cursor=pointer]:
+        - /url: /form.php?template=template43
+        - img "Marriage biodata template 43 — sample" [ref=f1e289]
+        - generic [ref=f1e290]: Free
+      - link "Use template 44" [ref=f1e291] [cursor=pointer]:
+        - /url: /form.php?template=template44
+        - img "Marriage biodata template 44 — sample" [ref=f1e292]
+        - generic [ref=f1e293]: Free
+      - link "Use template 45" [ref=f1e294] [cursor=pointer]:
+        - /url: /form.php?template=template45
+        - img "Marriage biodata template 45 — sample" [ref=f1e295]
+        - generic [ref=f1e296]: Free
+      - link "Use template 46" [ref=f1e297] [cursor=pointer]:
+        - /url: /form.php?template=template46
+        - img "Marriage biodata template 46 — sample" [ref=f1e298]
+        - generic [ref=f1e299]: Free
+      - link "Use template 47" [ref=f1e300] [cursor=pointer]:
+        - /url: /form.php?template=template47
+        - img "Marriage biodata template 47 — sample" [ref=f1e301]
+        - generic [ref=f1e302]: Free
+      - link "Use template 48" [ref=f1e303] [cursor=pointer]:
+        - /url: /form.php?template=template48
+        - img "Marriage biodata template 48 — sample" [ref=f1e304]
+        - generic [ref=f1e305]: Free
+      - link "Use template 49" [ref=f1e306] [cursor=pointer]:
+        - /url: /form.php?template=template49
+        - img "Marriage biodata template 49 — sample" [ref=f1e307]
+        - generic [ref=f1e308]: Free
+      - link "Use template 53" [ref=f1e309] [cursor=pointer]:
+        - /url: /form.php?template=template53
+        - img "Marriage biodata template 53 — sample" [ref=f1e310]
+        - generic [ref=f1e311]: Free
+      - link "Use template 54" [ref=f1e312] [cursor=pointer]:
+        - /url: /form.php?template=template54
+        - img "Marriage biodata template 54 — sample" [ref=f1e313]
+        - generic [ref=f1e314]: Free
+      - link "Use template 55" [ref=f1e315] [cursor=pointer]:
+        - /url: /form.php?template=template55
+        - img "Marriage biodata template 55 — sample" [ref=f1e316]
+        - generic [ref=f1e317]: Free
+      - link "Use template 56" [ref=f1e318] [cursor=pointer]:
+        - /url: /form.php?template=template56
+        - img "Marriage biodata template 56 — sample" [ref=f1e319]
+        - generic [ref=f1e320]: Free
+      - link "Use template 57" [ref=f1e321] [cursor=pointer]:
+        - /url: /form.php?template=template57
+        - img "Marriage biodata template 57 — sample" [ref=f1e322]
+        - generic [ref=f1e323]: Free
+      - link "Use template 58" [ref=f1e324] [cursor=pointer]:
+        - /url: /form.php?template=template58
+        - img "Marriage biodata template 58 — sample" [ref=f1e325]
+        - generic [ref=f1e326]: Free
+      - link "Use template 59" [ref=f1e327] [cursor=pointer]:
+        - /url: /form.php?template=template59
+        - img "Marriage biodata template 59 — sample" [ref=f1e328]
+        - generic [ref=f1e329]: Free
+      - link "Use template 60" [ref=f1e330] [cursor=pointer]:
+        - /url: /form.php?template=template60
+        - img "Marriage biodata template 60 — sample" [ref=f1e331]
+        - generic [ref=f1e332]: Free
+    - link "View All 83 Templates →" [ref=f1e334] [cursor=pointer]:
+      - /url: /templates.php
+  - generic [ref=f1e337]:
+    - generic [ref=f1e338]:
+      - generic [ref=f1e339]: 50,000+
+      - generic [ref=f1e340]: Biodatas Generated
+    - generic [ref=f1e341]:
+      - generic [ref=f1e342]: 52+
+      - generic [ref=f1e343]: Unique Templates
+    - generic [ref=f1e344]:
+      - generic [ref=f1e345]: 98%
+      - generic [ref=f1e346]: Happy Customers
+    - generic [ref=f1e347]:
+      - generic [ref=f1e348]: ₹0
+      - generic [ref=f1e349]: Minimum Cost
+  - generic [ref=f1e351]:
+    - generic [ref=f1e352]: Wall of Love
+    - heading "What our users say" [level=2] [ref=f1e353]
+    - paragraph [ref=f1e354]: Thousands of families across India have used MyMarriageBiodata to create beautiful biodatas.
+    - generic [ref=f1e355]:
+      - generic [ref=f1e356]:
+        - generic [ref=f1e357]: ★★★★★
+        - paragraph [ref=f1e358]: "\"The templates are absolutely beautiful and the process was so simple. I created my biodata in less than 10 minutes! Highly recommend to anyone looking for a professional marriage biodata maker.\""
+        - generic [ref=f1e359]:
+          - generic [ref=f1e360]: P
+          - generic [ref=f1e361]:
+            - generic [ref=f1e362]: Priya Sharma
+            - generic [ref=f1e363]: Bangalore, Karnataka
+      - generic [ref=f1e364]:
+        - generic [ref=f1e365]: ★★★★★
+        - paragraph [ref=f1e366]: "\"I was struggling to make a biodata in Word — this website solved everything. The Royal Gold template looks so elegant. My family was very impressed with the final PDF.\""
+        - generic [ref=f1e367]:
+          - generic [ref=f1e368]: R
+          - generic [ref=f1e369]:
+            - generic [ref=f1e370]: Rajesh Kumar
+            - generic [ref=f1e371]: Hyderabad, Telangana
+      - generic [ref=f1e372]:
+        - generic [ref=f1e373]: ★★★★★
+        - paragraph [ref=f1e374]: "\"Very affordable compared to asking a designer. Loved that I could include Nakshatra and Manglik details. Perfect for traditional families!\""
+        - generic [ref=f1e375]:
+          - generic [ref=f1e376]: A
+          - generic [ref=f1e377]:
+            - generic [ref=f1e378]: Anjali Mehta
+            - generic [ref=f1e379]: Jaipur, Rajasthan
+      - generic [ref=f1e380]:
+        - generic [ref=f1e381]: ★★★★★
+        - paragraph [ref=f1e382]: "\"Downloaded my biodata in 5 minutes. The PDF quality is excellent and the template looks very professional. Will definitely recommend to friends and family.\""
+        - generic [ref=f1e383]:
+          - generic [ref=f1e384]: S
+          - generic [ref=f1e385]:
+            - generic [ref=f1e386]: Suresh Nair
+            - generic [ref=f1e387]: Kochi, Kerala
+      - generic [ref=f1e388]:
+        - generic [ref=f1e389]: ★★★★★
+        - paragraph [ref=f1e390]: "\"Finally a website that makes biodata creation so easy! The form is well organized and covers all the details families ask for. Great product!\""
+        - generic [ref=f1e391]:
+          - generic [ref=f1e392]: "N"
+          - generic [ref=f1e393]:
+            - generic [ref=f1e394]: Neha Patel
+            - generic [ref=f1e395]: Ahmedabad, Gujarat
+      - generic [ref=f1e396]:
+        - generic [ref=f1e397]: ★★★★★
+        - paragraph [ref=f1e398]: "\"Used this for my brother's marriage biodata. The process was smooth, pricing is very reasonable, and the output looks like it was designed by a professional.\""
+        - generic [ref=f1e399]:
+          - generic [ref=f1e400]: K
+          - generic [ref=f1e401]:
+            - generic [ref=f1e402]: Kavitha Reddy
+            - generic [ref=f1e403]: Chennai, Tamil Nadu
+  - generic [ref=f1e405]:
+    - generic [ref=f1e406]: Tips & Guides
+    - heading "Marriage biodata tips & resources" [level=2] [ref=f1e407]
+    - paragraph [ref=f1e408]: Expert advice to help you create the most impressive marriage biodata.
+    - generic [ref=f1e409]:
+      - generic [ref=f1e410]:
+        - generic [ref=f1e412]:
+          - generic [ref=f1e413]: 
+          - text: Guide
+        - generic [ref=f1e414]:
+          - generic [ref=f1e415]: Guide
+          - heading "How to Write a Perfect Marriage Biodata in 2025" [level=3] [ref=f1e416]
+          - paragraph [ref=f1e417]: Step-by-step guide covering personal details, family background, horoscope, and more.
+          - generic [ref=f1e419]:
+            - generic [ref=f1e420]: 
+            - text: 7 min read
+          - link "Read More " [ref=f1e421] [cursor=pointer]:
+            - /url: /blog/how-to-write-marriage-biodata.php
+            - text: Read More
+            - generic [ref=f1e422]: 
+      - generic [ref=f1e423]:
+        - generic [ref=f1e425]:
+          - generic [ref=f1e426]: 
+          - text: Tips
+        - generic [ref=f1e427]:
+          - generic [ref=f1e428]: Tips
+          - heading "What to Include in a Marriage Biodata — Complete Checklist" [level=3] [ref=f1e429]
+          - paragraph [ref=f1e430]: Never miss any important detail — our comprehensive checklist covers everything.
+          - generic [ref=f1e432]:
+            - generic [ref=f1e433]: 
+            - text: 5 min read
+          - link "Read More " [ref=f1e434] [cursor=pointer]:
+            - /url: /blog/what-to-include-in-biodata.php
+            - text: Read More
+            - generic [ref=f1e435]: 
+      - generic [ref=f1e436]:
+        - generic [ref=f1e438]:
+          - generic [ref=f1e439]: 
+          - text: Templates
+        - generic [ref=f1e440]:
+          - generic [ref=f1e441]: Templates
+          - heading "Best Marriage Biodata Templates for Hindu Weddings" [level=3] [ref=f1e442]
+          - paragraph [ref=f1e443]: Explore the most popular designs for Hindu families — traditional and modern.
+          - generic [ref=f1e445]:
+            - generic [ref=f1e446]: 
+            - text: 6 min read
+          - link "Read More " [ref=f1e447] [cursor=pointer]:
+            - /url: /blog/best-marriage-biodata-templates.php
+            - text: Read More
+            - generic [ref=f1e448]: 
+    - link "View All Articles →" [ref=f1e450] [cursor=pointer]:
+      - /url: /blog.php
+  - generic [ref=f1e452]:
+    - generic [ref=f1e453]: FAQs
+    - heading "Frequently asked questions" [level=2] [ref=f1e454]
+    - paragraph [ref=f1e455]: Everything you need to know about our marriage biodata maker.
+    - generic [ref=f1e456]:
+      - generic [ref=f1e457]:
+        - button "How do I create a marriage biodata online? " [ref=f1e458] [cursor=pointer]:
+          - text: How do I create a marriage biodata online?
+          - generic [ref=f1e459]: 
+        - generic: Click "Create My Biodata", fill in your personal, family, educational and professional details, upload your photo, choose a template, and download your PDF instantly.
+      - generic [ref=f1e461]:
+        - button "How do I write a biodata for marriage? " [ref=f1e462] [cursor=pointer]:
+          - text: How do I write a biodata for marriage?
+          - generic [ref=f1e463]: 
+        - generic: A complete marriage biodata covers six sections — personal details (name, DOB, height, weight, complexion, blood group), family details (parents, siblings, native place, gotra/community), education, profession and income, partner preferences, and contact information. Our biodata maker walks you through all six in 3 minutes.
+      - generic [ref=f1e465]:
+        - button "Is the marriage biodata maker really free? " [ref=f1e466] [cursor=pointer]:
+          - text: Is the marriage biodata maker really free?
+          - generic [ref=f1e467]: 
+        - generic: Yes. All 83 designer templates are completely free to use and download — no signup, no phone OTP, no payment. Free downloads carry a small credit line reading ‘Free biodata from mymarriagebiodata.in’. If you would rather not have it, removing it is a one-time ₹49 — most biodata sites charge ₹99–499 for the same thing.
+      - generic [ref=f1e469]:
+        - button "Can I download my biodata as a PDF? " [ref=f1e470] [cursor=pointer]:
+          - text: Can I download my biodata as a PDF?
+          - generic [ref=f1e471]: 
+        - generic [ref=f1e472]:
+          - text: Yes — every biodata is generated as a print-ready A4 PDF.
+          - link "Read more about the biodata PDF format here" [ref=f1e473] [cursor=pointer]:
+            - /url: /biodata-pdf/
+          - text: . You can also download as a PNG image for WhatsApp sharing.
+      - generic [ref=f1e474]:
+        - button "Is there a biodata maker for Marathi or other Indian languages? " [ref=f1e475] [cursor=pointer]:
+          - text: Is there a biodata maker for Marathi or other Indian languages?
+          - generic [ref=f1e476]: 
+        - generic [ref=f1e477]:
+          - text: Yes — the tool supports 12 Indian languages including Marathi (मराठी), Hindi, Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi, Urdu and Odia.
+          - link "Open the Marathi biodata maker here" [ref=f1e478] [cursor=pointer]:
+            - /url: /marathi-biodata-maker/
+          - text: or switch languages in the form header.
+      - generic [ref=f1e479]:
+        - button "Which communities are the templates suitable for? " [ref=f1e480] [cursor=pointer]:
+          - text: Which communities are the templates suitable for?
+          - generic [ref=f1e481]: 
+        - generic [ref=f1e482]:
+          - text: All communities —
+          - link "Hindu" [ref=f1e483] [cursor=pointer]:
+            - /url: /biodata/hindu/
+          - text: ","
+          - link "Muslim" [ref=f1e484] [cursor=pointer]:
+            - /url: /biodata/muslim/
+          - text: ","
+          - link "Sikh" [ref=f1e485] [cursor=pointer]:
+            - /url: /biodata/sikh/
+          - text: ","
+          - link "Christian" [ref=f1e486] [cursor=pointer]:
+            - /url: /biodata/christian/
+          - text: ", Jain, Buddhist and more. The form includes Nakshatra, Rashi and Manglik fields for Hindu families, and you can enter any custom religion or caste."
+      - generic [ref=f1e487]:
+        - button "Can I edit my biodata after downloading? " [ref=f1e488] [cursor=pointer]:
+          - text: Can I edit my biodata after downloading?
+          - generic [ref=f1e489]: 
+        - generic: Yes. Simply go back to the form, update your details, choose a template again, and download the revised version.
+      - generic [ref=f1e491]:
+        - button "Is my personal information safe? " [ref=f1e492] [cursor=pointer]:
+          - text: Is my personal information safe?
+          - generic [ref=f1e493]: 
+        - generic [ref=f1e494]:
+          - text: Your details are used to create your biodata and to run the service. We never sell or share your information with anyone, and we do not send you promotional messages unless you ask us to. The site uses HTTPS encryption throughout, and you can ask us to delete your data at any time — see our
+          - link "privacy policy" [ref=f1e495] [cursor=pointer]:
+            - /url: /privacy-policy.php
+          - text: .
+      - generic [ref=f1e496]:
+        - button "How do I share my biodata? " [ref=f1e497] [cursor=pointer]:
+          - text: How do I share my biodata?
+          - generic [ref=f1e498]: 
+        - generic: Once downloaded, share the PDF via WhatsApp, email, or upload to matrimonial portals like Shaadi.com or BharatMatrimony. You can also print it for in-person sharing.
+  - generic [ref=f1e501]:
+    - heading "Ready to create your marriage biodata?" [level=2] [ref=f1e502]
+    - paragraph [ref=f1e503]: Join over 50,000 families who've created beautiful biodatas with us. Takes just 5 minutes.
+    - link " Create Biodata Now — It's Free" [ref=f1e504] [cursor=pointer]:
+      - /url: /templates.php
+      - generic [ref=f1e505]: 
+      - text: Create Biodata Now — It's Free
+  - link "Chat on WhatsApp" [ref=f1e506] [cursor=pointer]:
+    - /url: https://wa.me/919037690876
+  - contentinfo [ref=f1e509]:
+    - generic [ref=f1e510]:
+      - generic [ref=f1e511]:
+        - generic [ref=f1e512]:
+          - generic [ref=f1e513]: MyMarriageBiodata
+          - paragraph [ref=f1e514]: India's trusted online marriage biodata maker. Create beautiful, professional biodatas in minutes — free & premium templates for every community.
+          - generic [ref=f1e515]:
+            - link "WhatsApp" [ref=f1e516] [cursor=pointer]:
+              - /url: https://wa.me/919037690876
+              - generic [ref=f1e517]: 
+            - link "Facebook" [ref=f1e518] [cursor=pointer]:
+              - /url: "#"
+              - generic [ref=f1e519]: 
+            - link "Instagram" [ref=f1e520] [cursor=pointer]:
+              - /url: "#"
+              - generic [ref=f1e521]: 
+        - generic [ref=f1e522]:
+          - paragraph [ref=f1e523]: Quick Links
+          - list [ref=f1e524]:
+            - listitem [ref=f1e525]:
+              - link "Home" [ref=f1e526] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=f1e527]:
+              - link "Create Biodata" [ref=f1e528] [cursor=pointer]:
+                - /url: /templates.php
+            - listitem [ref=f1e529]:
+              - link "Browse Templates" [ref=f1e530] [cursor=pointer]:
+                - /url: /templates.php
+            - listitem [ref=f1e531]:
+              - link "Blog & Tips" [ref=f1e532] [cursor=pointer]:
+                - /url: /blog.php
+            - listitem [ref=f1e533]:
+              - link "About Us" [ref=f1e534] [cursor=pointer]:
+                - /url: /about.php
+            - listitem [ref=f1e535]:
+              - link "Contact" [ref=f1e536] [cursor=pointer]:
+                - /url: /contact.php
+        - generic [ref=f1e537]:
+          - paragraph [ref=f1e538]: Resources
+          - list [ref=f1e539]:
+            - listitem [ref=f1e540]:
+              - link "How to Write a Biodata" [ref=f1e541] [cursor=pointer]:
+                - /url: /blog/how-to-write-marriage-biodata.php
+            - listitem [ref=f1e542]:
+              - link "Biodata Checklist" [ref=f1e543] [cursor=pointer]:
+                - /url: /blog/what-to-include-in-biodata.php
+            - listitem [ref=f1e544]:
+              - link "Best Templates" [ref=f1e545] [cursor=pointer]:
+                - /url: /blog/best-marriage-biodata-templates.php
+            - listitem [ref=f1e546]:
+              - link "Privacy Policy" [ref=f1e547] [cursor=pointer]:
+                - /url: /privacy-policy.php
+            - listitem [ref=f1e548]:
+              - link "Terms of Service" [ref=f1e549] [cursor=pointer]:
+                - /url: /terms-of-service.php
+            - listitem [ref=f1e550]:
+              - link "Refund Policy" [ref=f1e551] [cursor=pointer]:
+                - /url: /refund-policy.php
+        - generic [ref=f1e552]:
+          - paragraph [ref=f1e553]: Contact
+          - generic [ref=f1e554]:
+            - generic [ref=f1e555]: 
+            - link "+91 90376 90876" [ref=f1e556] [cursor=pointer]:
+              - /url: https://wa.me/919037690876
+          - generic [ref=f1e557]:
+            - generic [ref=f1e558]: 
+            - link "mymarhjr@mymarriagebiodata.in" [ref=f1e559] [cursor=pointer]:
+              - /url: mailto:mymarhjr@mymarriagebiodata.in
+          - link "Create Free Biodata →" [ref=f1e561] [cursor=pointer]:
+            - /url: /templates.php
+      - generic [ref=f1e562]:
+        - generic [ref=f1e563]: © 2026 MyMarriageBiodata.in — All rights reserved.
+        - generic [ref=f1e564]:
+          - link "Privacy" [ref=f1e565] [cursor=pointer]:
+            - /url: /privacy-policy.php
+          - text: ·
+          - link "Terms" [ref=f1e566] [cursor=pointer]:
+            - /url: /terms-of-service.php
+          - text: ·
+          - link "Refunds" [ref=f1e567] [cursor=pointer]:
+            - /url: /refund-policy.php

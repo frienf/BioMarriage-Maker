@@ -1,0 +1,39 @@
+{
+  "page_after_inset": [
+    788,
+    1137
+  ],
+  "ratio_fixed_canvas": [
+    804,
+    1137
+  ],
+  "padded_canvas": [
+    810,
+    1143
+  ],
+  "print_canvas": [
+    1588,
+    2246
+  ],
+  "fit_scale": 1.960493827160494,
+  "placed_size": [
+    1588,
+    2241
+  ],
+  "offset": [
+    0,
+    2
+  ],
+  "border_dist_src_est": {
+    "top": 22,
+    "bottom": 33,
+    "left": 38,
+    "right": 44
+  },
+  "border_dist_css_est": {
+    "top_css": 22.565432098765434,
+    "bottom_css": 33.84814814814815,
+    "left_css": 37.24938271604938,
+    "right_css": 43.13086419753087
+  }
+}

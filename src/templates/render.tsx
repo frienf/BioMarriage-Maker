@@ -23,7 +23,8 @@ export function TemplateSheet({
   accent,
   page = 1,
   instanceId = 'x',
-  frameSrc
+  frameSrc,
+  lazyArtwork = false
 }: {
   data: Biodata;
   accent?: string;
@@ -31,6 +32,7 @@ export function TemplateSheet({
   instanceId?: string;
   /** A chitra frame's print copy as a data URI; only the print pages pass it. */
   frameSrc?: string;
+  lazyArtwork?: boolean;
 }) {
   const def: TemplateDef | undefined = templateBySlug(data.templateSlug);
   if (!def) return null;
@@ -50,13 +52,13 @@ export function TemplateSheet({
     case 'paramparik':
       return <ParamparikTemplate data={data} accent={ink} instanceId={instanceId} />;
     case 'chitra':
-      return <ChitraTemplate data={data} slug={def.slug} frameSrc={frameSrc} />;
+      return <ChitraTemplate data={data} slug={def.slug} frameSrc={frameSrc} lazyArtwork={lazyArtwork} />;
     case 't2':
-      return <T2Template data={data} accent={ink} />;
+      return <T2Template data={data} accent={ink} lazyArtwork={lazyArtwork} />;
     case 't3':
-      return <T3Template data={data} accent={ink} />;
+      return <T3Template data={data} accent={ink} lazyArtwork={lazyArtwork} />;
     case 't4':
-      return <T4Template data={data} accent={ink} />;
+      return <T4Template data={data} accent={ink} lazyArtwork={lazyArtwork} />;
   }
 }
 

@@ -4,8 +4,9 @@ import { Link } from '@/i18n/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Tick } from '@/components/toran';
-import { TEMPLATES } from '@/templates/catalog';
+import { TEMPLATES, templateMetadata } from '@/templates/catalog';
 import { formatINR } from '@/lib/money';
+import type { DocLocale } from '@/lib/biodata';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,7 +25,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
   // page quietly wrong.
   const byPrice = new Map<number, string[]>();
   for (const tpl of TEMPLATES) {
-    byPrice.set(tpl.pricePaise, [...(byPrice.get(tpl.pricePaise) ?? []), tpl.title]);
+    byPrice.set(tpl.pricePaise, [...(byPrice.get(tpl.pricePaise) ?? []), templateMetadata(tpl, locale as DocLocale).title]);
   }
   const tiers = [...byPrice.entries()]
     .sort((a, b) => a[0] - b[0])

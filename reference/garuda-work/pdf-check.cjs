@@ -1,0 +1,14 @@
+const fs = require('fs');
+const buf = fs.readFileSync('proofs/garuda.pdf');
+const str = buf.toString('latin1');
+const pages = (str.match(/\/Type\s*\/Page[^s]/g) || []).length;
+const images = (str.match(/\/Subtype\s*\/Image/g) || []).length;
+const fonts = (str.match(/\/Subtype\s*\/Type1|\/Subtype\s*\/TrueType|\/Subtype\s*\/CIDFontType0|\/Subtype\s*\/CIDFontType2/g) || []).length;
+const textOps = (str.match(/\bBT\b/g) || []).length;
+const dataUri = str.includes('data:image/jpeg;base64,');
+console.log('bytes', buf.length);
+console.log('page objects', pages);
+console.log('image objects', images);
+console.log('font objects', fonts);
+console.log('BT (text blocks)', textOps);
+console.log('sample text present (Biodata kicker check):', str.includes('Biodata') || dataUri ? 'n/a-base64' : 'no');

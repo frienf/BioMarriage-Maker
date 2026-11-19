@@ -7,7 +7,7 @@ import { PAGE, PortraitPhoto } from './base-parts';
  *  Source: Design Template/image_404a553f.jpg (864x1232, ratio 0.7013 — A4 pass within 1%).
  *  Art = single flattened raster; photo/content = code only.
  */
-export function T2Template({ data, accent = '#145250' }: { data: Biodata; accent?: string }) {
+export function T2Template({ data, accent = '#145250', lazyArtwork = false }: { data: Biodata; accent?: string; lazyArtwork?: boolean }) {
   const l = labelsFor(data.docLocale);
   const b = buildSections(data);
   // Measured positions: photo circle (549,101,723,273) w174 h173; Lakshmi figure (332,64,495,228);
@@ -18,7 +18,7 @@ export function T2Template({ data, accent = '#145250' }: { data: Biodata; accent
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: '#F5F0E4', color: '#2A3028', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontSize: 14, lineHeight: 1.36 }}>
       {/* Background decorative art */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_404a553f.jpg" alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
+      <img src="/Design Template/image_404a553f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: circle opening at drawn frame */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F1E6D8" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, borderRadius: '50%', border: `2px solid ${accent}` }} />

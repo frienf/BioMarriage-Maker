@@ -433,7 +433,7 @@ export const CHITRA_FRAMES: Record<string, ChitraFrame> = {
     accent: '#7A5A1E',
     rule: '#B8964A',
     ink: '#2B2116',
-    text: { top: 420, right: 78, bottom: 92, left: 70 },
+    text: { top: 420, right: 145, bottom: 92, left: 145 },
     slot: { x: 318, y: 183, w: 159, h: 204, shape: 'path',
       path: 'M 25 0 L 134 0 L 134 16 L 159 16 L 159 188 L 134 188 L 134 204 L 25 204 L 25 188 L 0 188 L 0 16 L 25 16 Z' },
     moulding: 14,
@@ -453,7 +453,7 @@ export const CHITRA_FRAMES: Record<string, ChitraFrame> = {
     accent: '#735533',
     rule: '#8A5A30',
     ink: '#2B2116',
-    text: { top: 420, right: 78, bottom: 92, left: 78 },
+    text: { top: 420, right: 100, bottom: 92, left: 100 },
     slot: { x: 552, y: 173, w: 95, h: 160, shape: 'rect', radius: 0 },
     moulding: 52,
     size: 14
@@ -920,16 +920,8 @@ export const CHITRA_FRAMES: Record<string, ChitraFrame> = {
   // opening CSS x 546-704, y 98-312. 12px chamfers follow the 45-degree
   // corners. Moulding 10 = largest reach of the drawn frame past the opening
   // (top edge, measured at CSS y=100).
-  // Strategy B: text starts below the Durga emblem (lowest painted pixel at
-  // CSS y≈200 + 10px clearance = 210) so the header (invocation, kicker,
-  // name) centres under the face; slotSpacer (float right) clears the
-  // chamfered frame which reaches y=312. slot bottom + clearance (312+26=338)
-  // > text.top (210) so spacer is non-null: {w: 196, h: 128}.
-  // slot.x - clearance - text.left = 546-26-78 = 442px >= 300px floor.
-  // Text box clears innermost gold line + 8px: left gold line at CSS x≈543
-  // (text.left=78), right gold line at CSS x≈707 (box edge at CSS 716, 9px
-  // clear), top gold line at CSS y≈95 (text.top=210, well clear), bottom
-  // gold line at CSS y≈304 (box bottom at CSS 1031, well clear).
+  // The lower border steps inward to x≈170 and x≈625; keep the text columns
+  // inside those edges rather than over the dark artwork.
   // Colours sampled from the art: paper #F5F3E7 (sampled rgb 245,243,231),
   // accent #B0873E sampled from gold line (2.88:1 vs paper, below 4.5 floor),
   // darkened to #9A5A20 (4.74:1 vs paper, same hue family), rule #C2A25A,
@@ -940,13 +932,13 @@ export const CHITRA_FRAMES: Record<string, ChitraFrame> = {
     accent: '#9A5A20',
     rule: '#C2A25A',
     ink: '#2B2116',
-    text: { top: 338, right: 110, bottom: 92, left: 125 },
+    text: { top: 338, right: 169, bottom: 92, left: 170 },
     slot: {
       x: 546, y: 98, w: 158, h: 214, shape: 'path',
       path: 'M 12 0 L 146 0 L 158 12 L 158 202 L 146 214 L 12 214 L 0 202 L 0 12 Z'
     },
     moulding: 10,
-    size: 14
+    size: 13
   },
   // Parvati (new chitra frame): cream field with gold floral lotus-vine border,
   // maroon inner rule, Parvati with crescent moon and lotus at the head, oval
@@ -1125,6 +1117,512 @@ export const CHITRA_FRAMES: Record<string, ChitraFrame> = {
     slot: { x: 578, y: 179, w: 106, h: 143, shape: 'oval' },
     moulding: 28,
     size: 14
+  },
+  // Shiva Ghanta (new chitra frame, devotional, motif mahadev — reused as-is
+  // per DEV_THEMES: ॥ हर हर महादेव ॥, eczar/hind, no new font files). Soft
+  // parchment field inside a gold bells-and-crescents border on all four
+  // sides with a thin inner rule separating the band from the field, an
+  // arched gold frame (semicircular dome on straight sides, mitered lower
+  // bar) for the portrait top-centre, crowned with the crescent moon and
+  // Shiva's third eye, two bell chains flanking the arch (three bells per
+  // chain), and a large faint sunburst watermark behind the details. Generator
+  // sparkle removed and the bottom-left border corner rebuilt (mirror of the
+  // intact bottom-right corner); sacred art untouched. Art scaled 1506/896 on
+  // pure white: ~20.5 CSS px sides, ~57 CSS px top/bottom margins.
+  // Measured on the print copy (2 print px = 1 CSS px):
+  //   - dome inner edge traced from print y 334 (apex CSS y 167 = local y 0,
+  //     crescent crown sits above it) widening to the full 354 print px at
+  //     print y ~492 (local y ~81.5); opening straight sides print x 616/972
+  //     (CSS 308/486, w 178) down to the bar's top edge at print y ~790
+  //     (CSS 395). Path = measured polyline through the traced inner edge —
+  //     an ellipse fit deviates ~3.9 CSS px at mid-curve, outside the 1.5px
+  //     overlay tolerance; the polyline interpolates between traced points
+  //     with <0.1 CSS px sagitta.
+  //   - frame band: side reach outside the opening print 580/1008 (CSS
+  //     290/504, 18px); bottom bar spans print ~790-829 (CSS 395-414.5,
+  //     reach 19.5 below the opening). moulding 24 = bottom bar reach 19.5 +
+  //     buffer; reach measured toward the text only — the crescent/third-eye
+  //     crown reaches ABOVE the opening and is not counted (aditya
+  //     precedent). Bar corners are chamfered.
+  //   - inner rules: left continuous at print x 158-163 (inner face CSS ~82),
+  //     right at print x 1424-1430 (inner face CSS ~712), bottom continuous
+  //     at print y ~1998-2006 (inner face CSS ~999). text.left/right = 90
+  //     give 8/10px clearance (R6 >= 8px); text.bottom = 132 keeps ~9px above
+  //     the bottom rule. The text zone holds no art below the bar (verified:
+  //     only 1-2px-wide sunburst rays at lum ~218-243, no bells — the lowest
+  //     bell bottoms are at print y ~746, CSS ~373).
+  //   - text.top = slot bottom 395 + clearance 40 (moulding 24 + 16) = 435
+  //     (strategy A: header centres below the frame bar; spacer null since
+  //     395 + 40 <= 435). Header clears the bar by ~20 CSS px.
+  // Colours sampled from the art: paper #FAEFDA (field average; clean spots
+  // #FDF2DC); accent #6B1F1F (deep maroon, 10.01:1 vs paper — the mahadev
+  // accent family, neelkanth); rule #8A6A35 (deep antique gold, 4.39:1 vs
+  // paper; darkened within the gold hue from the sampled #C1AB72 border
+  // rule); ink #221300 (deep warm brown, 15.87:1 vs paper).
+  // Strategy A verified by npm run fit (size 14) for en/hi/mr at the maximum
+  // load; no plate, no containHeader, headerAlign default centre.
+  'shiva-ghanta': {
+    motif: 'mahadev',
+    paper: '#FAEFDA',
+    accent: '#6B1F1F',
+    rule: '#8A6A35',
+    ink: '#221300',
+    text: { top: 435, right: 90, bottom: 132, left: 90 },
+    slot: {
+      x: 308, y: 167, w: 178, h: 228, shape: 'path',
+      path: 'M 0 228 L 0 81.5 L 0.5 81 L 1 77 L 1.5 73 L 2.5 69 L 3.5 65 L 5 61 L 6 57 L 7.5 53 L 9 49 L 11.5 45 L 14 41 L 17 37 L 20 33 L 23.5 29 L 27.5 25 L 31 21 L 36.5 17 L 43 13 L 50.5 9 L 59 5 L 75 1 L 89 0 L 103 1 L 118 5 L 128 9 L 135.5 13 L 141.5 17 L 146.5 21 L 151 25 L 155 29 L 158 33 L 161.5 37 L 164 41 L 166.5 45 L 169 49 L 170.5 53 L 172 57 L 173.5 61 L 175 65 L 175.5 69 L 176.5 73 L 177.5 77 L 177.5 81 L 178 81.5 L 178 228 Z'
+    },
+    moulding: 24,
+    size: 14
+  },
+  // Garuda (new chitra frame, R1-R13): soft warm cream field inside an
+  // elegant continuous gold floral vine-and-lotus border (plus the filled
+  // band behind the top vine with a thin inner gold rule, all ART), a
+  // near-perfect circular gold photo frame with a beaded / petal rim centred
+  // near the top, crowned by a small seated golden goddess (Lakshmi) on a
+  // lotus with hanging temple bells on chains either side, and a large
+  // faint forward-facing Garuda (eagle head, wings raised) inside a
+  // multi-layered lotus mandala centred behind the details. Source
+  // image_98002921.jpg (896 x 1200, ratio 0.7467, 5.6% off A4); generator
+  // sparkle (translucent four-point logo over the bottom-right corner
+  // scroll) removed by a feathered mirror of the bottom-left corner through
+  // a star-shaped mask; sacred art (goddess, bells, frame, watermark,
+  // border) untouched; verified clean at 400%. Uniform scale
+  // 1504/896 = 1.6786 on a pure white 1588 x 2246 canvas: 41 print px
+  // (20.5 CSS px) sides, 114 print px (57 CSS px) top/bottom (the largest
+  // scale whose 2 px Lanczos bleed clears 40 print px on every side).
+  // Lanczos + light unsharp; upscaled, not sharper.
+  // Slot = inside of the innermost gold rim, measured on the print copy at
+  // 12-16x zoom (2 print px = 1 CSS px): the opening is the gradient disc
+  // bounded by line2 (the inner dark+bright gold stroke): top inner face
+  // print y=366 (bright line 363-365 stays visible), bottom y=668 (gradient
+  // covered to 667), left x=645, right x=947. Print 645-947 x 366-668 ->
+  // CSS x=322.5, y=183, w=h=151 (oval, equal w/h; a 0.3% circle within
+  // measurement tolerance); the round covers the rim's antialias so no
+  // cream hairline survives at 400%.
+  // Moulding 32 = largest reach of the frame group toward the text (opening
+  // bottom print 668 -> faint lotus-petal tips print 732, i.e. 32 CSS px);
+  // the strong ring bottom answers only 29 CSS px. slotSpacer returns null
+  // (slot bottom 334 + moulding 32 + 16 = 382 = text.top).
+  // Strategy A: text starts below the faint petal tips (print 732 = CSS 366)
+  // + 16 CSS px clearance (top=382), so the header (invocation, kicker,
+  // name) centres under the circular frame, which is itself centred on the
+  // sheet. Left/right = 100 clear the inner face of the border rule
+  // (print 183 / 1407; CSS 91.5 / 703.5) by ~8.5 CSS px and the vine tips
+  // (print 165 / 1423) by ~17 CSS px. bottom = 135 keeps the box 17 print
+  // px (8.5 CSS px) above the bottom border rule's inner edge (print 1993).
+  // Size 14 unless npm run fit shows otherwise on the maximum load.
+  // Colours sampled from the art: paper #FDFAF1 (dominant field); accent
+  // #7A5A1E (deep antique gold, 6.08:1 vs paper — darkened within the
+  // frame's hue family from the sampled bright frame gold #CBAA5B at
+  // 2.13:1, which misses the 4.5:1 floor); rule #C2A25A (sampled border
+  // gold); ink #2B2116 (warm near-black, 15.11:1 vs paper; sampled
+  // border's darkest line average).
+  // Size 13 — the repo floor, used with fit evidence: the absolute maximum
+  // load (all optional fields, four siblings, three education rows, a
+  // ~150-character expectations paragraph) measures 1355/1281/1281px at
+  // size 14, and still 1139/1123/1123 at size 13 with a 1.15 leading; with
+  // the chitra.tsx density kit scoped to this slug (lineHeight 1.12, name
+  // 24px/lh 1.0, kicker marginTop 0, subtitle 13px, header marginBottom 4,
+  // section margin 2, columnGap 16) the maximum load measures exactly
+  // 1123px (scrollHeight) in en/hi/mr. Sample fits 1123 in all three at
+  // size 13 too. Strategy A verified; strategy B was rejected (a centred
+  // circle leaves only ~174px beside it, under the 300px beside-set floor).
+  garuda: {
+    motif: 'narayan',
+    paper: '#FDFAF1',
+    accent: '#7A5A1E',
+    rule: '#C2A25A',
+    ink: '#2B2116',
+    text: { top: 382, right: 100, bottom: 135, left: 100 },
+    slot: { x: 322.5, y: 183, w: 151, h: 151, shape: 'oval' },
+    moulding: 32,
+    size: 13
+  },
+  // Saraswati Quill (new chitra frame, devotional): soft warm cream field with scalloped
+  // edges, teal peacock-feather corner border, thin gold double line, an ink pot (kalamdan)
+  // with quill and lotus at the head, a multi-foil cusped gold arched portrait frame
+  // top-right over a cream opening, and a large faint geometric lotus watermark centred.
+  // Source 896 x 1200 (ratio 0.7467, 5.6% off A4). Generator sparkle (four-point logo,
+  // bottom-right over the peacock corner) removed by feathered mirror of the bottom-left
+  // corner; verified clean at 400%. Ink-pot emblem, lotus watermark, multi-foil frame and
+  // peacock-feather corners untouched. Uniform scale 1506/896 on a pure white 1588 x 2246
+  // canvas (20.5 CSS px sides, 57 CSS px top/bottom); upscaled, not sharper.
+  // Measured on the print copy at 4x zoom (2 print px = 1 CSS px):
+  //   - slot = inside of innermost gold rim of the cusped arch: print x 1122-1379,
+  //     y 282-703 -> CSS x 561, y 141, w 128, h 211. Path traces the measured inner edge
+  //     (pointed top and bottom cusps, scalloped sides).
+  //   - frame bottom (inner rim) below opening at CSS y ~362 -> moulding 10 (reach past
+  //     opening bottom apex CSS y ~351).
+  //   - Strategy B (strategy A fails on the maximum load: the body ends at CSS y ~985,
+  //     overlapping the scalloped corner ornaments, which bulge to x ~59-110 at y ~930+):
+  //     text.top = 290, 10-15px below the emblem's lowest ink (the lotus petals reach
+  //     print y ~558 = CSS 279, lower than the quill-and-pot gold-only estimate). SlotSpacer
+  //     (float right, 192 x 88) reserves the arch beside the header; the clear:both body
+  //     starts below the arch (y=378) and ends at y ~871 (mr/hi) - ~885 (en) on the maximum
+  //     load, comfortably above the corner ornaments.
+  //   - text.left/right = 67 clear the vertical fine gold lines (inner faces CSS x ~59 /
+  //     ~735) by 8px (R6). text.bottom = 95 keeps 9.5px above the bottom gold line
+  //     (CSS y ~1037.5).
+  // Colours sampled from the art: paper #F9EEDD (field average), accent #7A5A1E (deep
+  // gold, 5.53:1 vs paper >= 4.5; darkened within the gold hue from the sampled light
+  // frame gold which reads ~2:1), rule #B8964A (sampled frame gold), ink #2B2116
+  // (13.74:1 vs paper >= 7). Size 13 (the repo floor, used with fit evidence): the
+  // maximum load and a 60+ character name fit 1123px exactly in en/hi/mr with the dense
+  // settings scoped in chitra.tsx (lineHeight 1.1, h2 14px/lh 1.15, section margin 2,
+  // columnGap 16, header margin 4, name 26px/lh 1.1, kicker marginTop 0, subtitle 13px/0,
+  // body section margin 2) — strategy A overflowed at size 14 (188/95/95px) and at size 13
+  // (111/56/56px). Strategy B verified by render + scrollHeight == 1123.
+  'saraswati-quill': {
+    motif: 'saraswati',
+    paper: '#F9EEDD',
+    accent: '#7A5A1E',
+    rule: '#B8964A',
+    ink: '#2B2116',
+    text: { top: 290, right: 67, bottom: 95, left: 67 },
+    slot: {
+      x: 561, y: 141, w: 128, h: 211, shape: 'path',
+      path: 'M 64 210 L 66 208 L 71 205 L 78 202 L 83 199 L 98 189 L 113 179 L 116 169 L 128 159 L 128 59 L 126 49 L 119 45 L 114 32 L 109 28 L 104 27 L 99 23 L 94 16 L 89 14 L 84 12 L 79 9 L 74 6 L 69 3 L 64 -1 L 59 4 L 54 7 L 49 10 L 44 12 L 39 14 L 34 17 L 29 25 L 24 27 L 19 29 L 14 34 L 9 45 L 2 49 L 0 59 L 0 149 L 1 159 L 13 169 L 16 179 L 30 189 L 46 199 L 50 201 L 54 203 L 58 205 L 60 207 L 64 210 Z'
+    },
+    moulding: 10,
+    size: 13
+  },
+  // Circular opening measured on the 1588×2246 print copy: x 653–937,
+  // y 429–713 (2 print px per CSS px). Lowest lotus petal at ~389 CSS px;
+  // inner border at x ~103/690 and y ~980. Keep 14px clear of its artwork.
+  'diya-circular': {
+    motif: 'om',
+    paper: '#F3E5C6',
+    accent: '#664314',
+    rule: '#A7854E',
+    ink: '#2B2116',
+    text: { top: 405, right: 118, bottom: 157, left: 118 },
+    slot: { x: 326.5, y: 214.5, w: 142, h: 142, shape: 'oval' },
+    moulding: 32,
+    size: 13
+  },
+  // Print copy (2 print px per CSS px): the opening is x 1180–1460,
+  // y 144–516; the bottom lotus ends near y 538. The vine's furthest
+  // coloured leaves reach x 349 (CSS 175), leaving 20px to the text.
+  'saraswati-pustak': {
+    motif: 'saraswati',
+    paper: '#F8FAF5',
+    accent: '#795447',
+    rule: '#A98270',
+    ink: '#252923',
+    text: { top: 290, right: 65, bottom: 46, left: 195 },
+    slot: { x: 590, y: 72, w: 140, h: 186, shape: 'rect' },
+    moulding: 12,
+    size: 13
+  },
+  // Saraswati Hamsa (new chitra frame, R1-R13): soft warm cream field inside
+  // an elegant continuous gold floral scroll border on all four sides, a
+  // circular gold lotus-petal photo frame centred near the top crowned by a
+  // small Om symbol and quill at the apex, and a large faint multi-layered
+  // lotus mandala with a swan (hamsa) in the centre behind the details.
+  // Source 864 x 1232 (ratio 0.7013, 0.82% off A4). Generator sparkle
+  // (four-point logo bottom-right over the border, source ~x 788-836,
+  // y 1156-1206) removed by a feathered mirror of the bottom-left
+  // corner; verified clean at pixel level. All four borders run to the
+  // source edge, so the margin is pure white. Uniform scale 1508/864 =
+  // 1.7454 (Lanczos + light unsharp; upscaled, not sharper) on a pure white
+  // 1588 x 2246 canvas: 20.0 CSS px sides, ~23.7 CSS px top/bottom.
+  // Opening = inside of the innermost gold rim, measured on the print copy
+  // at 4x zoom (2 print px = 1 CSS px): white interior print x 649-937,
+  // y 348-612 -> CSS x 324.5, y 174, w 144, h 132 (slightly wider than
+  // tall). Slot is equal-side oval covering the interior and the rim's
+  // antialiased inner face: CSS x 324.5, y 168, w/h 144, centred on the
+  // sheet (x centre 396.5 ~ 397). Overlay check: circle edge sits on the
+  // inner rim line top and bottom.
+  // Strategy A: the frame's lowest painted pixel (bottom petal tips) is
+  // print y 684 = CSS 342; text.top = 358 = frame bottom + 16 CSS px
+  // clearance AND slot.y+h+clearance (168+144+(30+16)=358 == 358), so
+  // slotSpacer returns null and the header centres under the frame. The
+  // invocation sits below the lowest frame point as drawn. Strategy B
+  // (box starts above the frame with a float beside it) was rejected: the
+  // centred circle leaves only ~174 CSS px beside it, under the 300 px
+  // beside-set floor, and gains only ~34 CSS px of height.
+  // Strategy C (size 13) was needed after all: at size 14 the absolute
+  // maximum load (all optional fields, four siblings, three education
+  // rows, ~150-character expectations, 62+ character name) measures
+  // 1360/1286/1286 px in en/hi/mr — over the 1123 px A4 height. With the
+  // chitra.tsx density kit scoped to this slug (lineHeight 1.1, name 24px
+  // / lh 1.1, kicker marginTop 0, subtitle 13px/0, header marginBottom 4,
+  // section margin 2, columnGap 16, h2 14px/lh 1.15) the maximum load
+  // still measured 1138 px in en only (hi/mr at 1123), so text.top was
+  // lowered to 358 (exactly 16 px) and lineHeight to 1.1 — the maximum
+  // load and a 64+ character name then measure exactly 1123 px in
+  // en/hi/mr. Repo spec permits 13 px where fit shows it is needed.
+  // Inset left/right = 100 clears the side borders' inner face (deepest
+  // inner tips within the text span: print x 179 / 1409 = CSS 89.5 / 704.5)
+  // by ~10 CSS px; the corner bulge (CSS 129.5 / 664) only occurs above
+  // print y 200 / below y 2060, outside the text box. bottom = 105 keeps
+  // the box ~10 CSS px above the bottom border's inner edge (CSS y 1028.5).
+  // Moulding 30 = largest frame reach toward the text (petal tips bottom
+  // print y 685 = CSS 342.5 minus slot bottom print y 624 = CSS 312,
+  // ~30.5 px); the Om+quill reaches ABOVE the opening (CSS ~64) and does
+  // not face the text.
+  // Colours sampled from the art: paper #FDFCF7 (median blank field);
+  // accent #7A5A1E (6.18:1 vs paper, darkened within the gold hue from the
+  // pale rim gold to clear 4.5:1); rule #C2A25A (sampled border gold,
+  // decorative); ink #2B2116 (15.35:1 vs paper, 12.13:1 vs the darkest
+  // swan-mandala stroke under the text, L~226; accent 4.88:1 there).
+  'saraswati-hamsa': {
+    motif: 'saraswati',
+    paper: '#FDFCF7',
+    accent: '#7A5A1E',
+    rule: '#C2A25A',
+    ink: '#2B2116',
+    text: { top: 358, right: 100, bottom: 105, left: 100 },
+    slot: { x: 324.5, y: 168, w: 144, h: 144, shape: 'oval' },
+    moulding: 30,
+    size: 13
+  },
+  // Durga Simha (new chitra frame, R1-R13): soft warm cream field inside a rich
+  // maroon temple-style border (continuous gold rope/bead band), a golden
+  // Trishul with two full lotuses at the head, an ornate multi-foil cusped
+  // gold arch for the portrait top-right (carved pillars and base), short gold
+  // pillars in the bottom corners, and a faint Goddess Durga seated on her lion
+  // (her vahana) in the lower right. Source 864 x 1232 (ratio 0.7013, 0.82%
+  // off A4). The generator sparkle (a translucent four-point logo over the
+  // bottom-right pillar base and the border, source ~x 766-844, y 1131-1219)
+  // was painted out by a feathered mirror of the bottom-left corner; verified
+  // clean at 400%. Uniform scale 1508/864 = 1.7454 (Lanczos + light unsharp;
+  // upscaled, not sharper) on a pure white 1588 x 2246 canvas: 20.0 CSS px
+  // sides, 24.0 CSS px top/bottom.
+  // Slot = inside of the innermost gold rim, measured on the print copy at 4x
+  // zoom (2 print px = 1 CSS px): rim inner face print x 1100-1357, y 258-630
+  // -> CSS x 550, y 129, w 129, h 186. The multi-foil apex is traced
+  // point-by-point along the inner edge (flame-cusp at the centre). Moulding
+  // 37 = largest frame reach past the opening (the carved lotus base: slot
+  // bottom CSS y 315 -> base bottom CSS y 352); the pillars and base make it
+  // much larger than the 14px default.
+  // Strategy A: text.top = 368 = slot bottom (315) + clearance (moulding 37 +
+  // 16 = 53), so the header (invocation, kicker, name) sits below the
+  // Trishul-lotus group (its lowest painted pixel is CSS y ~322) and no float
+  // spacer is needed. Left/right = 112 clear the bottom pillars
+  // (BL right edge CSS ~101, BR left edge CSS ~692) by ~11 CSS px and clear
+  // the border's inner gold line (CSS x 74 / 720.5) by ~38 px. bottom = 90
+  // keeps the box 9 CSS px above the border's inner gold line (CSS y 1042).
+  // Colours sampled from the art: paper #FDF6E0 (field average 253,246,224);
+  // accent #74152A (border maroon, 10.32:1 vs paper — the sampled frame gold
+  // reads ~3.0:1 and cannot carry text), rule #8A6A35 (sampled frame gold,
+  // decorative, 4.63:1 vs paper), ink #2B2116 (14.59:1 vs paper).
+  'durga-simha': {
+    motif: 'durga',
+    paper: '#FDF6E0',
+    accent: '#74152A',
+    rule: '#8A6A35',
+    ink: '#2B2116',
+    text: { top: 368, right: 112, bottom: 90, left: 112 },
+    slot: {
+      x: 549.3, y: 129.2, w: 129.2, h: 185.8, shape: 'path',
+      path: 'M 0 185.8 L 0 71.6 L 4.4 65.5 L 3.5 44.5 L 7.9 39.3 L 12.2 37.5 L 12.2 29.7 L 14.0 26.2 L 18.3 21.8 L 28.8 19.2 L 30.5 17.5 L 30.5 14.8 L 32.3 12.2 L 35.8 9.6 L 56.7 4.4 L 63.7 0.0 L 76.8 6.1 L 90.8 8.7 L 97.7 14.0 L 98.6 18.3 L 108.2 20.9 L 112.6 23.6 L 116.1 28.8 L 116.9 32.3 L 116.1 36.7 L 120.4 39.3 L 124.8 44.5 L 125.7 52.4 L 124.8 53.2 L 123.9 62.8 L 126.5 69.8 L 129.2 72.4 L 129.2 185.8 Z'
+    },
+    moulding: 37,
+    size: 13
+  },
+  // Raghuveer (new chitra frame, devotional): warm cream field inside a double
+  // crimson border with gold corner sunbursts, a jewelled gold sun-and-bow
+  // emblem at the head, an oval jewelled portrait frame top-right, small gold
+  // side cartouches, a sunburst in each bottom corner, and a large faint yantra
+  // with Devanagari lettering behind the details. Distinct from 'kodanda'
+  // (enamel sun, bow-and-arrow border) and 'dhanu' (terracotta bow inside a sun
+  // disc, fine double rule). Source 864 x 1232 (ratio 0.7013, 0.82% off A4);
+  // the page rectangle is 0.6941, 1.8% off, so the copy is A4 by margin only.
+  // The source is ~95 dpi: the print copy is upscaled, not sharper. No
+  // generator sparkle in the supplied art.
+  // Prepared by scripts/prepare-frames.ts: crop { x: 43, y: 57, w: 788,
+  // h: 1137 }, uniform scale 1.955 on a pure white 1588 x 2246 canvas -> 12
+  // CSS px white at the sides, 5.5-6 at the top/bottom. The drawn crimson border
+  // sits 38.5 CSS px from the left/right edges, 24.5 from the top and 35 from
+  // the bottom: outside the 20 CSS px edge band on every side.
+  // Measured on the print copy at 4x zoom (2 print px = 1 CSS px):
+  //   - slot = the white opening inside the innermost rim of the oval frame:
+  //     print x 1134-1376, y 272-607 -> CSS x 567, y 136, w 121.5, h 167.5.
+  //   - the jewelled oval reaches CSS y 350 below the opening (46.5px), so
+  //     moulding 46; it reaches ~19-21px left/right and ~26px above.
+  //   - Strategy B: the emblem's lowest painted pixel (the arrow stand base) is
+  //     CSS y 286.5; text.top = 296 clears it by ~10px. The oval then reaches
+  //     into the box, so slotSpacer reserves it beside the header (69.5px tall,
+  //     433px left for the name, over the 300px floor) and the body starts at
+  //     y 365.5.
+  //   - text.left/right = 72/75 clear the inner gold hairline (inner faces CSS
+  //     x ~60 / ~727.5) by 12/8px and the small left finial (right edge ~64)
+  //     by 8px. text.bottom = 186 ends the box at CSS y 937, ~10px above the
+  //     bottom-corner sunburst rays (highest ray inside the box ~947) and 124px
+  //     above the border's inner gold line (y 1061).
+  //   - body is 647 x 641 CSS px, over the 400px floor in both directions.
+  // Colours sampled from the art: paper #F6EFDD (field median 246,239,221);
+  // accent #672510 (border crimson, 9.90:1 vs paper); rule #BA945E (gold
+  // shading, decorative); ink #2B2116 (13.75:1 vs paper).
+  // The faint lettering at the centre of the yantra watermark is kept as drawn:
+  // the owner decision is still open (reference/raghuveer-REPORT.md).
+  raghuveer: {
+    motif: 'ram',
+    paper: '#F6EFDD',
+    accent: '#672510',
+    rule: '#BA945E',
+    ink: '#2B2116',
+    text: { top: 296, right: 75, bottom: 186, left: 72 },
+    slot: { x: 567, y: 136, w: 121.5, h: 167.5, shape: 'oval' },
+    // Strategy B needs the header boxed to the left of the float, not merely
+    // beside it: a wrapped long name centred over the full 647px would run
+    // under the oval (x >= 548). 433 = 567 - 62 - 72 is the field beside it.
+    headerMaxWidth: 433,
+    moulding: 46,
+    size: 14
+  },
+  // Balaji Murti (new chitra frame, R1-R13): soft warm cream field framed by a
+  // continuous gold leaf border with corner chakra ornaments, the shankha-
+  // namam-chakra triad at the head, an ornate gold oval frame with a deep red
+  // interior for the portrait at top right (red gem at its apex), and a large
+  // faint standing murti of Lord Venkateswara behind the details. Source
+  // 864 x 1232 (ratio 0.7013, 0.81% off A4, ~105 dpi). Generator sparkle (a
+  // translucent four-point logo over the bottom-right corner chakra, star
+  // core ~x 792-811, y 1154-1180) is removed by pasting the flopped
+  // bottom-left corner through a star-shaped mask (reference/
+  // balaji-murti-sparkle-mask.png: the largest connected component of pixels
+  // differing between the two corners by d>16, dilated 2px, feathered 1.5px);
+  // verified clean at 400%. The two corners are not mirror-symmetric in
+  // detail, so a plain feathered mirror was rejected (it smudged the corner
+  // chakra's spokes). Uniform scale 1490/864 = 1.7245 (Lanczos + light
+  // unsharp; upscaled, not sharper) on a pure white 1588 x 2246 canvas: the
+  // outermost drawn pixel clears 24.5 CSS px on the sides and 30 CSS px
+  // top/bottom, with zero bleed pixels below 245 in the outer 40-print-px
+  // band (the 1.7454 scale let 1,881 230-248-level JPEG fringes land there).
+  // Slot = the deep red interior, inside the innermost gold rim, measured on
+  // the print copy at 4x zoom (2 print px = 1 CSS px): maroon core x 1156-
+  // 1354, y 340-608; rim antialias at 1154-1158 / 1352-1358 / 336-342 /
+  // 604-610. The slot covers the interior plus the full antialias ring
+  // (nibbled 1-2 px into the rim's antialiased inner edge on every side) so
+  // no rim or interior hairline can show through the photo's rounded clip:
+  // CSS x 575.5, y 167, w 103.5, h 139. The opening is a portrait ellipse
+  // (103.5 x 139 CSS px).
+  // Moulding 37 = largest reach of the ornate frame past the opening toward
+  // the text (frame bottom flourish at print y 681 vs opening bottom 603:
+  // 73 print px = 36.5 CSS px, rounded up to 37; the gem at the apex reaches
+  // ABOVE the opening and is not counted).
+  // Strategy B (strategy A, text.top = slot bottom + clearance, overflowed
+  // the absolute maximum load by 108px at size 13 with the default leading):
+  // the box starts just below the namam disc (lowest painted pixel of the
+  // triad, print y=468 = CSS 234), +10 clearance = 244; slotSpacer reserves
+  // the ornate oval beside the header. slotSpacer is non-null here: slot
+  // bottom 306 + clearance 53 = 359 > 244. The beside-set floor holds:
+  // slot.x - clearance - left = 575.5 - 53 - 94 = 428.5 >= 300. The header is
+  // left-aligned and capped at the field beside the frame (428 = slot.x -
+  // clearance - text.left), the house pattern for right-side frames
+  // (balaji-namam, jagannath-dark). Gap between the box top (244) and the
+  // opening (306+) is deliberate: the header zone holds the shankha-
+  // namam-chakra and belongs under the triad.
+  // The 1.24 lineHeight scoped in chitra.tsx is the only extra density the
+  // maximum load needs (size 13 with the 1.32 default overflows by 25px;
+  // verified 1123px in en/hi/mr at the absolute maximum load). Left/right = 94
+  // clear the leaf border's innermost tips (left tips x 172 print = 86 CSS
+  // px; right tips x 1417 print = 708.5 CSS px) by ~8/8.5 CSS px; the corner
+  // chakras' inward arms (x <= 259 print = 129.5 CSS at y 100-220 print and
+  // y 2020-2140 print; and x >= 1328 print = 664 CSS on the right) stay
+  // clear of the box, which runs y 244-1020; bottom = 103 leaves the box
+  // 8.5 CSS px above the bottom border's innermost leaf tips (y 2057-2122
+  // print = 1028.5-1061 CSS).
+  // Colours sampled from the art: paper #F9F1DA (average of the clean field);
+  // accent #6B4508 (a deeper gold in the disc-outline family (130,95,5),
+  // 7.51:1 vs paper and 4.94:1 vs the darkest faint murti line (208,197,
+  // 169) found under the text); rule #B8964A (frame gold, decorative); ink
+  // #2B2116 (13.98:1 vs paper, 9.10:1 vs the murti line).
+  'balaji-murti': {
+    motif: 'balaji',
+    paper: '#F9F1DA',
+    accent: '#6B4508',
+    rule: '#B8964A',
+    ink: '#2B2116',
+    text: { top: 244, right: 94, bottom: 103, left: 94 },
+    slot: { x: 575.5, y: 167, w: 103.5, h: 139, shape: 'oval' },
+    moulding: 37,
+    size: 13,
+    // Centre-aligned name collides with the right-side photo slot
+    // (slot x=575.5, text left=94, clearance 53).
+    headerAlign: 'left',
+    headerMaxWidth: 428
+  },
+  // Shri Chakra (new chitra frame, R1-R13): soft warm cream field framed by a
+  // dark navy stepped border with gold Celtic-knotwork bands and corner lotuses;
+  // a golden royal crown (mukut) with an intertwined garland at the head; a
+  // chamfered (octagonal) double-gold portrait frame top-right; and a large
+  // faint Sri Yantra (bhupura gates, lotus ring, forty-three triangles) behind
+  // the details on cream. Source image_dd5e0e78.jpg (896 x 1200, ratio 0.7467,
+  // 5.6% off A4, ~108 dpi). The 20-24 px off-white artefact border was cropped
+  // away (crop 21,23,855,1154), then the art was upscaled with a uniform scale
+  // 1502/855 = 1.7567 (Lanczos + light unsharp; upscaled, not sharper) centred
+  // on pure white: drawn pixel clears 20.5/20/54/53.5 CSS px L/R/T/B (measured;
+  // zero non-white pixels in the outer 40-print-px band). Generator sparkle
+  // (four-point logo over the bottom-right corner lotus) removed by pasting the
+  // bottom-left corner flopped about the corner-pair flip axis 896 through the
+  // star silhouette (reference/shri-chakra-sparkle-mask.png); the underlying
+  // lotus is byte-identical art. Verified clean at 9x/12x.
+  // Opening = inside the innermost (thin) gold line, measured on the print copy
+  // at 4x zoom (2 print px = 1 CSS px): inner line left x 1057-1061, right
+  // x 1364-1368, top y 296-300, bottom y 717-723; the slot nibbles 2-3 px into
+  // the inner line so no cream hairline survives at 400%. The chamfer
+  // shoulders are traced from the drawn inner face (top-left joint (1062,338)
+  // to (1092,299); top-right (1332,299) to (1364,338); mirrored at the
+  // bottom), each point pushed 2-3 px into the line; vertical/horizontal faces
+  // sit 2-3 px inside the lines. Moulding 10 CSS px = largest reach of the drawn
+  // frame past the opening toward the text (outer line outer faces to opening
+  // inner faces: left/right/top/bottom 20/19/19/19 print px). slotSpacer
+  // returns non-null (slot bottom 359.5 + clearance 26 = 385.5 > text.top 251):
+  // it reserves the chamfered frame beside the head and the clear:both body
+  // starts at CSS y 385.5, giving the body the ~110px the maximum load needs.
+  // The header sits left-aligned beside the frame
+  // (headerMaxWidth 342 = slot.x - clearance - left), below the crown
+  // (crown's lowest painted pixel is CSS y 241; text.top 251 gives 10px).
+  // Strategy B (strategy A overflowed the absolute maximum load by 126px in
+  // en and 17px in hi/mr even at size 13); no containHeader (the full header
+  // fits left of the frame, unlike jagannath).
+  // Text box sides = 162 CSS px: clear the mid-band border inner edges
+  // (CSS 32.5/761.3) by ~130 px, and — the binding constraint — clear the
+  // bottom corner steps: the box must end before y CSS 981-990 and the sides
+  // must stay right of the x=164-source step's inner face over the rows where
+  // the box overlaps it (source y 1040-1076, innerL=164: box left at source
+  // 179 = CSS 161.3, 8.4px past the step's inner face; right side at source 708
+  // < 732, the matching right-side step face). The box bottom at CSS y 981
+  // sits 9 CSS px above the topmost dark pixel of the bottom border across the
+  // box span (CSS 990). Header top at CSS 251 sits 10px below the crown's
+  // lowest painted pixel; the clear:both body starts at CSS 386 (slot bottom
+  // 360 + clearance 26), which also clears the frame's outer face (368).
+  // Colours sampled from the art: paper #F7F3E8 (field median lum 244);
+  // accent #6B4A22 (frame/crown gold darkened from sampled #A4854F at 3.13:1
+  // to 7.21:1 vs paper and 5.18:1 vs the darkest yantra line, lum 208 — #7A5A1E
+  // read 4.11 there, under the 4.5 floor; same hue family, deep gold); rule
+  // #B8964A (sampled light frame gold, decorative); ink #2B2116 (14.22:1 vs
+  // paper; 10.22:1 vs the darkest yantra line, lum 208). No new colours.
+  'shri-chakra': {
+    motif: 'sri',
+    paper: '#F7F3E8',
+    accent: '#6B4A22',
+    rule: '#B8964A',
+    ink: '#2B2116',
+    text: { top: 251, right: 162, bottom: 142, left: 162 },
+    slot: {
+      x: 530.5, y: 149.5, w: 152, h: 210, shape: 'path',
+      path: 'M 15.5 0 L 135.5 0 L 151.5 19.5 L 151.5 188 L 135.5 209.5 L 15.5 209.5 L 0 188 L 0 19.5 Z'
+    },
+    moulding: 10,
+    // Size 13 (the repo floor, used with fit evidence): the sample overflowed
+    // en by 113px at size 14 (hi/mr fit at 1123) and the absolute maximum
+    // load overflowed by 455px in en / 293px in hi at the default leading,
+    // and still by 126px in en / 17px in hi at size 13 with the dense
+    // shri-chakra kit in chitra.tsx (lineHeight 1.1, name 24px/lh 1.0, section
+    // margin 2, columnGap 16, h2 14px, header margin 4). Strategy B was
+    // therefore used: text.top = 251 (crown's lowest painted pixel is CSS y
+    // 241), and slotSpacer reserves the chamfered frame beside the head
+    // while the body starts at 386 — the same space the body needs. Strategy
+    // A and pure-type trims cannot reach a 126px deficit.
+    size: 13,
+    // The beside-set head would collide with the drawn frame at centre
+    // alignment; cap it to the field left of the opening.
+    headerAlign: 'left',
+    headerMaxWidth: 342
   }
 };
 

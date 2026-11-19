@@ -1,0 +1,45 @@
+{
+  "source_size": [
+    864,
+    1232
+  ],
+  "detected_backdrop_rgb": [
+    237,
+    233,
+    226
+  ],
+  "page_rect_src": [
+    41,
+    55,
+    833,
+    1196
+  ],
+  "page_size_after_inset": [
+    788,
+    1137
+  ],
+  "page_ratio": 0.694127957931639,
+  "a4_ratio": 0.7071067811865475,
+  "percent_off_a4": -1.8354827870734947,
+  "dpi_at_a4_width": 95.28415961305926,
+  "border_dist_src_px": {
+    "top": 19,
+    "bottom": 30,
+    "left": 27,
+    "right": 33
+  },
+  "border_dist_css_px_est": {
+    "top": 19.14467005076142,
+    "bottom": 30.228426395939085,
+    "left": 27.205583756345177,
+    "right": 33.25126903553299
+  },
+  "r2_extra_width_src_px_total": 15.980410209104434,
+  "r2_extra_each_side_src_px": 7.990205104552217,
+  "text_zone_median_rgb_approx": [
+    246,
+    239,
+    220
+  ],
+  "upscale_to_1588_factor": 2.015228426395939
+}

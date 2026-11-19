@@ -1,5 +1,4 @@
-import type { Biodata, DocLocale } from '@/lib/biodata';
-import { emptyBiodata } from '@/lib/biodata';
+import { emptyBiodata, type Biodata, type DocLocale } from '../lib/biodata.ts';
 
 /**
  * Sample biodata for gallery previews and the "try it with sample details"

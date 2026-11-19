@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const origin = 'http://localhost:3000';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
+await page.goto(`${origin}/print/sample/garuda?lang=mr`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 120000 });
+const html = await page.content();
+console.log('has १४ मार्च १९९७:', html.includes('१४ मार्च १९९७'));
+console.log('has सकाळी ६:४०:', html.includes('सकाळी ६:४०'));
+console.log('has Devanagari invocation:', html.includes('नमो नारायणाय'));
+await page.locator('.print-sheet').first().screenshot({ path: 'reference/garuda-work/mr-sample-fresh.jpg' });
+await browser.close();

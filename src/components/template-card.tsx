@@ -4,7 +4,7 @@ import type { DocLocale } from '@/lib/biodata';
 import { sampleFor } from '@/templates/sample';
 import { withGalleryPhoto } from '@/templates/gallery-sample';
 import { ScaledSheet, TemplateSheet } from '@/templates/render';
-import type { TemplateDef } from '@/templates/catalog';
+import { templateMetadata, templatePreviewLocale, type TemplateDef } from '@/templates/catalog';
 import { primaryDeity } from '@/templates/deities';
 import { deityLabel } from '@/templates/deities';
 
@@ -12,9 +12,10 @@ const LANG_NAMES: Record<DocLocale, string> = { en: 'English', hi: 'हिन्
 
 /** A gallery card. The thumbnail is the real template at 1/3 scale, filled with
  *  fictional sample details, so what you click is what you get. */
-export function TemplateCard({ def, collectionLabel, locale }: { def: TemplateDef; collectionLabel: string; locale?: string }) {
-  const previewLocale = def.docLocales[0];
-  const data = withGalleryPhoto({ ...sampleFor(def.slug, previewLocale), templateSlug: def.slug });
+export function TemplateCard({ def, collectionLabel, locale }: { def: TemplateDef; collectionLabel: string; locale: DocLocale }) {
+  const previewLocale = templatePreviewLocale(def, locale);
+  const metadata = templateMetadata(def, locale);
+  const data = withGalleryPhoto(sampleFor(def.slug, previewLocale));
 
   return (
     <Link
@@ -35,13 +36,13 @@ export function TemplateCard({ def, collectionLabel, locale }: { def: TemplateDe
       }}
     >
       <div style={{ width: 160, borderRadius: 3, overflow: 'hidden', boxShadow: '0 1px 0 var(--line)', flexShrink: 0 }}>
-        <ScaledSheet width={144} label={`${def.title} template preview`}>
-          <TemplateSheet data={data} accent={def.accent} instanceId={def.slug} />
+        <ScaledSheet width={144} label={`${metadata.title} template preview`}>
+          <TemplateSheet data={data} accent={def.accent} instanceId={def.slug} lazyArtwork />
         </ScaledSheet>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 19, lineHeight: 1.2, margin: 0 }}>{def.title}</h3>
+          <h3 lang={locale} style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 19, lineHeight: 1.2, margin: 0 }}>{metadata.title}</h3>
           <span style={{ fontWeight: 600, fontSize: 17 }}>{formatINR(def.pricePaise)}</span>
         </div>
         <p className="xsmall muted" style={{ margin: 0 }}>

@@ -508,5 +508,31 @@ export const DEV_THEMES: Record<Motif, DevTheme> = {
     invLang: 'sa',
     invFont: `var(--font-rozha), ${SERIF}`,
     tileOpacity: 0.11
+  },
+  // Sri (new chitra frame, layout chitra, motif for the Sri Yantra / Shri Chakra
+  // page design). Invocation ॥ श्रीं ॥ (the Sri Vidya seed syllable), owner to
+  // confirm; short form chosen over ॥ ॐ श्रीं ह्रीं क्लीं ॥. Fonts reuse the
+  // Durga classical pairing (Rozha head / Martel body, both serif) — no new
+  // font file. Colours sampled from the art: paper #F7F3E8 (cream field),
+  // accent #6B4A22 (frame gold darkened from the sampled #A4854F at 3.13:1
+  // to 7.21:1 vs paper within the same hue family), rule #B8964A (sampled
+  // frame gold), ink #2B2116 (deep warm brown, 14.22:1 vs paper).
+  // tileOpacity 0.11 (the 0.10-0.12 band); no figure, no twoPage.
+  sri: {
+    motif: 'sri',
+    layout: 'classic',
+    accent: '#6B4A22',
+    accent2: '#C2A25A',
+    ink: '#2B2116',
+    label: '#5A3E1E',
+    paper: '#F7F3E8',
+    tint: '#EDE9D8',
+    head: `var(--font-rozha), ${SERIF}`,
+    headWeight: 400,
+    body: `var(--font-martel), ${SERIF}`,
+    invocation: '॥ श्रीं ॥',
+    invLang: 'sa',
+    invFont: `var(--font-rozha), ${SERIF}`,
+    tileOpacity: 0.11
   }
 };

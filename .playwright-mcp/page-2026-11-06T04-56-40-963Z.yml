@@ -1,0 +1,941 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - link "Skip to content" [ref=e4] [cursor=pointer]:
+      - /url: "#main"
+    - generic [ref=e5]:
+      - link "Biodata Maker Home" [ref=e6] [cursor=pointer]:
+        - /url: /en
+        - generic [ref=e14]: Biodata Maker
+      - navigation "Main" [ref=e15]:
+        - list [ref=e16]:
+          - listitem [ref=e17]:
+            - link "Templates" [ref=e18] [cursor=pointer]:
+              - /url: /en/templates
+          - listitem [ref=e19]:
+            - link "Pricing" [ref=e20] [cursor=pointer]:
+              - /url: /en/pricing
+          - listitem [ref=e21]:
+            - link "FAQ" [ref=e22] [cursor=pointer]:
+              - /url: /en/faq
+          - listitem [ref=e23]:
+            - link "Help" [ref=e24] [cursor=pointer]:
+              - /url: /en/contact
+      - generic [ref=e25]:
+        - generic [ref=e26]:
+          - generic [ref=e30]: Language
+          - combobox "Language" [ref=e31]:
+            - option "English" [selected]
+            - option "हिन्दी"
+            - option "मराठी"
+        - link "Create biodata" [ref=e32] [cursor=pointer]:
+          - /url: /en/templates
+  - main [ref=e36]:
+    - region [ref=e37]:
+      - generic [ref=e40]:
+        - generic [ref=e41]:
+          - heading "A biodata your family will be proud to share" [level=1] [ref=e43]
+          - paragraph [ref=e45]: Choose a beautiful design, add your details, and download a print-ready marriage biodata in English, Hindi, or Marathi.
+          - generic [ref=e47]:
+            - link "Create your biodata" [ref=e49] [cursor=pointer]:
+              - /url: /en/templates
+            - link "Explore templates" [ref=e51] [cursor=pointer]:
+              - /url: /en/templates
+          - list [ref=e53]:
+            - listitem [ref=e55]:
+              - img [aria-hidden] [ref=e56]: ✓
+              - text: Pay once, from ₹29
+            - listitem [ref=e58]:
+              - img [aria-hidden] [ref=e59]: ✓
+              - text: No account needed
+            - listitem [ref=e61]:
+              - img [aria-hidden] [ref=e62]: ✓
+              - text: Print-ready A4 PDF
+        - img "Three example biodata templates" [ref=e64]:
+          - img "Akash example" [ref=e66]:
+            - article [ref=e68]:
+              - complementary [ref=e69]:
+                - figure [ref=e70]
+                - generic [ref=e75]:
+                  - generic [ref=e76]:
+                    - term [ref=e77]: Date of birth
+                    - definition [ref=e78]: 14 March 1997
+                  - generic [ref=e79]:
+                    - term [ref=e80]: Time of birth
+                    - definition [ref=e81]: 6:40 am
+                  - generic [ref=e82]:
+                    - term [ref=e83]: Place of birth
+                    - definition [ref=e84]: Pune
+                  - generic [ref=e85]:
+                    - term [ref=e86]: Height
+                    - definition [ref=e87]: 5 ft 4 in
+                  - generic [ref=e88]:
+                    - term [ref=e89]: Religion
+                    - definition [ref=e90]: Hindu
+                  - generic [ref=e91]:
+                    - term [ref=e92]: Mother tongue
+                    - definition [ref=e93]: Marathi
+                - generic [ref=e94]:
+                  - paragraph [ref=e95]: Contact details
+                  - paragraph [ref=e96]: Prakash Kulkarni
+                  - paragraph [ref=e97]: +91 98000 00010
+                  - paragraph [ref=e98]: Kothrud, Pune
+              - generic [ref=e99]:
+                - generic [ref=e100]:
+                  - heading [level=1] [ref=e101]: Ananya Prakash Kulkarni
+                  - paragraph [ref=e102]: Senior Data Analyst, Pune
+                - generic [ref=e103]:
+                  - heading [level=2] [ref=e104]: About
+                  - paragraph [ref=e105]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+                - generic [ref=e106]:
+                  - heading [level=2] [ref=e107]: Education and career
+                  - generic [ref=e108]:
+                    - generic [ref=e109]:
+                      - term [ref=e110]: Education
+                      - definition [ref=e111]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+                    - generic [ref=e112]:
+                      - term [ref=e113]: Occupation
+                      - definition [ref=e114]: Senior Data Analyst
+                    - generic [ref=e115]:
+                      - term [ref=e116]: Employer
+                      - definition [ref=e117]: Healthcare technology
+                    - generic [ref=e118]:
+                      - term [ref=e119]: Work location
+                      - definition [ref=e120]: Pune
+                - generic [ref=e121]:
+                  - heading [level=2] [ref=e122]: Family details
+                  - generic [ref=e123]:
+                    - generic [ref=e124]:
+                      - term [ref=e125]: Father
+                      - definition [ref=e126]: Prakash Kulkarni
+                    - generic [ref=e127]:
+                      - term [ref=e128]: Father's occupation
+                      - definition [ref=e129]: Retired bank manager
+                    - generic [ref=e130]:
+                      - term [ref=e131]: Mother
+                      - definition [ref=e132]: Smita Kulkarni
+                    - generic [ref=e133]:
+                      - term [ref=e134]: Mother's occupation
+                      - definition [ref=e135]: School teacher
+                    - generic [ref=e136]:
+                      - term [ref=e137]: Brother
+                      - definition [ref=e138]: Rohan, younger, B.Tech final year
+                    - generic [ref=e139]:
+                      - term [ref=e140]: Family type
+                      - definition [ref=e141]: Nuclear family
+                    - generic [ref=e142]:
+                      - term [ref=e143]: Native place
+                      - definition [ref=e144]: Satara, Maharashtra
+                - generic [ref=e145]:
+                  - heading [level=2] [ref=e146]: Horoscope
+                  - generic [ref=e147]:
+                    - generic [ref=e148]:
+                      - term [ref=e149]: Rashi
+                      - definition [ref=e150]: Mesh
+                    - generic [ref=e151]:
+                      - term [ref=e152]: Nakshatra
+                      - definition [ref=e153]: Ashwini
+                    - generic [ref=e154]:
+                      - term [ref=e155]: Gotra
+                      - definition [ref=e156]: Kashyap
+                    - generic [ref=e157]:
+                      - term [ref=e158]: Manglik
+                      - definition [ref=e159]: "No"
+                - generic [ref=e160]:
+                  - heading [level=2] [ref=e161]: Expectations
+                  - paragraph [ref=e162]: A kind, well-educated partner who values family. Pune or Mumbai preferred.
+          - img "मराठी पारंपरिक example" [ref=e164]:
+            - article [ref=e166]:
+              - generic [ref=e172]:
+                - generic [ref=e173]:
+                  - generic [ref=e174]:
+                    - paragraph [ref=e175]: ॥ श्री गणेशाय नमः ॥
+                    - paragraph [ref=e176]: वधू परिचय
+                    - heading [level=1] [ref=e177]: अनन्या प्रकाश कुलकर्णी
+                    - paragraph [ref=e178]: वरिष्ठ डेटा विश्लेषक, पुणे
+                  - figure [ref=e179]
+                - generic [ref=e184]:
+                  - heading [level=2] [ref=e185]: वैयक्तिक माहिती
+                  - generic [ref=e186]:
+                    - generic [ref=e187]:
+                      - term [ref=e188]: जन्मतारीख
+                      - definition [ref=e189]: १४ मार्च १९९७
+                    - generic [ref=e190]:
+                      - term [ref=e191]: जन्मवेळ
+                      - definition [ref=e192]: सकाळी ६:४०
+                    - generic [ref=e193]:
+                      - term [ref=e194]: जन्मस्थळ
+                      - definition [ref=e195]: पुणे
+                    - generic [ref=e196]:
+                      - term [ref=e197]: उंची
+                      - definition [ref=e198]: ५ फूट ४ इंच
+                    - generic [ref=e199]:
+                      - term [ref=e200]: धर्म
+                      - definition [ref=e201]: हिंदू
+                    - generic [ref=e202]:
+                      - term [ref=e203]: मातृभाषा
+                      - definition [ref=e204]: मराठी
+                    - generic [ref=e205]:
+                      - term [ref=e206]: मूळ गाव
+                      - definition [ref=e207]: सातारा
+                    - generic [ref=e208]:
+                      - term [ref=e209]: आहार
+                      - definition [ref=e210]: शाकाहारी
+                - generic [ref=e211]:
+                  - heading [level=2] [ref=e212]: शिक्षण व नोकरी
+                  - generic [ref=e213]:
+                    - generic [ref=e214]:
+                      - term [ref=e215]: शिक्षण
+                      - definition [ref=e216]: एम.एस्सी. (डेटा सायन्स), सावित्रीबाई फुले पुणे विद्यापीठ, २०२०
+                    - generic [ref=e217]:
+                      - term [ref=e218]: नोकरी
+                      - definition [ref=e219]: वरिष्ठ डेटा विश्लेषक
+                    - generic [ref=e220]:
+                      - term [ref=e221]: कामाचे ठिकाण
+                      - definition [ref=e222]: पुणे
+                - generic [ref=e223]:
+                  - heading [level=2] [ref=e224]: कौटुंबिक माहिती
+                  - generic [ref=e225]:
+                    - generic [ref=e226]:
+                      - term [ref=e227]: वडील
+                      - definition [ref=e228]: प्रकाश कुलकर्णी
+                    - generic [ref=e229]:
+                      - term [ref=e230]: वडिलांचा व्यवसाय
+                      - definition [ref=e231]: निवृत्त बँक व्यवस्थापक
+                    - generic [ref=e232]:
+                      - term [ref=e233]: आई
+                      - definition [ref=e234]: स्मिता कुलकर्णी
+                    - generic [ref=e235]:
+                      - term [ref=e236]: आईचा व्यवसाय
+                      - definition [ref=e237]: शिक्षिका
+                    - generic [ref=e238]:
+                      - term [ref=e239]: भाऊ
+                      - definition [ref=e240]: रोहन, धाकटा, बी.टेक. अंतिम वर्ष
+                    - generic [ref=e241]:
+                      - term [ref=e242]: कुटुंब प्रकार
+                      - definition [ref=e243]: विभक्त कुटुंब
+                - generic [ref=e244]:
+                  - heading [level=2] [ref=e245]: पत्रिका
+                  - generic [ref=e246]:
+                    - generic [ref=e247]:
+                      - term [ref=e248]: रास
+                      - definition [ref=e249]: मेष
+                    - generic [ref=e250]:
+                      - term [ref=e251]: नक्षत्र
+                      - definition [ref=e252]: अश्विनी
+                    - generic [ref=e253]:
+                      - term [ref=e254]: गोत्र
+                      - definition [ref=e255]: काश्यप
+                    - generic [ref=e256]:
+                      - term [ref=e257]: मंगळ
+                      - definition [ref=e258]: नाही
+                - generic [ref=e259]:
+                  - heading [level=2] [ref=e260]: अपेक्षा
+                  - paragraph [ref=e261]: सुशिक्षित, समजूतदार आणि कुटुंबवत्सल जोडीदार. पुणे किंवा मुंबई येथे स्थायिक असल्यास प्राधान्य.
+                - generic [ref=e262]:
+                  - heading [level=2] [ref=e263]: संपर्क
+                  - generic [ref=e264]:
+                    - generic [ref=e265]:
+                      - term [ref=e266]: संपर्क व्यक्ती
+                      - definition [ref=e267]: प्रकाश कुलकर्णी
+                    - generic [ref=e268]:
+                      - term [ref=e269]: मोबाइल
+                      - definition [ref=e270]: +91 98000 00010
+                    - generic [ref=e271]:
+                      - term [ref=e272]: पत्ता
+                      - definition [ref=e273]: कोथरूड, पुणे
+          - img "Kumkum example" [ref=e275]:
+            - article [ref=e277]:
+              - generic [ref=e292]:
+                - generic [ref=e293]:
+                  - paragraph [ref=e294]: ॥ श्री गणेशाय नमः ॥
+                  - heading [level=1] [ref=e295]: Ananya Prakash Kulkarni
+                - generic [ref=e298]:
+                  - generic [ref=e299]:
+                    - heading [level=2] [ref=e300]: Personal details
+                    - generic [ref=e301]:
+                      - generic [ref=e302]:
+                        - term [ref=e303]: Date of birth
+                        - definition [ref=e304]: 14 March 1997
+                      - generic [ref=e305]:
+                        - term [ref=e306]: Time of birth
+                        - definition [ref=e307]: 6:40 am
+                      - generic [ref=e308]:
+                        - term [ref=e309]: Place of birth
+                        - definition [ref=e310]: Pune
+                      - generic [ref=e311]:
+                        - term [ref=e312]: Height
+                        - definition [ref=e313]: 5 ft 4 in
+                      - generic [ref=e314]:
+                        - term [ref=e315]: Religion
+                        - definition [ref=e316]: Hindu
+                      - generic [ref=e317]:
+                        - term [ref=e318]: Mother tongue
+                        - definition [ref=e319]: Marathi
+                      - generic [ref=e320]:
+                        - term [ref=e321]: Native place
+                        - definition [ref=e322]: Satara, Maharashtra
+                      - generic [ref=e323]:
+                        - term [ref=e324]: Diet
+                        - definition [ref=e325]: Vegetarian
+                  - figure [ref=e326]
+                - generic [ref=e331]:
+                  - heading [level=2] [ref=e332]: Education and career
+                  - generic [ref=e333]:
+                    - generic [ref=e334]:
+                      - term [ref=e335]: Education
+                      - definition [ref=e336]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+                    - generic [ref=e337]:
+                      - term [ref=e338]: Occupation
+                      - definition [ref=e339]: Senior Data Analyst
+                    - generic [ref=e340]:
+                      - term [ref=e341]: Employer
+                      - definition [ref=e342]: Healthcare technology
+                    - generic [ref=e343]:
+                      - term [ref=e344]: Work location
+                      - definition [ref=e345]: Pune
+                - generic [ref=e346]:
+                  - heading [level=2] [ref=e347]: Family details
+                  - generic [ref=e348]:
+                    - generic [ref=e349]:
+                      - term [ref=e350]: Father
+                      - definition [ref=e351]: Prakash Kulkarni
+                    - generic [ref=e352]:
+                      - term [ref=e353]: Father's occupation
+                      - definition [ref=e354]: Retired bank manager
+                    - generic [ref=e355]:
+                      - term [ref=e356]: Mother
+                      - definition [ref=e357]: Smita Kulkarni
+                    - generic [ref=e358]:
+                      - term [ref=e359]: Mother's occupation
+                      - definition [ref=e360]: School teacher
+                    - generic [ref=e361]:
+                      - term [ref=e362]: Brother
+                      - definition [ref=e363]: Rohan, younger, B.Tech final year
+                    - generic [ref=e364]:
+                      - term [ref=e365]: Family type
+                      - definition [ref=e366]: Nuclear family
+                    - generic [ref=e367]:
+                      - term [ref=e368]: Native place
+                      - definition [ref=e369]: Satara, Maharashtra
+                - generic [ref=e370]:
+                  - heading [level=2] [ref=e371]: Horoscope
+                  - generic [ref=e372]:
+                    - generic [ref=e373]:
+                      - term [ref=e374]: Rashi
+                      - definition [ref=e375]: Mesh
+                    - generic [ref=e376]:
+                      - term [ref=e377]: Nakshatra
+                      - definition [ref=e378]: Ashwini
+                    - generic [ref=e379]:
+                      - term [ref=e380]: Gotra
+                      - definition [ref=e381]: Kashyap
+                    - generic [ref=e382]:
+                      - term [ref=e383]: Manglik
+                      - definition [ref=e384]: "No"
+                - generic [ref=e385]:
+                  - heading [level=2] [ref=e386]: About
+                  - paragraph [ref=e387]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+                - generic [ref=e388]:
+                  - heading [level=2] [ref=e389]: Expectations
+                  - paragraph [ref=e390]: A kind, well-educated partner who values family. Pune or Mumbai preferred.
+                - generic [ref=e391]:
+                  - heading [level=2] [ref=e392]: Contact details
+                  - generic [ref=e393]:
+                    - generic [ref=e394]:
+                      - term [ref=e395]: Contact
+                      - definition [ref=e396]: Prakash Kulkarni
+                    - generic [ref=e397]:
+                      - term [ref=e398]: Phone
+                      - definition [ref=e399]: +91 98000 00010
+                    - generic [ref=e400]:
+                      - term [ref=e401]: Address
+                      - definition [ref=e402]: Kothrud, Pune
+    - region [ref=e403]:
+      - heading "How it works" [level=2] [ref=e405]
+      - generic [ref=e406]:
+        - generic [ref=e407]:
+          - generic [aria-hidden] [ref=e408]: "1"
+          - heading "Choose a template" [level=3] [ref=e410]
+          - paragraph [ref=e412]: 68 designs, from devotional layouts with Ganesha, Krishna, Shiva and more to modern and minimal styles, plus layouts made first for Hindi and for Marathi.
+        - generic [ref=e413]:
+          - generic [aria-hidden] [ref=e414]: "2"
+          - heading "Fill in your details" [level=3] [ref=e416]
+          - paragraph [ref=e418]: Share only what you want. Horoscope, contact and partner preferences are optional, and the preview updates as you type.
+        - generic [ref=e419]:
+          - generic [aria-hidden] [ref=e420]: "3"
+          - heading "Pay once and download" [level=3] [ref=e422]
+          - paragraph [ref=e424]: A sharp A4 PDF, ready to print or send on WhatsApp. If a download fails, try again without paying twice.
+    - region [ref=e425]:
+      - generic [ref=e426]:
+        - generic [ref=e428]:
+          - heading "Written in your family's language" [level=2] [ref=e429]
+          - paragraph [ref=e430]: Switch the document between English, Hindi and Marathi at any time. We translate the labels; names and everything you write stay exactly as you typed them.
+        - table [ref=e433]:
+          - rowgroup [ref=e434]:
+            - row [ref=e435]:
+              - columnheader "English" [ref=e436]
+              - columnheader "हिन्दी" [ref=e437]
+              - columnheader "मराठी" [ref=e438]
+          - rowgroup [ref=e439]:
+            - row [ref=e440]:
+              - cell "Date of birth" [ref=e441]
+              - cell "जन्म तिथि" [ref=e442]
+              - cell "जन्मतारीख" [ref=e443]
+            - row [ref=e444]:
+              - cell "Father's occupation" [ref=e445]
+              - cell "पिता का व्यवसाय" [ref=e446]
+              - cell "वडिलांचा व्यवसाय" [ref=e447]
+            - row [ref=e448]:
+              - cell "Native place" [ref=e449]
+              - cell "मूल निवास" [ref=e450]
+              - cell "मूळ गाव" [ref=e451]
+            - row [ref=e452]:
+              - cell "Education" [ref=e453]
+              - cell "शिक्षा" [ref=e454]
+              - cell "शिक्षण" [ref=e455]
+    - region [ref=e456]:
+      - generic [ref=e457]:
+        - heading "Find a style that suits you" [level=2] [ref=e459]
+        - link "See all 68 templates" [ref=e461] [cursor=pointer]:
+          - /url: /en/templates
+      - generic [ref=e462]:
+        - generic [ref=e463]:
+          - link [ref=e465]:
+            - /url: /en/templates/kumkum
+            - img "Kumkum example" [ref=e467]:
+              - article [ref=e469]:
+                - generic [ref=e484]:
+                  - generic [ref=e485]:
+                    - paragraph [ref=e486]: ॥ श्री गणेशाय नमः ॥
+                    - heading [level=1] [ref=e487]: Ananya Prakash Kulkarni
+                  - generic [ref=e490]:
+                    - generic [ref=e491]:
+                      - heading [level=2] [ref=e492]: Personal details
+                      - generic [ref=e493]:
+                        - generic [ref=e494]:
+                          - term [ref=e495]: Date of birth
+                          - definition [ref=e496]: 14 March 1997
+                        - generic [ref=e497]:
+                          - term [ref=e498]: Time of birth
+                          - definition [ref=e499]: 6:40 am
+                        - generic [ref=e500]:
+                          - term [ref=e501]: Place of birth
+                          - definition [ref=e502]: Pune
+                        - generic [ref=e503]:
+                          - term [ref=e504]: Height
+                          - definition [ref=e505]: 5 ft 4 in
+                        - generic [ref=e506]:
+                          - term [ref=e507]: Religion
+                          - definition [ref=e508]: Hindu
+                        - generic [ref=e509]:
+                          - term [ref=e510]: Mother tongue
+                          - definition [ref=e511]: Marathi
+                        - generic [ref=e512]:
+                          - term [ref=e513]: Native place
+                          - definition [ref=e514]: Satara, Maharashtra
+                        - generic [ref=e515]:
+                          - term [ref=e516]: Diet
+                          - definition [ref=e517]: Vegetarian
+                    - figure [ref=e518]
+                  - generic [ref=e523]:
+                    - heading [level=2] [ref=e524]: Education and career
+                    - generic [ref=e525]:
+                      - generic [ref=e526]:
+                        - term [ref=e527]: Education
+                        - definition [ref=e528]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+                      - generic [ref=e529]:
+                        - term [ref=e530]: Occupation
+                        - definition [ref=e531]: Senior Data Analyst
+                      - generic [ref=e532]:
+                        - term [ref=e533]: Employer
+                        - definition [ref=e534]: Healthcare technology
+                      - generic [ref=e535]:
+                        - term [ref=e536]: Work location
+                        - definition [ref=e537]: Pune
+                  - generic [ref=e538]:
+                    - heading [level=2] [ref=e539]: Family details
+                    - generic [ref=e540]:
+                      - generic [ref=e541]:
+                        - term [ref=e542]: Father
+                        - definition [ref=e543]: Prakash Kulkarni
+                      - generic [ref=e544]:
+                        - term [ref=e545]: Father's occupation
+                        - definition [ref=e546]: Retired bank manager
+                      - generic [ref=e547]:
+                        - term [ref=e548]: Mother
+                        - definition [ref=e549]: Smita Kulkarni
+                      - generic [ref=e550]:
+                        - term [ref=e551]: Mother's occupation
+                        - definition [ref=e552]: School teacher
+                      - generic [ref=e553]:
+                        - term [ref=e554]: Brother
+                        - definition [ref=e555]: Rohan, younger, B.Tech final year
+                      - generic [ref=e556]:
+                        - term [ref=e557]: Family type
+                        - definition [ref=e558]: Nuclear family
+                      - generic [ref=e559]:
+                        - term [ref=e560]: Native place
+                        - definition [ref=e561]: Satara, Maharashtra
+                  - generic [ref=e562]:
+                    - heading [level=2] [ref=e563]: Horoscope
+                    - generic [ref=e564]:
+                      - generic [ref=e565]:
+                        - term [ref=e566]: Rashi
+                        - definition [ref=e567]: Mesh
+                      - generic [ref=e568]:
+                        - term [ref=e569]: Nakshatra
+                        - definition [ref=e570]: Ashwini
+                      - generic [ref=e571]:
+                        - term [ref=e572]: Gotra
+                        - definition [ref=e573]: Kashyap
+                      - generic [ref=e574]:
+                        - term [ref=e575]: Manglik
+                        - definition [ref=e576]: "No"
+                  - generic [ref=e577]:
+                    - heading [level=2] [ref=e578]: About
+                    - paragraph [ref=e579]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+                  - generic [ref=e580]:
+                    - heading [level=2] [ref=e581]: Expectations
+                    - paragraph [ref=e582]: A kind, well-educated partner who values family. Pune or Mumbai preferred.
+                  - generic [ref=e583]:
+                    - heading [level=2] [ref=e584]: Contact details
+                    - generic [ref=e585]:
+                      - generic [ref=e586]:
+                        - term [ref=e587]: Contact
+                        - definition [ref=e588]: Prakash Kulkarni
+                      - generic [ref=e589]:
+                        - term [ref=e590]: Phone
+                        - definition [ref=e591]: +91 98000 00010
+                      - generic [ref=e592]:
+                        - term [ref=e593]: Address
+                        - definition [ref=e594]: Kothrud, Pune
+          - heading "Traditional" [level=3] [ref=e596]
+          - paragraph [ref=e598]: Framed and centred, with ivory, maroon and gold.
+          - link "Use this template" [ref=e600] [cursor=pointer]:
+            - /url: /en/templates/kumkum
+        - generic [ref=e601]:
+          - link [ref=e603]:
+            - /url: /en/templates/ganesh-mangal
+            - img "Ganesh Mangal example" [ref=e605]:
+              - article [ref=e607]:
+                - generic [ref=e1330]:
+                  - paragraph [ref=e1360]: ॥ श्री गणेशाय नमः ॥
+                  - generic [ref=e1361]:
+                    - generic [ref=e1362]:
+                      - paragraph [ref=e1363]: Bride
+                      - heading [level=1] [ref=e1364]: Ananya Prakash Kulkarni
+                      - generic [ref=e1365]:
+                        - generic [ref=e1366]: Date of birth
+                        - generic [aria-hidden] [ref=e1367]: ":"
+                        - generic [ref=e1368]: 14 March 1997
+                      - generic [ref=e1369]:
+                        - generic [ref=e1370]: Time of birth
+                        - generic [aria-hidden] [ref=e1371]: ":"
+                        - generic [ref=e1372]: 6:40 am
+                      - generic [ref=e1373]:
+                        - generic [ref=e1374]: Place of birth
+                        - generic [aria-hidden] [ref=e1375]: ":"
+                        - generic [ref=e1376]: Pune
+                      - generic [ref=e1377]:
+                        - generic [ref=e1378]: Height
+                        - generic [aria-hidden] [ref=e1379]: ":"
+                        - generic [ref=e1380]: 5 ft 4 in
+                      - generic [ref=e1381]:
+                        - generic [ref=e1382]: Religion
+                        - generic [aria-hidden] [ref=e1383]: ":"
+                        - generic [ref=e1384]: Hindu
+                      - generic [ref=e1385]:
+                        - generic [ref=e1386]: Mother tongue
+                        - generic [aria-hidden] [ref=e1387]: ":"
+                        - generic [ref=e1388]: Marathi
+                      - generic [ref=e1389]:
+                        - generic [ref=e1390]: Native place
+                        - generic [aria-hidden] [ref=e1391]: ":"
+                        - generic [ref=e1392]: Satara, Maharashtra
+                      - generic [ref=e1393]:
+                        - generic [ref=e1394]: Diet
+                        - generic [aria-hidden] [ref=e1395]: ":"
+                        - generic [ref=e1396]: Vegetarian
+                    - figure [ref=e1397]
+                  - generic [ref=e1402]:
+                    - heading [level=2] [ref=e1403]: Education and career
+                    - generic [ref=e1404]:
+                      - generic [ref=e1405]: Education
+                      - generic [aria-hidden] [ref=e1406]: ":"
+                      - generic [ref=e1407]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+                    - generic [ref=e1408]:
+                      - generic [ref=e1409]: Occupation
+                      - generic [aria-hidden] [ref=e1410]: ":"
+                      - generic [ref=e1411]: Senior Data Analyst
+                    - generic [ref=e1412]:
+                      - generic [ref=e1413]: Employer
+                      - generic [aria-hidden] [ref=e1414]: ":"
+                      - generic [ref=e1415]: Healthcare technology
+                    - generic [ref=e1416]:
+                      - generic [ref=e1417]: Work location
+                      - generic [aria-hidden] [ref=e1418]: ":"
+                      - generic [ref=e1419]: Pune
+                  - generic [ref=e1420]:
+                    - heading [level=2] [ref=e1421]: Family details
+                    - generic [ref=e1422]:
+                      - generic [ref=e1423]: Father
+                      - generic [aria-hidden] [ref=e1424]: ":"
+                      - generic [ref=e1425]: Prakash Kulkarni
+                    - generic [ref=e1426]:
+                      - generic [ref=e1427]: Father's occupation
+                      - generic [aria-hidden] [ref=e1428]: ":"
+                      - generic [ref=e1429]: Retired bank manager
+                    - generic [ref=e1430]:
+                      - generic [ref=e1431]: Mother
+                      - generic [aria-hidden] [ref=e1432]: ":"
+                      - generic [ref=e1433]: Smita Kulkarni
+                    - generic [ref=e1434]:
+                      - generic [ref=e1435]: Mother's occupation
+                      - generic [aria-hidden] [ref=e1436]: ":"
+                      - generic [ref=e1437]: School teacher
+                    - generic [ref=e1438]:
+                      - generic [ref=e1439]: Brother
+                      - generic [aria-hidden] [ref=e1440]: ":"
+                      - generic [ref=e1441]: Rohan, younger, B.Tech final year
+                    - generic [ref=e1442]:
+                      - generic [ref=e1443]: Family type
+                      - generic [aria-hidden] [ref=e1444]: ":"
+                      - generic [ref=e1445]: Nuclear family
+                    - generic [ref=e1446]:
+                      - generic [ref=e1447]: Native place
+                      - generic [aria-hidden] [ref=e1448]: ":"
+                      - generic [ref=e1449]: Satara, Maharashtra
+                  - generic [ref=e1450]:
+                    - heading [level=2] [ref=e1451]: Horoscope
+                    - generic [ref=e1452]:
+                      - generic [ref=e1453]: Rashi
+                      - generic [aria-hidden] [ref=e1454]: ":"
+                      - generic [ref=e1455]: Mesh
+                    - generic [ref=e1456]:
+                      - generic [ref=e1457]: Nakshatra
+                      - generic [aria-hidden] [ref=e1458]: ":"
+                      - generic [ref=e1459]: Ashwini
+                    - generic [ref=e1460]:
+                      - generic [ref=e1461]: Gotra
+                      - generic [aria-hidden] [ref=e1462]: ":"
+                      - generic [ref=e1463]: Kashyap
+                    - generic [ref=e1464]:
+                      - generic [ref=e1465]: Manglik
+                      - generic [aria-hidden] [ref=e1466]: ":"
+                      - generic [ref=e1467]: "No"
+          - heading "Devotional" [level=3] [ref=e1469]
+          - paragraph [ref=e1471]: Ganesha, Krishna, Shiva, Lakshmi and more, each with its own watermark.
+          - link "Use this template" [ref=e1473] [cursor=pointer]:
+            - /url: /en/templates/ganesh-mangal
+        - generic [ref=e1474]:
+          - link [ref=e1476]:
+            - /url: /en/templates/akash
+            - img "Akash example" [ref=e1478]:
+              - article [ref=e1480]:
+                - complementary [ref=e1481]:
+                  - figure [ref=e1482]
+                  - generic [ref=e1487]:
+                    - generic [ref=e1488]:
+                      - term [ref=e1489]: Date of birth
+                      - definition [ref=e1490]: 14 March 1997
+                    - generic [ref=e1491]:
+                      - term [ref=e1492]: Time of birth
+                      - definition [ref=e1493]: 6:40 am
+                    - generic [ref=e1494]:
+                      - term [ref=e1495]: Place of birth
+                      - definition [ref=e1496]: Pune
+                    - generic [ref=e1497]:
+                      - term [ref=e1498]: Height
+                      - definition [ref=e1499]: 5 ft 4 in
+                    - generic [ref=e1500]:
+                      - term [ref=e1501]: Religion
+                      - definition [ref=e1502]: Hindu
+                    - generic [ref=e1503]:
+                      - term [ref=e1504]: Mother tongue
+                      - definition [ref=e1505]: Marathi
+                  - generic [ref=e1506]:
+                    - paragraph [ref=e1507]: Contact details
+                    - paragraph [ref=e1508]: Prakash Kulkarni
+                    - paragraph [ref=e1509]: +91 98000 00010
+                    - paragraph [ref=e1510]: Kothrud, Pune
+                - generic [ref=e1511]:
+                  - generic [ref=e1512]:
+                    - heading [level=1] [ref=e1513]: Ananya Prakash Kulkarni
+                    - paragraph [ref=e1514]: Senior Data Analyst, Pune
+                  - generic [ref=e1515]:
+                    - heading [level=2] [ref=e1516]: About
+                    - paragraph [ref=e1517]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+                  - generic [ref=e1518]:
+                    - heading [level=2] [ref=e1519]: Education and career
+                    - generic [ref=e1520]:
+                      - generic [ref=e1521]:
+                        - term [ref=e1522]: Education
+                        - definition [ref=e1523]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+                      - generic [ref=e1524]:
+                        - term [ref=e1525]: Occupation
+                        - definition [ref=e1526]: Senior Data Analyst
+                      - generic [ref=e1527]:
+                        - term [ref=e1528]: Employer
+                        - definition [ref=e1529]: Healthcare technology
+                      - generic [ref=e1530]:
+                        - term [ref=e1531]: Work location
+                        - definition [ref=e1532]: Pune
+                  - generic [ref=e1533]:
+                    - heading [level=2] [ref=e1534]: Family details
+                    - generic [ref=e1535]:
+                      - generic [ref=e1536]:
+                        - term [ref=e1537]: Father
+                        - definition [ref=e1538]: Prakash Kulkarni
+                      - generic [ref=e1539]:
+                        - term [ref=e1540]: Father's occupation
+                        - definition [ref=e1541]: Retired bank manager
+                      - generic [ref=e1542]:
+                        - term [ref=e1543]: Mother
+                        - definition [ref=e1544]: Smita Kulkarni
+                      - generic [ref=e1545]:
+                        - term [ref=e1546]: Mother's occupation
+                        - definition [ref=e1547]: School teacher
+                      - generic [ref=e1548]:
+                        - term [ref=e1549]: Brother
+                        - definition [ref=e1550]: Rohan, younger, B.Tech final year
+                      - generic [ref=e1551]:
+                        - term [ref=e1552]: Family type
+                        - definition [ref=e1553]: Nuclear family
+                      - generic [ref=e1554]:
+                        - term [ref=e1555]: Native place
+                        - definition [ref=e1556]: Satara, Maharashtra
+                  - generic [ref=e1557]:
+                    - heading [level=2] [ref=e1558]: Horoscope
+                    - generic [ref=e1559]:
+                      - generic [ref=e1560]:
+                        - term [ref=e1561]: Rashi
+                        - definition [ref=e1562]: Mesh
+                      - generic [ref=e1563]:
+                        - term [ref=e1564]: Nakshatra
+                        - definition [ref=e1565]: Ashwini
+                      - generic [ref=e1566]:
+                        - term [ref=e1567]: Gotra
+                        - definition [ref=e1568]: Kashyap
+                      - generic [ref=e1569]:
+                        - term [ref=e1570]: Manglik
+                        - definition [ref=e1571]: "No"
+                  - generic [ref=e1572]:
+                    - heading [level=2] [ref=e1573]: Expectations
+                    - paragraph [ref=e1574]: A kind, well-educated partner who values family. Pune or Mumbai preferred.
+          - heading "Modern" [level=3] [ref=e1576]
+          - paragraph [ref=e1578]: Two columns in navy and white, easy to scan.
+          - link "Use this template" [ref=e1580] [cursor=pointer]:
+            - /url: /en/templates/akash
+        - generic [ref=e1581]:
+          - link [ref=e1583]:
+            - /url: /en/templates/saral
+            - img "Saral example" [ref=e1585]:
+              - article [ref=e1587]:
+                - generic [ref=e1588]:
+                  - heading [level=1] [ref=e1589]: Ananya Prakash Kulkarni
+                  - paragraph [ref=e1590]: Senior Data Analyst, Pune
+                - generic [ref=e1592]:
+                  - heading [level=2] [ref=e1593]: Personal details
+                  - generic [ref=e1594]:
+                    - generic [ref=e1595]:
+                      - term [ref=e1596]: Date of birth
+                      - definition [ref=e1597]: 14 March 1997
+                    - generic [ref=e1598]:
+                      - term [ref=e1599]: Time of birth
+                      - definition [ref=e1600]: 6:40 am
+                    - generic [ref=e1601]:
+                      - term [ref=e1602]: Place of birth
+                      - definition [ref=e1603]: Pune
+                    - generic [ref=e1604]:
+                      - term [ref=e1605]: Height
+                      - definition [ref=e1606]: 5 ft 4 in
+                    - generic [ref=e1607]:
+                      - term [ref=e1608]: Religion
+                      - definition [ref=e1609]: Hindu
+                    - generic [ref=e1610]:
+                      - term [ref=e1611]: Mother tongue
+                      - definition [ref=e1612]: Marathi
+                    - generic [ref=e1613]:
+                      - term [ref=e1614]: Native place
+                      - definition [ref=e1615]: Satara, Maharashtra
+                    - generic [ref=e1616]:
+                      - term [ref=e1617]: Diet
+                      - definition [ref=e1618]: Vegetarian
+                - generic [ref=e1619]:
+                  - heading [level=2] [ref=e1620]: Education and career
+                  - generic [ref=e1621]:
+                    - generic [ref=e1622]:
+                      - term [ref=e1623]: Education
+                      - definition [ref=e1624]: M.Sc. Data Science, Pune University, 2020; B.Sc. Statistics
+                    - generic [ref=e1625]:
+                      - term [ref=e1626]: Occupation
+                      - definition [ref=e1627]: Senior Data Analyst
+                    - generic [ref=e1628]:
+                      - term [ref=e1629]: Employer
+                      - definition [ref=e1630]: Healthcare technology
+                    - generic [ref=e1631]:
+                      - term [ref=e1632]: Work location
+                      - definition [ref=e1633]: Pune
+                - generic [ref=e1634]:
+                  - heading [level=2] [ref=e1635]: Family details
+                  - generic [ref=e1636]:
+                    - generic [ref=e1637]:
+                      - term [ref=e1638]: Father
+                      - definition [ref=e1639]: Prakash Kulkarni
+                    - generic [ref=e1640]:
+                      - term [ref=e1641]: Father's occupation
+                      - definition [ref=e1642]: Retired bank manager
+                    - generic [ref=e1643]:
+                      - term [ref=e1644]: Mother
+                      - definition [ref=e1645]: Smita Kulkarni
+                    - generic [ref=e1646]:
+                      - term [ref=e1647]: Mother's occupation
+                      - definition [ref=e1648]: School teacher
+                    - generic [ref=e1649]:
+                      - term [ref=e1650]: Brother
+                      - definition [ref=e1651]: Rohan, younger, B.Tech final year
+                    - generic [ref=e1652]:
+                      - term [ref=e1653]: Family type
+                      - definition [ref=e1654]: Nuclear family
+                    - generic [ref=e1655]:
+                      - term [ref=e1656]: Native place
+                      - definition [ref=e1657]: Satara, Maharashtra
+                - generic [ref=e1658]:
+                  - heading [level=2] [ref=e1659]: Horoscope
+                  - generic [ref=e1660]:
+                    - generic [ref=e1661]:
+                      - term [ref=e1662]: Rashi
+                      - definition [ref=e1663]: Mesh
+                    - generic [ref=e1664]:
+                      - term [ref=e1665]: Nakshatra
+                      - definition [ref=e1666]: Ashwini
+                    - generic [ref=e1667]:
+                      - term [ref=e1668]: Gotra
+                      - definition [ref=e1669]: Kashyap
+                    - generic [ref=e1670]:
+                      - term [ref=e1671]: Manglik
+                      - definition [ref=e1672]: "No"
+                - generic [ref=e1673]:
+                  - heading [level=2] [ref=e1674]: About
+                  - paragraph [ref=e1675]: Calm, curious and close to family. Enjoys classical music and weekend treks.
+                - generic [ref=e1676]:
+                  - heading [level=2] [ref=e1677]: Expectations
+                  - paragraph [ref=e1678]: A kind, well-educated partner who values family. Pune or Mumbai preferred.
+                - generic [ref=e1679]:
+                  - heading [level=2] [ref=e1680]: Contact details
+                  - generic [ref=e1681]:
+                    - generic [ref=e1682]:
+                      - term [ref=e1683]: Contact
+                      - definition [ref=e1684]: Prakash Kulkarni
+                    - generic [ref=e1685]:
+                      - term [ref=e1686]: Phone
+                      - definition [ref=e1687]: +91 98000 00010
+                    - generic [ref=e1688]:
+                      - term [ref=e1689]: Address
+                      - definition [ref=e1690]: Kothrud, Pune
+          - heading "Minimal" [level=3] [ref=e1692]
+          - paragraph [ref=e1694]: Quiet sage and charcoal, nothing extra.
+          - link "Use this template" [ref=e1696] [cursor=pointer]:
+            - /url: /en/templates/saral
+    - region [ref=e1697]:
+      - generic [ref=e1698]:
+        - generic [ref=e1700]:
+          - heading "Your details are private" [level=2] [ref=e1701]
+          - paragraph [ref=e1702]: A biodata is personal. We collect only what goes on the document, and keep it only as long as you need it.
+          - link "Read the privacy policy" [ref=e1703] [cursor=pointer]:
+            - /url: /en/legal
+        - generic [ref=e1704]:
+          - generic [ref=e1705]:
+            - heading "Stays on your device while you edit" [level=3] [ref=e1707]
+            - paragraph [ref=e1709]: Nothing is sent to us until you choose Review and pay.
+          - generic [ref=e1710]:
+            - heading "Deleted within 14 days" [level=3] [ref=e1712]
+            - paragraph [ref=e1714]: Your details and PDF are erased 14 days after purchase, or the moment you ask.
+          - generic [ref=e1715]:
+            - heading "Never used for ads or AI training" [level=3] [ref=e1717]
+            - paragraph [ref=e1719]: Your biodata is used to make your PDF and nothing else.
+          - generic [ref=e1720]:
+            - heading "No account, no public profile" [level=3] [ref=e1722]
+            - paragraph [ref=e1724]: This isn't a matchmaking site. Nobody can search for you here.
+    - region [ref=e1725]:
+      - heading "One price per PDF, no subscription" [level=2] [ref=e1727]
+      - generic [ref=e1728]:
+        - generic [ref=e1731]:
+          - paragraph [ref=e1732]: Minimal
+          - paragraph [ref=e1733]: ₹29
+          - paragraph [ref=e1734]: Saral and Shuddh
+        - generic [ref=e1737]:
+          - paragraph [ref=e1738]: Standard
+          - paragraph [ref=e1739]: ₹49
+          - paragraph [ref=e1740]: Traditional, devotional, modern, Hindi-first and Marathi-first
+        - generic [ref=e1743]:
+          - paragraph [ref=e1744]: Premium
+          - paragraph [ref=e1745]: ₹99
+          - paragraph [ref=e1746]: Mayur and Kamal
+      - paragraph [ref=e1748]:
+        - text: Every purchase includes 5 downloads over 14 days and 2 free edits.
+        - link "See what's included" [ref=e1749] [cursor=pointer]:
+          - /url: /en/pricing
+    - region [ref=e1750]:
+      - generic [ref=e1751]:
+        - heading "Start with a template. You can switch any time." [level=2] [ref=e1753]
+        - generic [ref=e1754]: Create your biodata
+  - contentinfo [ref=e1756]:
+    - generic [ref=e1757]:
+      - generic [ref=e1758]:
+        - generic [ref=e1759]:
+          - paragraph [ref=e1760]: Biodata Maker
+          - paragraph [ref=e1761]: Print-ready marriage biodata in English, Hindi and Marathi. We make documents; we don't run a matchmaking service.
+        - navigation "Make a biodata" [ref=e1762]:
+          - paragraph [ref=e1763]: Make a biodata
+          - list [ref=e1764]:
+            - listitem [ref=e1765]:
+              - link "Templates" [ref=e1766] [cursor=pointer]:
+                - /url: /en/templates
+            - listitem [ref=e1767]:
+              - link "Pricing" [ref=e1768] [cursor=pointer]:
+                - /url: /en/pricing
+            - listitem [ref=e1769]:
+              - link "Open the editor" [ref=e1770] [cursor=pointer]:
+                - /url: /en/editor
+        - navigation "Help" [ref=e1771]:
+          - paragraph [ref=e1772]: Help
+          - list [ref=e1773]:
+            - listitem [ref=e1774]:
+              - link "FAQ" [ref=e1775] [cursor=pointer]:
+                - /url: /en/faq
+            - listitem [ref=e1776]:
+              - link "Find my order" [ref=e1777] [cursor=pointer]:
+                - /url: /en/contact
+            - listitem [ref=e1778]:
+              - link "Contact support" [ref=e1779] [cursor=pointer]:
+                - /url: /en/contact
+        - navigation "Legal" [ref=e1780]:
+          - paragraph [ref=e1781]: Legal
+          - list [ref=e1782]:
+            - listitem [ref=e1783]:
+              - link "Privacy policy" [ref=e1784] [cursor=pointer]:
+                - /url: /en/legal
+            - listitem [ref=e1785]:
+              - link "Terms of service" [ref=e1786] [cursor=pointer]:
+                - /url: /en/legal
+            - listitem [ref=e1787]:
+              - link "Refund policy" [ref=e1788] [cursor=pointer]:
+                - /url: /en/legal
+        - navigation "Languages" [ref=e1789]:
+          - paragraph [ref=e1790]: Languages
+          - list [ref=e1791]:
+            - listitem [ref=e1792]:
+              - link "English biodata" [ref=e1793] [cursor=pointer]:
+                - /url: /en
+            - listitem [ref=e1794]:
+              - link "हिंदी बायोडाटा" [ref=e1795] [cursor=pointer]:
+                - /url: /hi
+            - listitem [ref=e1796]:
+              - link "मराठी बायोडाटा" [ref=e1797] [cursor=pointer]:
+                - /url: /mr
+      - generic [ref=e1798]:
+        - paragraph [ref=e1799]: © 2026 [Company legal name]
+        - paragraph [ref=e1800]: Payments are processed securely by Razorpay.
