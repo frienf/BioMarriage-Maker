@@ -1,0 +1,27 @@
+import type { KundliChart } from '../types.ts';
+
+export const CHART_KINDS = [
+  'd1',
+  'chandra',
+  'surya',
+  'd2',
+  'd3',
+  'd4',
+  'd7',
+  'd9',
+  'd10',
+  'dasha'
+] as const;
+
+export type ChartKind = (typeof CHART_KINDS)[number];
+export type ChartAvailability = 'available' | 'unavailable';
+
+export type ChartViewModel = {
+  kind: ChartKind;
+  status: ChartAvailability;
+  referenceLagna: number | null;
+  grahas: KundliChart['grahas'] | null;
+};
+
+/** A non-customer chart snapshot used only by development or validated report code. */
+export type ChartFixture = KundliChart;
