@@ -5,6 +5,8 @@ import {
   type ChartViewModel
 } from './types.ts';
 
+const DIVISIONAL_CHART_KINDS = new Set<ChartKind>(['d2', 'd3', 'd4', 'd7', 'd9', 'd10']);
+
 const unavailable = (kind: ChartKind): ChartViewModel => ({
   kind,
   status: 'unavailable',
@@ -35,7 +37,7 @@ export function buildChartViewModel(
     };
   }
 
-  if (fixture === undefined) return unavailable(kind);
+  if (fixture === undefined || !DIVISIONAL_CHART_KINDS.has(kind)) return unavailable(kind);
 
   return {
     kind,

@@ -16,14 +16,15 @@ test('chart view model keeps the stored D1 lagna', () => {
 });
 
 test('Chandra and Surya use their stored signs as reference lagnas', () => {
-  assert.equal(
-    buildChartViewModel(SAMPLE_DETAILED, 'chandra').referenceLagna,
-    SAMPLE_DETAILED.chart.grahas.moon.sign
-  );
-  assert.equal(
-    buildChartViewModel(SAMPLE_DETAILED, 'surya').referenceLagna,
-    SAMPLE_DETAILED.chart.grahas.sun.sign
-  );
+  const chandra = buildChartViewModel(SAMPLE_DETAILED, 'chandra');
+  assert.equal(chandra.status, 'available');
+  assert.equal(chandra.referenceLagna, SAMPLE_DETAILED.chart.grahas.moon.sign);
+  assert.deepEqual(chandra.grahas, SAMPLE_DETAILED.chart.grahas);
+
+  const surya = buildChartViewModel(SAMPLE_DETAILED, 'surya');
+  assert.equal(surya.status, 'available');
+  assert.equal(surya.referenceLagna, SAMPLE_DETAILED.chart.grahas.sun.sign);
+  assert.deepEqual(surya.grahas, SAMPLE_DETAILED.chart.grahas);
 });
 
 test('future chart kinds are unavailable without their own validated data', () => {
@@ -41,4 +42,12 @@ test('a supplied development fixture is the only source for a future chart', () 
   assert.equal(model.status, 'available');
   assert.equal(model.referenceLagna, fixture.lagna);
   assert.deepEqual(model.grahas, fixture.grahas);
+});
+
+test('a chart fixture does not make Dasha available', () => {
+  const fixture = { ...SAMPLE_DETAILED.chart, lagna: 8 };
+  const model = buildChartViewModel(SAMPLE_DETAILED, 'dasha', fixture);
+  assert.equal(model.status, 'unavailable');
+  assert.equal(model.referenceLagna, null);
+  assert.equal(model.grahas, null);
 });
