@@ -2,11 +2,12 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { AKASH_THEME } from './kundli/template-themes';
 
 /** Akash (Modern): a coloured side column of quick facts beside a white page. */
 
-const HEAD = 'var(--font-poppins), system-ui, sans-serif';
-const BODY = 'var(--font-hind), "Noto Sans Devanagari", system-ui, sans-serif';
+const HEAD = AKASH_THEME.head;
+const BODY = AKASH_THEME.body;
 const MUTED = '#4A5263';
 
 export function AkashTemplate({ data, accent = '#1F3A68' }: { data: Biodata; accent?: string }) {
@@ -21,8 +22,8 @@ export function AkashTemplate({ data, accent = '#1F3A68' }: { data: Biodata; acc
         ...PAGE,
         display: 'grid',
         gridTemplateColumns: '262px minmax(0, 1fr)',
-        background: '#FFFFFF',
-        color: '#1E2430',
+        background: AKASH_THEME.paper,
+        color: AKASH_THEME.ink,
         fontFamily: BODY,
         fontSize: 16,
         lineHeight: 1.5

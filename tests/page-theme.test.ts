@@ -4,6 +4,7 @@ import { TEMPLATES } from '../src/templates/catalog.ts';
 import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
 import { DEV_THEMES } from '../src/templates/devotional-themes.ts';
 import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
+import { LAYOUT_THEMES, PARAMPARIK_HEAD_MR } from '../src/templates/kundli/template-themes.ts';
 
 function contrast(a: string, b: string): number {
   const lum = (hex: string) => {
@@ -72,4 +73,20 @@ test('accentOverride replaces the accent for non-devotional templates', () => {
   const def = TEMPLATES.find((template) => template.layout === 'kumkum');
   assert.ok(def);
   assert.equal(pageThemeFor(def, '#123456').accent, '#123456');
+});
+
+test('catalogue families keep their renderer presentation tokens', () => {
+  for (const def of TEMPLATES.filter((template) => template.layout in LAYOUT_THEMES)) {
+    const source = LAYOUT_THEMES[def.layout as keyof typeof LAYOUT_THEMES];
+    assert.ok(source, `${def.slug} theme source`);
+    const theme = pageThemeFor(def);
+    assert.equal(theme.paper, source.paper, `${def.slug} paper`);
+    assert.equal(theme.ink, source.ink, `${def.slug} ink`);
+    assert.equal(theme.accent, def.accent ?? source.accent, `${def.slug} accent`);
+    assert.equal(theme.rule, source.rule === source.accent ? theme.accent : source.rule, `${def.slug} rule`);
+    assert.equal(theme.head, def.collection === 'marathi' ? PARAMPARIK_HEAD_MR : source.head, `${def.slug} heading font`);
+    assert.equal(theme.body, source.body, `${def.slug} body font`);
+    assert.equal(theme.headWeight, source.headWeight, `${def.slug} heading weight`);
+    assert.deepEqual(theme.frame, source.frame, `${def.slug} frame identity`);
+  }
 });

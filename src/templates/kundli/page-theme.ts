@@ -2,6 +2,7 @@ import type { Motif } from '../motifs.ts';
 import type { TemplateDef } from '../catalog.ts';
 import { CHITRA_FRAMES } from '../chitra-frames.ts';
 import { DEV_THEMES } from '../devotional-themes.ts';
+import { LAYOUT_THEMES, PARAMPARIK_HEAD_MR } from './template-themes.ts';
 
 export type PageTheme = {
   paper: string;
@@ -74,7 +75,16 @@ export function pageThemeFor(def: TemplateDef, accentOverride?: string): PageThe
     }
   }
 
-  const theme = defaultPageTheme(accentOverride ?? def.accent);
-  if (def.layout === 'kumkum') theme.frame = { kind: 'rule', padding: DEFAULT_PADDING };
-  return theme;
+  const source = LAYOUT_THEMES[def.layout as keyof typeof LAYOUT_THEMES];
+  if (source) {
+    const accent = accentOverride ?? def.accent ?? source.accent;
+    return {
+      ...source,
+      accent,
+      rule: source.rule === source.accent ? accent : source.rule,
+      head: def.layout === 'paramparik' && def.collection === 'marathi' ? PARAMPARIK_HEAD_MR : source.head
+    };
+  }
+
+  return defaultPageTheme(accentOverride ?? def.accent);
 }

@@ -2,15 +2,16 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { MAYUR_THEME } from './kundli/template-themes';
 
 /** Mayur (Premium): editorial display type, a peacock-feather mark and a
  *  two-column body, with a coloured spine down the left edge. */
 
-const HEAD = 'var(--font-eczar), Georgia, serif';
-const BODY = 'var(--font-martel), "Noto Serif Devanagari", Georgia, serif';
+const HEAD = MAYUR_THEME.head;
 const GOLD = '#B08D45';
 const LABEL = '#5A6566';
-const RULE = '#D8CCAE';
+const RULE = MAYUR_THEME.rule;
+const BODY = MAYUR_THEME.body;
 
 export function MayurTemplate({ data, accent = '#0E4F57' }: { data: Biodata; accent?: string }) {
   const l = labelsFor(data.docLocale);
@@ -20,7 +21,7 @@ export function MayurTemplate({ data, accent = '#0E4F57' }: { data: Biodata; acc
   return (
     <article
       lang={data.docLocale}
-      style={{ ...PAGE, background: '#FFFDF9', color: '#1F2A2B', fontFamily: BODY, fontSize: 15, lineHeight: 1.38 }}
+      style={{ ...PAGE, background: MAYUR_THEME.paper, color: MAYUR_THEME.ink, fontFamily: BODY, fontSize: 15, lineHeight: 1.38 }}
     >
       <div aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 14, background: accent }} />
       <div aria-hidden="true" style={{ position: 'absolute', left: 14, top: 0, bottom: 0, width: 3, background: GOLD }} />

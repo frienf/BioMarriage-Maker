@@ -2,6 +2,7 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { T3_THEME } from './kundli/template-themes';
 
 /** T3 — Murugan with vel (full decorative parchment, rectangular photo opening).
  *  Source: Design Template/image_9372ce8f.jpg (896x1200, ratio 0.7467 — must be
@@ -18,7 +19,7 @@ export function T3Template({ data, accent = '#8A5A30', lazyArtwork = false }: { 
   const bodyBottom = 1065; // above bottom feather border (~y1024 sheet, trimmed)
 
   return (
-    <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: '#F0E6CC', color: '#3A2416', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontSize: 14, lineHeight: 1.36 }}>
+    <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T3_THEME.paper, color: T3_THEME.ink, fontFamily: T3_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Decorative parchment background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/Design Template/image_9372ce8f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />

@@ -2,6 +2,7 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { T4_THEME } from './kundli/template-themes';
 
 /** T4 — Stone arch (carved stone decorative border, arched photo opening, deity niche).
  *  Source: Design Template/image_30039c0.jpg (864x1232, ratio 0.7013 — A4 pass within 1%).
@@ -19,7 +20,7 @@ export function T4Template({ data, accent = '#5A3A2B', lazyArtwork = false }: { 
   const archClip = 'path("M 0 245 L 0 65 Q 6 40 20 38 Q 24 20 40 21 Q 49 7 63 10 Q 78 -5 93 10 Q 108 7 117 21 Q 133 20 137 38 Q 151 40 157 65 L 157 245 Z")';
 
   return (
-    <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: '#EAE0C8', color: '#3A2A1C', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontSize: 14, lineHeight: 1.36 }}>
+    <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T4_THEME.paper, color: T4_THEME.ink, fontFamily: T4_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Full decorative stone-art background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/Design Template/image_30039c0.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />

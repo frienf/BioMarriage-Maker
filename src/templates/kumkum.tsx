@@ -2,14 +2,15 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { LabelRows, PAGE, PortraitPhoto } from './base-parts';
+import { KUMKUM_THEME } from './kundli/template-themes';
 
 /** Kumkum (Traditional): double-ruled frame, gold corner diamonds, centred
  *  headings, with an optional Ganesha invocation above the name. */
 
-const GOLD = '#B48A3E';
+const GOLD = KUMKUM_THEME.rule;
 const LABEL = '#6B4F45';
-const HEAD = 'var(--font-tiro-hi), "Noto Serif Devanagari", Georgia, serif';
-const BODY = 'var(--font-martel), "Noto Serif Devanagari", Georgia, serif';
+const HEAD = KUMKUM_THEME.head;
+const BODY = KUMKUM_THEME.body;
 
 function Diamond({ accent, style }: { accent: string; style: React.CSSProperties }) {
   return (
@@ -28,7 +29,7 @@ export function KumkumTemplate({ data, accent = '#7B1E2B' }: { data: Biodata; ac
   return (
     <article
       lang={data.docLocale}
-      style={{ ...PAGE, background: '#FBF6EA', color: '#2A1D18', fontFamily: BODY, fontSize: 15, lineHeight: 1.36 }}
+      style={{ ...PAGE, background: KUMKUM_THEME.paper, color: KUMKUM_THEME.ink, fontFamily: BODY, fontSize: 15, lineHeight: 1.36 }}
     >
       <div aria-hidden="true" style={{ position: 'absolute', inset: 22, border: `2px solid ${accent}` }} />
       <div aria-hidden="true" style={{ position: 'absolute', inset: 30, border: `1px solid ${GOLD}` }} />

@@ -2,14 +2,15 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { PAGE, PortraitPhoto } from './base-parts';
 import { labelsFor } from './labels';
+import { SARAL_THEME } from './kundli/template-themes';
 
 /** Saral (Minimal): no frame or ornament, with an optional portrait. Light weights and one
  *  hairline rule per section. It is the proof that the field model degrades
  *  gracefully when a family fills in almost nothing. */
 
-const BODY = 'var(--font-mukta), "Noto Sans Devanagari", system-ui, sans-serif';
+const BODY = SARAL_THEME.body;
 const LABEL = '#5B5F5C';
-const RULE = '#DCD8CC';
+const RULE = SARAL_THEME.rule;
 
 export function SaralTemplate({ data, accent = '#4E6853' }: { data: Biodata; accent?: string }) {
   const b = buildSections(data);
@@ -23,8 +24,8 @@ export function SaralTemplate({ data, accent = '#4E6853' }: { data: Biodata; acc
       style={{
         ...PAGE,
         padding: '46px 60px 36px',
-        background: '#F7F4EC',
-        color: '#2E3230',
+        background: SARAL_THEME.paper,
+        color: SARAL_THEME.ink,
         fontFamily: BODY,
         fontSize: 14.5,
         lineHeight: 1.36,

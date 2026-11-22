@@ -2,6 +2,7 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { PARAMPARIK_HEAD_MR, PARAMPARIK_THEME } from './kundli/template-themes';
 
 /**
  * Paramparik: laid out for Devanagari from the start, not a Latin template with
@@ -12,10 +13,10 @@ import { PAGE, PortraitPhoto } from './base-parts';
  * in the market mostly keeps Latin digits, so that is what each gets.
  */
 
-const BODY = 'var(--font-mukta), "Noto Sans Devanagari", sans-serif';
+const BODY = PARAMPARIK_THEME.body;
 const GOLD = '#C2963F';
 const LABEL = '#6A4E3E';
-const RULE = '#E2CBA8';
+const RULE = PARAMPARIK_THEME.rule;
 
 export function ParamparikTemplate({
   data,
@@ -29,7 +30,7 @@ export function ParamparikTemplate({
 }) {
   const head =
     data.docLocale === 'mr'
-      ? 'var(--font-tiro-mr), "Noto Serif Devanagari", serif'
+      ? PARAMPARIK_HEAD_MR
       : 'var(--font-tiro-hi), "Noto Serif Devanagari", serif';
   const numerals = data.docLocale === 'mr' ? 'devanagari' : 'latin';
   const l = labelsFor(data.docLocale);
@@ -42,7 +43,7 @@ export function ParamparikTemplate({
   return (
     <article
       lang={data.docLocale}
-      style={{ ...PAGE, background: '#FFF8EE', color: '#2B1E16', fontFamily: BODY, fontSize: 15.5, lineHeight: 1.4 }}
+      style={{ ...PAGE, background: PARAMPARIK_THEME.paper, color: PARAMPARIK_THEME.ink, fontFamily: BODY, fontSize: 15.5, lineHeight: 1.4 }}
     >
       <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 18, background: accent }} />
       <svg aria-hidden="true" width="794" height="16" viewBox="0 0 794 16" style={{ position: 'absolute', left: 0, top: 18 }}>

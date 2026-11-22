@@ -2,6 +2,7 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { T2_THEME } from './kundli/template-themes';
 
 /** T2 — Green lotus (full decorative background, circle photo, deity figure, left lotus strip).
  *  Source: Design Template/image_404a553f.jpg (864x1232, ratio 0.7013 — A4 pass within 1%).
@@ -15,7 +16,7 @@ export function T2Template({ data, accent = '#145250', lazyArtwork = false }: { 
   const photoSlot = { left: 549, top: 101, width: 174, height: 173, shape: 'circle' as const };
 
   return (
-    <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: '#F5F0E4', color: '#2A3028', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontSize: 14, lineHeight: 1.36 }}>
+    <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T2_THEME.paper, color: T2_THEME.ink, fontFamily: T2_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Background decorative art */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/Design Template/image_404a553f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
