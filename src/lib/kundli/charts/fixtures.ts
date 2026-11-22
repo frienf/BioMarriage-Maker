@@ -22,9 +22,27 @@ const chart = (lagna: number, signs: Record<keyof ChartFixture['grahas'], number
   ) as ChartFixture['grahas']
 });
 
-// Design-only values; never merge into a customer Kundli.
-// shortcut: the reference doc has D9/D10 rows only, so those documented placements
-// are reused for the other unapproved visual slots until their examples exist.
+// Design-only values from chart-reference-data.md; never merge into a customer Kundli.
+const d2 = chart(4, {
+  sun: 5, moon: 5, mars: 4, mercury: 4, jupiter: 5,
+  venus: 5, saturn: 5, rahu: 4, ketu: 4
+});
+
+const d3 = chart(7, {
+  sun: 8, moon: 3, mars: 5, mercury: 8, jupiter: 0,
+  venus: 11, saturn: 1, rahu: 1, ketu: 7
+});
+
+const d4 = chart(6, {
+  sun: 7, moon: 4, mars: 5, mercury: 10, jupiter: 3,
+  venus: 0, saturn: 3, rahu: 1, ketu: 7
+});
+
+const d7 = chart(0, {
+  sun: 6, moon: 6, mars: 11, mercury: 8, jupiter: 2,
+  venus: 3, saturn: 6, rahu: 8, ketu: 2
+});
+
 const d9 = chart(6, {
   sun: 9, moon: 11, mars: 8, mercury: 10, jupiter: 3,
   venus: 1, saturn: 5, rahu: 2, ketu: 8
@@ -36,10 +54,10 @@ const d10 = chart(9, {
 });
 
 export const CHART_FIXTURES: Record<DivisionalChartKind, VisualChartFixture> = {
-  d2: { kind: 'd2', status: 'fixture', chart: d9 },
-  d3: { kind: 'd3', status: 'fixture', chart: d10 },
-  d4: { kind: 'd4', status: 'fixture', chart: d9 },
-  d7: { kind: 'd7', status: 'fixture', chart: d10 },
+  d2: { kind: 'd2', status: 'fixture', chart: d2 },
+  d3: { kind: 'd3', status: 'fixture', chart: d3 },
+  d4: { kind: 'd4', status: 'fixture', chart: d4 },
+  d7: { kind: 'd7', status: 'fixture', chart: d7 },
   d9: { kind: 'd9', status: 'fixture', chart: d9 },
   d10: { kind: 'd10', status: 'fixture', chart: d10 }
 };

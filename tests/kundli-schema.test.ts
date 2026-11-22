@@ -75,6 +75,44 @@ test('visual fixtures cover report charts and are marked as fixtures', () => {
   assert.equal(DASHA_FIXTURE.dasha[0].graha, 'venus');
 });
 
+test('visual fixtures preserve the documented D2 through D7 placements', () => {
+  const expected = {
+    d2: [4, 5, 5, 4, 4, 5, 5, 5, 4, 4],
+    d3: [7, 8, 3, 5, 8, 0, 11, 1, 1, 7],
+    d4: [6, 7, 4, 5, 10, 3, 0, 3, 1, 7],
+    d7: [0, 6, 6, 11, 8, 2, 3, 6, 8, 2]
+  } as const;
+  const grahas = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
+
+  for (const [kind, [lagna, ...signs]] of Object.entries(expected)) {
+    const fixture = CHART_FIXTURES[kind as keyof typeof expected].chart;
+    assert.equal(fixture.lagna, lagna, kind);
+    for (const [index, graha] of grahas.entries()) {
+      assert.equal(fixture.grahas[graha].sign, signs[index], `${kind}.${graha}`);
+    }
+  }
+});
+
+test('Dasha fixture preserves the documented periods and current sub-period', () => {
+  assert.deepEqual(
+    DASHA_FIXTURE.dasha.map(({ graha, start, end }) => ({ graha, start, end })),
+    [
+      { graha: 'venus', start: '2018-04-12', end: '2038-04-12' },
+      { graha: 'sun', start: '2038-04-12', end: '2044-04-12' },
+      { graha: 'moon', start: '2044-04-12', end: '2054-04-12' },
+      { graha: 'mars', start: '2054-04-12', end: '2061-04-12' },
+      { graha: 'rahu', start: '2061-04-12', end: '2079-04-12' }
+    ]
+  );
+  assert.deepEqual(DASHA_FIXTURE.dasha[0].subPeriod, {
+    graha: 'mercury',
+    start: '2025-02-10',
+    end: '2027-12-12',
+    durationLabel: '2 years 10 months',
+    current: true
+  });
+});
+
 test('rejects a graha sign outside 0 through 11', () => {
   const tooHigh = structuredClone(SAMPLE_MANUAL);
   tooHigh.chart.grahas.sun.sign = 12;
