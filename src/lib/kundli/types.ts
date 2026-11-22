@@ -1,0 +1,95 @@
+import type { ChartKind } from './charts/types.ts';
+
+export const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
+export type Graha = (typeof GRAHAS)[number];
+
+export type ChartStyle = 'north' | 'south';
+
+export type Place = {
+  name: string;
+  lat: number;
+  lon: number;
+};
+
+export type BirthInput = {
+  date: string;
+  time: string | null;
+  zone: string;
+  place: Place;
+};
+
+export type GrahaPos = {
+  sign: number;
+  deg?: number;
+  retro?: boolean;
+  nakshatra?: number;
+  pada?: 1 | 2 | 3 | 4;
+  ambiguous?: true;
+};
+
+export type KundliChart = {
+  lagna: number | null;
+  grahas: Record<Graha, GrahaPos>;
+};
+
+export type KundliMeta = {
+  engine: string;
+  ayanamsa: 'lahiri';
+  houses: 'whole-sign';
+  node: 'mean';
+};
+
+export type KundliFlag =
+  | 'time-unknown'
+  | 'time-approximate'
+  | 'lagna-sensitive'
+  | 'moon-boundary'
+  | 'graha-sign-ambiguous'
+  | 'pre-1955-local-clock-note';
+
+export type DashaSubPeriod = {
+  graha: Graha;
+  start: string;
+  end: string;
+  durationLabel: string;
+  current?: boolean;
+};
+
+export type DashaPeriod = {
+  graha: Graha;
+  start: string;
+  end: string;
+  durationLabel: string;
+  subPeriod?: DashaSubPeriod;
+  current?: boolean;
+};
+
+export type KundliReport = {
+  charts?: Partial<Record<Exclude<ChartKind, 'd1' | 'chandra' | 'surya' | 'dasha'>, KundliChart>>;
+  dasha?: DashaPeriod[];
+};
+
+type KundliCommon = {
+  mode: 'manual' | 'computed';
+  style: ChartStyle;
+  chart: KundliChart;
+  meta: KundliMeta;
+  flags?: KundliFlag[];
+  report?: KundliReport;
+};
+
+export type Kundli =
+  | (Omit<KundliCommon, 'mode'> & { mode: 'manual'; birth?: BirthInput })
+  | (Omit<KundliCommon, 'mode'> & { mode: 'computed'; birth: BirthInput });
+
+export type KundliErrorCode = 'invalid-date' | 'invalid-time' | 'invalid-zone' | 'invalid-place' | 'out-of-range';
+
+export class KundliError extends Error {
+  readonly code: KundliErrorCode;
+
+  constructor(code: KundliErrorCode, message: string) {
+    super(message);
+    this.name = 'KundliError';
+    this.code = code;
+  }
+}
