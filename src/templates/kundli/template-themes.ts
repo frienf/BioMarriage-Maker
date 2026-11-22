@@ -1,3 +1,5 @@
+import type { LayoutKind } from '../catalog.ts';
+
 export type TemplateThemeSource = {
   paper: string;
   ink: string;
@@ -101,7 +103,7 @@ export const T4_THEME: TemplateThemeSource = {
   frame: { kind: 'artwork', artworkSrc: '/Design Template/image_30039c0.jpg', padding: '438px 50px 123px 110px' }
 };
 
-export const LAYOUT_THEMES = {
+export const LAYOUT_THEMES: Partial<Record<LayoutKind, TemplateThemeSource>> = {
   kumkum: KUMKUM_THEME,
   akash: AKASH_THEME,
   saral: SARAL_THEME,
@@ -110,4 +112,4 @@ export const LAYOUT_THEMES = {
   t2: T2_THEME,
   t3: T3_THEME,
   t4: T4_THEME
-} as const;
+};

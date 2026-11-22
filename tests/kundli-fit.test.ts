@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TEMPLATES } from '../src/templates/catalog.ts';
+import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
+import { LAYOUT_THEMES } from '../src/templates/kundli/template-themes.ts';
+import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
+import { chartPageLayout, parsePagePadding } from '../src/templates/kundli/chart-layout.ts';
+import { ARTWORK_OBJECT_FIT, DECORATIVE_ARTWORK_PROPS } from '../src/templates/artwork.ts';
+
+test('chart layouts fit inside A4 for every frame kind', () => {
+  const defs = [
+    TEMPLATES.find((def) => def.layout === 'kumkum'),
+    TEMPLATES.find((def) => def.layout === 'akash'),
+    TEMPLATES.find((def) => def.layout === 'devotional'),
+    TEMPLATES.find((def) => def.layout === 'chitra')
+  ];
+  for (const def of defs) {
+    assert.ok(def);
+    const layout = chartPageLayout(pageThemeFor(def).frame);
+    assert.ok(layout.overflow <= 0, `${def.layout} overflows by ${layout.overflow}px`);
+  }
+});
+
+test('every artwork theme has deterministic A4 chart fit', () => {
+  for (const source of Object.values(LAYOUT_THEMES).filter((theme) => theme.frame.kind === 'artwork')) {
+    const layout = chartPageLayout(source.frame);
+    assert.ok(layout.overflow <= 0, `${source.frame.padding} artwork overflows by ${layout.overflow}px`);
+  }
+  for (const [slug, frame] of Object.entries(CHITRA_FRAMES)) {
+    const layout = chartPageLayout({
+      kind: 'artwork',
+      padding: `${frame.text.top}px ${frame.text.right}px ${frame.text.bottom}px ${frame.text.left}px`
+    });
+    assert.ok(layout.overflow <= 0, `${slug} overflows by ${layout.overflow}px`);
+  }
+});
+
+test('artwork pages reuse the biodata scaling and decorative accessibility policy', () => {
+  assert.equal(ARTWORK_OBJECT_FIT, 'fill');
+  assert.deepEqual(DECORATIVE_ARTWORK_PROPS, { alt: '', 'aria-hidden': true, draggable: false });
+});
+
+test('A4 padding parsing follows CSS shorthand', () => {
+  assert.deepEqual(parsePagePadding('10px 20px 30px 40px'), { top: 10, right: 20, bottom: 30, left: 40 });
+  assert.deepEqual(parsePagePadding('10px 20px'), { top: 10, right: 20, bottom: 10, left: 20 });
+});

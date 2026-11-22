@@ -3,6 +3,8 @@ import type { DocLocale } from '../../lib/biodata.ts';
 import type { PageTheme } from './page-theme.ts';
 import { PAGE } from '../base-parts.tsx';
 import { DevotionalChrome } from '../devotional-chrome.tsx';
+import { ARTWORK_OBJECT_FIT, DECORATIVE_ARTWORK_PROPS } from '../artwork.ts';
+import { chartPageLayout } from './chart-layout.ts';
 
 export type ChartPageProps = {
   theme: PageTheme;
@@ -16,6 +18,9 @@ export type ChartPageProps = {
   detail?: ReactNode;
   method: ReactNode;
   disclaimer: ReactNode;
+  bodyHeight?: number;
+  compact?: boolean;
+  scaleBody?: boolean;
 };
 
 export function ChartPage({
@@ -29,20 +34,28 @@ export function ChartPage({
   chartBody,
   detail,
   method,
-  disclaimer
+  disclaimer,
+  bodyHeight,
+  compact,
+  scaleBody = false
 }: ChartPageProps) {
+  const layout = chartPageLayout(theme.frame);
+  const dense = compact ?? layout.compact;
+  const visualHeight = bodyHeight ?? layout.chartSize;
   const content = (
-    <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: theme.frame.kind === 'devotional' ? 'auto' : '100%', padding: theme.frame.padding, boxSizing: 'border-box' }}>
+    <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: theme.frame.kind === 'devotional' ? undefined : '100%', minHeight: 0, padding: theme.frame.padding, boxSizing: 'border-box' }}>
       <header data-reference-header style={{ textAlign: 'center', flex: 'none' }}>
-        <h1 style={{ margin: 4, fontFamily: theme.head, fontSize: 30, fontWeight: theme.headWeight }}>{title}</h1>
-        {subtitle ? <div data-chart-subtitle style={{ fontFamily: theme.head, fontSize: 22, fontWeight: theme.headWeight }}>{subtitle}</div> : null}
+        <h1 style={{ margin: 4, fontFamily: theme.head, fontSize: dense ? 24 : 30, fontWeight: theme.headWeight, lineHeight: 1.1 }}>{title}</h1>
+        {subtitle ? <div data-chart-subtitle style={{ fontFamily: theme.head, fontSize: dense ? 18 : 22, fontWeight: theme.headWeight, lineHeight: 1.15 }}>{subtitle}</div> : null}
         {reference}
       </header>
-      <section data-chart-body style={{ minHeight: 450, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        {chartBody}
+      <section data-chart-body style={{ height: visualHeight, minHeight: visualHeight, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+        <div style={scaleBody ? { width: 440, height: 440, zoom: visualHeight / 440 } : { width: '100%' }}>
+          {chartBody}
+        </div>
       </section>
-      {detail ? <section data-chart-detail style={{ flex: 'none' }}>{detail}</section> : null}
-      <footer data-chart-footer style={{ marginTop: 'auto', textAlign: 'center', fontSize: 11 }}>
+      {detail ? <section data-chart-detail style={{ flex: 'none', zoom: dense ? 0.8 : undefined }}>{detail}</section> : null}
+      <footer data-chart-footer style={{ marginTop: 'auto', textAlign: 'center', fontSize: dense ? 10 : 11 }}>
         <div data-method>{method}</div>
         <div data-disclaimer style={{ marginTop: 4 }}>{disclaimer}</div>
       </footer>
@@ -50,10 +63,10 @@ export function ChartPage({
   );
 
   return (
-    <article lang={lang} id={`kundli-${instanceId}`} style={{ ...PAGE, background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
+    <article lang={lang} id={`kundli-${instanceId}`} data-chart-frame={theme.frame.kind} data-chart-fit={layout.overflow <= 0 ? 'fit' : 'overflow'} style={{ ...PAGE, overflow: 'visible', background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
       {theme.frame.kind === 'artwork' ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={frameSrc ?? theme.frame.artworkSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
+        <img src={frameSrc ?? theme.frame.artworkSrc} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none' }} />
       ) : null}
       {theme.frame.kind === 'devotional'
         ? <DevotionalChrome motif={theme.frame.motif} instanceId={instanceId}>{content}</DevotionalChrome>

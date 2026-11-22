@@ -2,6 +2,7 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections } from './rows';
 import { labelsFor } from './labels';
 import { PAGE, PortraitPhoto } from './base-parts';
+import { ARTWORK_OBJECT_FIT, DECORATIVE_ARTWORK_PROPS } from './artwork';
 import { T3_THEME } from './kundli/template-themes';
 
 /** T3 — Murugan with vel (full decorative parchment, rectangular photo opening).
@@ -9,7 +10,7 @@ import { T3_THEME } from './kundli/template-themes';
  *  regenerated at exact A4 0.707 ±1% with width ≥1588 before final verify).
  *  Art = single flattened raster. No SVG redraw of deity/panel/border.
  */
-export function T3Template({ data, accent = '#8A5A30', lazyArtwork = false }: { data: Biodata; accent?: string; lazyArtwork?: boolean }) {
+export function T3Template({ data, accent = T3_THEME.accent, lazyArtwork = false }: { data: Biodata; accent?: string; lazyArtwork?: boolean }) {
   const l = labelsFor(data.docLocale);
   const b = buildSections(data);
   // Measured: photo rect opening (543,136,678,333) w135 h197; deity panel (350,60,520,310);
@@ -22,7 +23,7 @@ export function T3Template({ data, accent = '#8A5A30', lazyArtwork = false }: { 
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T3_THEME.paper, color: T3_THEME.ink, fontFamily: T3_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Decorative parchment background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_9372ce8f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none', display: 'block' }} />
+      <img src="/Design Template/image_9372ce8f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: rectangular opening (drawn wood-texture frame) */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F3E4D0" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, border: '2px solid #C2963F', boxShadow: 'inset 0 0 0 1px #F0E6CC', overflow: 'hidden' }} />
@@ -30,14 +31,14 @@ export function T3Template({ data, accent = '#8A5A30', lazyArtwork = false }: { 
       {/* Content within inner decorative frame (clear deity panel and photo) */}
       <div style={{ position: 'relative', padding: `${bodyTop}px 70px ${1123 - bodyBottom}px` }}>
         <header style={{ textAlign: 'center', marginBottom: 16 }}>
-          <h1 style={{ margin: '0 0 5px', fontFamily: 'Georgia, "Noto Serif Devanagari", serif', fontWeight: 400, fontSize: 26, lineHeight: 1.2, color: accent }}>{b.name}</h1>
+          <h1 style={{ margin: '0 0 5px', fontFamily: T3_THEME.head, fontWeight: T3_THEME.headWeight, fontSize: 26, lineHeight: 1.2, color: accent }}>{b.name}</h1>
           {b.subtitle ? <p style={{ margin: 0, fontSize: 13, color: accent }}>{b.subtitle}</p> : null}
           <div aria-hidden="true" style={{ width: 80, height: 2, background: '#C2963F', margin: '8px auto 0' }} />
         </header>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 620, margin: '0 auto' }}>
           {b.personal.rows.length ? (
             <section>
-              <h2 style={{ margin: '0 0 6px', fontFamily: 'Georgia, serif', fontWeight: 600, fontSize: 16, color: accent, borderBottom: `1px solid ${accent}`, paddingBottom: 3 }}>{b.personal.title}</h2>
+              <h2 style={{ margin: '0 0 6px', fontFamily: T3_THEME.head, fontWeight: 600, fontSize: 16, color: accent, borderBottom: `1px solid ${accent}`, paddingBottom: 3 }}>{b.personal.title}</h2>
               <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: '130px minmax(0,1fr)', gap: '2px 14px', fontSize: 13 }}>
                 {b.personal.rows.map((r, i) => (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: 'subgrid', gridColumn: '1 / -1' }}>
@@ -49,14 +50,14 @@ export function T3Template({ data, accent = '#8A5A30', lazyArtwork = false }: { 
             </section>
           ) : null}
           {b.about.text ? (
-            <section style={{ borderTop: '1px solid #D8B88A', paddingTop: 14 }}>
-              <h2 style={{ margin: '0 0 6px', fontFamily: 'Georgia, serif', fontWeight: 600, fontSize: 16, color: '#5A2A10' }}>{b.about.title}</h2>
+            <section style={{ borderTop: `1px solid ${T3_THEME.rule}`, paddingTop: 14 }}>
+              <h2 style={{ margin: '0 0 6px', fontFamily: T3_THEME.head, fontWeight: 600, fontSize: 16, color: '#5A2A10' }}>{b.about.title}</h2>
               <p style={{ margin: 0, fontSize: 13, lineHeight: 1.44, textWrap: 'pretty' }}>{b.about.text}</p>
             </section>
           ) : null}
           {b.contact.rows.length ? (
-            <section style={{ borderTop: '1px solid #D8B88A', paddingTop: 14 }}>
-              <h2 style={{ margin: '0 0 6px', fontFamily: 'Georgia, serif', fontWeight: 600, fontSize: 16, color: '#5A2A10' }}>{b.contact.title}</h2>
+            <section style={{ borderTop: `1px solid ${T3_THEME.rule}`, paddingTop: 14 }}>
+              <h2 style={{ margin: '0 0 6px', fontFamily: T3_THEME.head, fontWeight: 600, fontSize: 16, color: '#5A2A10' }}>{b.contact.title}</h2>
               <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: '110px minmax(0,1fr)', gap: '2px 14px', fontSize: 12.5 }}>
                 {b.contact.rows.map((r, i) => (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: 'subgrid', gridColumn: '1 / -1' }}>

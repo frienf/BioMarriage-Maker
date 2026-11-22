@@ -16,7 +16,6 @@ export type PageTheme = {
     | { kind: 'plain' | 'rule'; padding: string }
     | { kind: 'devotional'; motif: Motif; padding: string }
     | { kind: 'artwork'; artworkSrc: string; padding: string };
-  invocation?: { text: string; lang: string; font: string };
 };
 
 const DEFAULT_PADDING = '28px';
@@ -45,12 +44,7 @@ export function pageThemeFor(def: TemplateDef, accentOverride?: string): PageThe
       head: source.head,
       body: source.body,
       headWeight: source.headWeight,
-      frame: { kind: 'devotional', motif: def.motif, padding: '0' },
-      invocation: {
-        text: source.invocation,
-        lang: source.invLang,
-        font: source.invFont
-      }
+      frame: { kind: 'devotional', motif: def.motif, padding: '0' }
     };
   }
 
@@ -75,7 +69,7 @@ export function pageThemeFor(def: TemplateDef, accentOverride?: string): PageThe
     }
   }
 
-  const source = LAYOUT_THEMES[def.layout as keyof typeof LAYOUT_THEMES];
+  const source = LAYOUT_THEMES[def.layout];
   if (source) {
     const accent = accentOverride ?? def.accent ?? source.accent;
     return {

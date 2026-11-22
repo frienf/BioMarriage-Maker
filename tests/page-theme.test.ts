@@ -44,11 +44,6 @@ test('devotional templates retain their motif theme and devotional frame', () =>
     assert.equal(theme.ink, source.ink);
     assert.equal(theme.head, source.head);
     assert.equal(theme.body, source.body);
-    assert.deepEqual(theme.invocation, {
-      text: source.invocation,
-      lang: source.invLang,
-      font: source.invFont
-    });
   }
 });
 
@@ -77,7 +72,7 @@ test('accentOverride replaces the accent for non-devotional templates', () => {
 
 test('catalogue families keep their renderer presentation tokens', () => {
   for (const def of TEMPLATES.filter((template) => template.layout in LAYOUT_THEMES)) {
-    const source = LAYOUT_THEMES[def.layout as keyof typeof LAYOUT_THEMES];
+    const source = LAYOUT_THEMES[def.layout];
     assert.ok(source, `${def.slug} theme source`);
     const theme = pageThemeFor(def);
     assert.equal(theme.paper, source.paper, `${def.slug} paper`);
@@ -95,7 +90,7 @@ test('legacy full-art entries keep their artwork frame identity', () => {
   for (const slug of ['t2-green-lotus', 't3-murugan-vel']) {
     const def = templateBySlug(slug);
     assert.ok(def, `${slug} catalogue entry`);
-    const source = LAYOUT_THEMES[def.layout as keyof typeof LAYOUT_THEMES];
+    const source = LAYOUT_THEMES[def.layout];
     assert.ok(source, `${slug} theme source`);
     const theme = pageThemeFor(def);
     assert.equal(theme.frame.kind, 'artwork', `${slug} frame kind`);
