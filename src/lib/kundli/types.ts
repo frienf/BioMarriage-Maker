@@ -1,4 +1,4 @@
-import type { ChartKind } from './charts/types.ts';
+import type { DivisionalChartKind } from './charts/types.ts';
 
 export const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
 export type Graha = (typeof GRAHAS)[number];
@@ -65,7 +65,7 @@ export type DashaPeriod = {
 };
 
 export type KundliReport = {
-  charts?: Partial<Record<Exclude<ChartKind, 'd1' | 'chandra' | 'surya' | 'dasha'>, KundliChart>>;
+  charts?: Partial<Record<DivisionalChartKind, KundliChart>>;
   dasha?: DashaPeriod[];
 };
 

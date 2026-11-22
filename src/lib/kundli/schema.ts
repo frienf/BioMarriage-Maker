@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Graha } from './types.ts';
 import { GRAHAS } from './types.ts';
+import { DIVISIONAL_CHART_KINDS } from './charts/types.ts';
 
 export const MAX_PLACE_NAME = 60;
 
@@ -49,14 +50,7 @@ const dashaPeriodSchema = z.object({
 });
 
 const reportSchema = z.object({
-  charts: z.object({
-    d2: chartSchema.optional(),
-    d3: chartSchema.optional(),
-    d4: chartSchema.optional(),
-    d7: chartSchema.optional(),
-    d9: chartSchema.optional(),
-    d10: chartSchema.optional()
-  }).strict().optional(),
+  charts: z.partialRecord(z.enum(DIVISIONAL_CHART_KINDS), chartSchema).optional(),
   dasha: z.array(dashaPeriodSchema).optional()
 }).strict();
 

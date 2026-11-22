@@ -5,6 +5,7 @@ import { kundliSchema } from '../src/lib/kundli/schema.ts';
 import { checkKundli } from '../src/lib/kundli/validate.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
 import { CHART_FIXTURES, DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures.ts';
+import { DIVISIONAL_CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 
 test('accepts a manual chart', () => {
   assert.equal(kundliSchema.safeParse(SAMPLE_MANUAL).success, true);
@@ -66,7 +67,7 @@ test('report data does not make computed birth optional', () => {
 });
 
 test('visual fixtures cover report charts and are marked as fixtures', () => {
-  assert.deepEqual(Object.keys(CHART_FIXTURES), ['d2', 'd3', 'd4', 'd7', 'd9', 'd10']);
+  assert.deepEqual(Object.keys(CHART_FIXTURES), DIVISIONAL_CHART_KINDS);
   for (const fixture of Object.values(CHART_FIXTURES)) {
     assert.equal(fixture.status, 'fixture');
     assert.equal(Object.keys(fixture.chart.grahas).length, 9);
@@ -75,12 +76,14 @@ test('visual fixtures cover report charts and are marked as fixtures', () => {
   assert.equal(DASHA_FIXTURE.dasha[0].graha, 'venus');
 });
 
-test('visual fixtures preserve the documented D2 through D7 placements', () => {
+test('visual fixtures preserve the documented divisional placements', () => {
   const expected = {
     d2: [4, 5, 5, 4, 4, 5, 5, 5, 4, 4],
     d3: [7, 8, 3, 5, 8, 0, 11, 1, 1, 7],
     d4: [6, 7, 4, 5, 10, 3, 0, 3, 1, 7],
-    d7: [0, 6, 6, 11, 8, 2, 3, 6, 8, 2]
+    d7: [0, 6, 6, 11, 8, 2, 3, 6, 8, 2],
+    d9: [6, 9, 11, 8, 10, 3, 1, 5, 2, 8],
+    d10: [9, 0, 2, 7, 1, 6, 11, 10, 5, 11]
   } as const;
   const grahas = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
 
@@ -91,6 +94,21 @@ test('visual fixtures preserve the documented D2 through D7 placements', () => {
       assert.equal(fixture.grahas[graha].sign, signs[index], `${kind}.${graha}`);
     }
   }
+});
+
+test('fixture snapshots cannot be mutated across reads', () => {
+  const original = CHART_FIXTURES.d2.chart.grahas.sun.sign;
+  assert.equal(Object.isFrozen(CHART_FIXTURES.d2), true);
+  assert.equal(Object.isFrozen(CHART_FIXTURES.d2.chart), true);
+  assert.equal(Object.isFrozen(CHART_FIXTURES.d2.chart.grahas.sun), true);
+
+  try {
+    CHART_FIXTURES.d2.chart.grahas.sun.sign = 99;
+  } catch {
+    // Frozen fixtures may reject mutation in strict mode.
+  }
+
+  assert.equal(CHART_FIXTURES.d2.chart.grahas.sun.sign, original);
 });
 
 test('Dasha fixture preserves the documented periods and current sub-period', () => {

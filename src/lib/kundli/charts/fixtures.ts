@@ -1,7 +1,5 @@
 import type { DashaPeriod } from '../types.ts';
-import type { ChartFixture, ChartKind } from './types.ts';
-
-type DivisionalChartKind = Exclude<ChartKind, 'd1' | 'chandra' | 'surya' | 'dasha'>;
+import type { ChartFixture, DivisionalChartKind } from './types.ts';
 
 export type VisualChartFixture = {
   kind: DivisionalChartKind;
@@ -21,6 +19,13 @@ const chart = (lagna: number, signs: Record<keyof ChartFixture['grahas'], number
     Object.entries(signs).map(([graha, sign]) => [graha, { sign }])
   ) as ChartFixture['grahas']
 });
+
+const deepFreeze = <T>(value: T): T => {
+  if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const nested of Object.values(value as Record<string, unknown>)) deepFreeze(nested);
+  return value;
+};
 
 // Design-only values from chart-reference-data.md; never merge into a customer Kundli.
 const d2 = chart(4, {
@@ -53,16 +58,16 @@ const d10 = chart(9, {
   venus: 11, saturn: 10, rahu: 5, ketu: 11
 });
 
-export const CHART_FIXTURES: Record<DivisionalChartKind, VisualChartFixture> = {
+export const CHART_FIXTURES: Record<DivisionalChartKind, VisualChartFixture> = deepFreeze({
   d2: { kind: 'd2', status: 'fixture', chart: d2 },
   d3: { kind: 'd3', status: 'fixture', chart: d3 },
   d4: { kind: 'd4', status: 'fixture', chart: d4 },
   d7: { kind: 'd7', status: 'fixture', chart: d7 },
   d9: { kind: 'd9', status: 'fixture', chart: d9 },
   d10: { kind: 'd10', status: 'fixture', chart: d10 }
-};
+});
 
-export const DASHA_FIXTURE: VisualDashaFixture = {
+export const DASHA_FIXTURE: VisualDashaFixture = deepFreeze({
   kind: 'dasha',
   status: 'fixture',
   dasha: [
@@ -85,4 +90,4 @@ export const DASHA_FIXTURE: VisualDashaFixture = {
     { graha: 'mars', start: '2054-04-12', end: '2061-04-12', durationLabel: '7 years' },
     { graha: 'rahu', start: '2061-04-12', end: '2079-04-12', durationLabel: '18 years' }
   ]
-};
+});
