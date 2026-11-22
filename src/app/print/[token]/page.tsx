@@ -4,6 +4,7 @@ import { printableBiodata, printableRevision } from '@/lib/pdf-download';
 import { templateBySlug } from '@/templates/catalog';
 import { TemplateSheet } from '@/templates/render';
 import { frameDataUri } from '@/templates/chitra-art';
+import { documentPlan } from '@/templates/document';
 import { PrintReady } from './print-ready';
 
 export const runtime = 'nodejs';
@@ -27,14 +28,21 @@ export default async function PrintPage({ params, searchParams }: {
   const def = templateBySlug(data.templateSlug);
   if (!def) notFound();
 
-  const pages: Array<1 | 2> = def.pages === 2 ? [1, 2] : [1];
+  const pages = documentPlan(def, data);
   const frameSrc = def.layout === 'chitra' ? await frameDataUri(def.slug) : undefined;
 
   return (
     <>
-      {pages.map((page) => (
-        <div key={page} className="print-sheet">
-          <TemplateSheet data={data} accent={order.accent ?? def.accent} page={page} instanceId={`print-${page}`} frameSrc={frameSrc} />
+      {pages.map((pageSpec, index) => (
+        <div key={`${pageSpec.kind}-${index}`} className="print-sheet">
+          <TemplateSheet
+            data={data}
+            accent={order.accent ?? def.accent}
+            page={pageSpec.kind === 'biodata' ? pageSpec.index + 1 as 1 | 2 : 1}
+            pageSpec={pageSpec}
+            instanceId={`print-${index}`}
+            frameSrc={frameSrc}
+          />
         </div>
       ))}
       <PrintReady />

@@ -12,6 +12,11 @@ import { T2Template } from './t2-green-lotus';
 import { T3Template } from './t3-murugan-vel';
 import { T4Template } from './t4-stone-arch';
 import { ResponsiveSheet } from '@/components/responsive-sheet';
+import type { PageSpec } from './document.ts';
+import { KundliPage } from './kundli/kundli-page.tsx';
+import { pageThemeFor } from './kundli/page-theme.ts';
+import type { ChartFixture } from '@/lib/kundli/charts/types';
+import type { DashaPeriod } from '@/lib/kundli/types';
 
 /** A4 in CSS pixels at 96dpi. Matches --a4-w / --a4-h. */
 export const A4 = { w: 794, h: 1123 } as const;
@@ -24,19 +29,44 @@ export function TemplateSheet({
   page = 1,
   instanceId = 'x',
   frameSrc,
-  lazyArtwork = false
+  lazyArtwork = false,
+  pageSpec,
+  chartFixture,
+  dashaFixture,
+  fixtureLabel
 }: {
   data: Biodata;
   accent?: string;
   page?: 1 | 2;
   instanceId?: string;
-  /** A chitra frame's print copy as a data URI; only the print pages pass it. */
+  /** A chitra frame's print copy as a data URI. */
   frameSrc?: string;
   lazyArtwork?: boolean;
+  pageSpec?: PageSpec;
+  chartFixture?: ChartFixture;
+  dashaFixture?: DashaPeriod[];
+  fixtureLabel?: string;
 }) {
   const def: TemplateDef | undefined = templateBySlug(data.templateSlug);
   if (!def) return null;
   const ink = accent ?? def.accent;
+  const spec = pageSpec ?? { kind: 'biodata' as const, index: page === undefined ? 0 : page - 1 };
+
+  if (spec.kind === 'kundli') {
+    return (
+      <KundliPage
+        data={data}
+        theme={pageThemeFor(def, accent)}
+        lang={data.docLocale}
+        instanceId={instanceId}
+        chartKind={spec.chartKind}
+        frameSrc={frameSrc}
+        chartFixture={chartFixture}
+        dashaFixture={dashaFixture}
+        fixtureLabel={fixtureLabel}
+      />
+    );
+  }
 
   switch (def.layout) {
     case 'devotional':
