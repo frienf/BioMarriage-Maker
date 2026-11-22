@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import type { DocLocale } from '@/lib/biodata';
-import { DOC_LOCALES } from '@/lib/biodata';
 import { SAMPLE_MANUAL, SAMPLE_STELLIUM } from '@/lib/kundli/samples';
 import { pageThemeFor } from '@/templates/kundli/page-theme';
 import { KundliPage } from '@/templates/kundli/kundli-page';
@@ -21,9 +20,9 @@ export default async function SampleKundliPage({
   if (process.env.NODE_ENV === 'production') notFound();
   const { variant } = await params;
   const { lang, theme: themeSlug } = await searchParams;
-  const locale: DocLocale = (DOC_LOCALES as readonly string[]).includes(lang ?? '') ? lang as DocLocale : 'en';
   const def = templateBySlug(themeSlug ?? 'kumkum');
   if (!def) notFound();
+  const locale: DocLocale = def.docLocales.includes(lang as DocLocale) ? lang as DocLocale : def.docLocales[0];
   const kundli = variant === 'north'
     ? SAMPLE_MANUAL
     : variant === 'south'

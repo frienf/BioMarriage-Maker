@@ -7,7 +7,10 @@ import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 import { KUNDLI_ADDON_PAISE, documentPlan, priceFor } from '../src/templates/document.ts';
 
 const biodata = (slug: string) => emptyBiodata(slug, 'en');
-const withKundli = (slug: string) => ({ ...biodata(slug), kundli: SAMPLE_MANUAL });
+const withKundli = (slug: string) => ({
+  ...biodata(slug),
+  kundli: structuredClone(SAMPLE_MANUAL)
+});
 
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
