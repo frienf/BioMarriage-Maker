@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TEMPLATES } from '../src/templates/catalog.ts';
+import { TEMPLATES, templateBySlug } from '../src/templates/catalog.ts';
 import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
 import { DEV_THEMES } from '../src/templates/devotional-themes.ts';
 import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
@@ -88,5 +88,17 @@ test('catalogue families keep their renderer presentation tokens', () => {
     assert.equal(theme.body, source.body, `${def.slug} body font`);
     assert.equal(theme.headWeight, source.headWeight, `${def.slug} heading weight`);
     assert.deepEqual(theme.frame, source.frame, `${def.slug} frame identity`);
+  }
+});
+
+test('legacy full-art entries keep their artwork frame identity', () => {
+  for (const slug of ['t2-green-lotus', 't3-murugan-vel']) {
+    const def = templateBySlug(slug);
+    assert.ok(def, `${slug} catalogue entry`);
+    const source = LAYOUT_THEMES[def.layout as keyof typeof LAYOUT_THEMES];
+    assert.ok(source, `${slug} theme source`);
+    const theme = pageThemeFor(def);
+    assert.equal(theme.frame.kind, 'artwork', `${slug} frame kind`);
+    assert.deepEqual(theme.frame, source.frame, `${slug} artwork identity`);
   }
 });
