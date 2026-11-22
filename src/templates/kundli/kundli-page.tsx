@@ -8,8 +8,7 @@ import { NorthChart } from './north-chart.tsx';
 import { PlanetTable } from './planet-table.tsx';
 import type { PageTheme } from './page-theme.ts';
 import { SouthChart } from './south-chart.tsx';
-import { PAGE } from '../base-parts.tsx';
-import { DevotionalChrome } from '../devotional-chrome.tsx';
+import { ChartPage } from './chart-page.tsx';
 
 type KundliPageProps = {
   data: Biodata;
@@ -51,6 +50,14 @@ function DashaTimeline({ periods, labels, theme }: { periods: DashaPeriod[]; lab
   );
 }
 
+function unavailableText(lang: DocLocale): string {
+  return lang === 'en'
+    ? 'This chart is not calculated yet.'
+    : lang === 'hi'
+      ? 'यह कुंडली अभी गणना नहीं की गई है।'
+      : 'ही कुंडली अजून मोजली गेलेली नाही.';
+}
+
 export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc, chartFixture, dashaFixture, fixtureLabel }: KundliPageProps) {
   if (!data.kundli) throw new Error('KundliPage requires data.kundli');
   const kundli = data.kundli;
@@ -64,45 +71,37 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
     : null;
   const dasha = dashaFixture ?? kundli.report?.dasha;
   const hasRetrograde = chartKundli ? Object.values(chartKundli.chart.grahas).some((position) => position.retro) : false;
-  const content = (
-    <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: theme.frame.kind === 'devotional' ? 'auto' : '100%' }}>
-      <header style={{ textAlign: 'center', flex: 'none' }}>
-        <h1 style={{ margin: 4, fontFamily: theme.head, fontSize: 30, fontWeight: theme.headWeight }}>{chartTitles[chartKind]}</h1>
-        <div data-person-name style={{ fontFamily: theme.head, fontSize: 22, fontWeight: theme.headWeight }}>{data.fullName}</div>
-        <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
-        {fixtureLabel ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{fixtureLabel}</div> : null}
-      </header>
-      <div style={{ height: 450, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        {chartKind === 'dasha'
-          ? dasha
-            ? <DashaTimeline periods={dasha} labels={labels} theme={theme} />
-            : <p style={{ textAlign: 'center', fontSize: 15 }}>Dasha data is not available.</p>
-          : chartKundli && canDraw(chartKundli)
-            ? chartKundli.style === 'north'
-              ? <NorthChart kundli={chartKundli} labels={labels} theme={theme} locale={lang} />
-              : <SouthChart kundli={chartKundli} labels={labels} theme={theme} locale={lang} />
-            : <p style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.noLagnaNote}</p>}
-      </div>
-      {hasRetrograde && <p style={{ margin: '-8px 0 12px', textAlign: 'center', fontSize: 11 }}>{labels.ui.retroNote}</p>}
-      {chartKundli ? <div style={{ flex: 'none' }}><PlanetTable kundli={chartKundli} labels={labels} theme={theme} locale={lang} /></div> : null}
-      <footer style={{ marginTop: 'auto', textAlign: 'center', fontSize: 11 }}>
-        {kundli.mode === 'computed' ? labels.ui.footerComputed : labels.ui.footerManual}
-      </footer>
-    </div>
-  );
+  const chartBody = chartKind === 'dasha'
+    ? dasha
+      ? <DashaTimeline periods={dasha} labels={labels} theme={theme} />
+      : <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{unavailableText(lang)}</p>
+    : model.status === 'unavailable'
+      ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{unavailableText(lang)}</p>
+      : chartKundli && canDraw(chartKundli)
+        ? chartKundli.style === 'north'
+          ? <NorthChart kundli={chartKundli} labels={labels} theme={theme} locale={lang} />
+          : <SouthChart kundli={chartKundli} labels={labels} theme={theme} locale={lang} />
+        : <p style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.noLagnaNote}</p>;
 
   return (
-    <article lang={lang} id={`kundli-${instanceId}`} style={{ ...PAGE, background: theme.paper, color: theme.ink, fontFamily: theme.body, padding: theme.frame.kind === 'devotional' ? 0 : 28 }}>
-      {frameSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={frameSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
-      ) : null}
-      {theme.frame.kind === 'devotional'
-        ? <DevotionalChrome motif={theme.frame.motif} instanceId={instanceId}>{content}</DevotionalChrome>
-        : <>
-            {theme.frame.kind === 'rule' && <div aria-hidden="true" style={{ position: 'absolute', inset: 28, border: `1px solid ${theme.rule}`, pointerEvents: 'none' }} />}
-            {content}
-          </>}
-    </article>
+    <ChartPage
+      theme={theme}
+      lang={lang}
+      instanceId={instanceId}
+      frameSrc={frameSrc}
+      title={chartTitles[chartKind]}
+      subtitle={<div data-person-name>{data.fullName}</div>}
+      reference={<>
+        <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
+        {fixtureLabel ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{fixtureLabel}</div> : null}
+      </>}
+      chartBody={chartBody}
+      detail={<>
+        {hasRetrograde && <p style={{ margin: '-8px 0 12px', textAlign: 'center', fontSize: 11 }}>{labels.ui.retroNote}</p>}
+        {chartKundli ? <PlanetTable kundli={chartKundli} labels={labels} theme={theme} locale={lang} /> : null}
+      </>}
+      method={kundli.mode === 'computed' ? labels.ui.footerComputed : labels.ui.footerManual}
+      disclaimer={lang === 'en' ? 'For reference only.' : lang === 'hi' ? 'केवल संदर्भ के लिए।' : 'फक्त संदर्भासाठी.'}
+    />
   );
 }

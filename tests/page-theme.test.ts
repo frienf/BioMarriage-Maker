@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { TEMPLATES } from '../src/templates/catalog.ts';
+import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
+import { DEV_THEMES } from '../src/templates/devotional-themes.ts';
+import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
+
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test('every template theme has a complete frame-aware presentation', () => {
+  for (const def of TEMPLATES) {
+    const theme = pageThemeFor(def);
+    assert.match(theme.paper, /^#[0-9A-Fa-f]{6}$/);
+    assert.match(theme.ink, /^#[0-9A-Fa-f]{6}$/);
+    assert.match(theme.accent, /^#[0-9A-Fa-f]{6}$/);
+    assert.match(theme.rule, /^#[0-9A-Fa-f]{6}$/);
+    assert.ok(theme.head);
+    assert.ok(theme.body);
+    assert.ok(['plain', 'rule', 'devotional', 'artwork'].includes(theme.frame.kind));
+    assert.ok(theme.frame.padding);
+    assert.ok(contrast(theme.paper, theme.accent) >= 4.5, `${def.slug} accent`);
+    assert.ok(contrast(theme.paper, theme.ink) >= 4.5, `${def.slug} ink`);
+  }
+});
+
+test('devotional templates retain their motif theme and devotional frame', () => {
+  for (const def of TEMPLATES.filter((template) => template.layout === 'devotional')) {
+    assert.ok(def.motif);
+    const theme = pageThemeFor(def);
+    const source = DEV_THEMES[def.motif];
+    assert.deepEqual(theme.frame, { kind: 'devotional', motif: def.motif, padding: '0' });
+    assert.equal(theme.paper, source.paper);
+    assert.equal(theme.ink, source.ink);
+    assert.equal(theme.head, source.head);
+    assert.equal(theme.body, source.body);
+    assert.deepEqual(theme.invocation, {
+      text: source.invocation,
+      lang: source.invLang,
+      font: source.invFont
+    });
+  }
+});
+
+test('chitra templates use their artwork source and frame colours', () => {
+  for (const def of TEMPLATES.filter((template) => template.layout === 'chitra')) {
+    const frame = CHITRA_FRAMES[def.slug];
+    assert.ok(frame, `${def.slug} frame`);
+    const theme = pageThemeFor(def);
+    assert.deepEqual(theme.frame, {
+      kind: 'artwork',
+      artworkSrc: `/frames/${def.slug}.jpg`,
+      padding: `${frame.text.top}px ${frame.text.right}px ${frame.text.bottom}px ${frame.text.left}px`
+    });
+    assert.equal(theme.paper, frame.paper);
+    assert.equal(theme.accent, frame.accent);
+    assert.equal(theme.rule, frame.rule);
+    assert.equal(theme.ink, frame.ink);
+  }
+});
+
+test('accentOverride replaces the accent for non-devotional templates', () => {
+  const def = TEMPLATES.find((template) => template.layout === 'kumkum');
+  assert.ok(def);
+  assert.equal(pageThemeFor(def, '#123456').accent, '#123456');
+});
