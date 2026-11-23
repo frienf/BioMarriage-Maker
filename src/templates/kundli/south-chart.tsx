@@ -1,5 +1,6 @@
 import { grahasByCell, layoutLabels, SOUTH_CELLS } from './geometry.ts';
-import { chartAriaLabel, type ChartProps } from './north-chart.tsx';
+import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
+import type { ChartProps } from './north-chart.tsx';
 import { digits } from '../rows.ts';
 
 const points = (cell: (typeof SOUTH_CELLS)[number]) => cell.poly.map(([x, y]) => `${x},${y}`).join(' ');

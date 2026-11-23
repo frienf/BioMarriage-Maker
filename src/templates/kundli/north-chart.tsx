@@ -3,6 +3,7 @@ import type { ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import { grahasByCell, layoutLabels, NORTH_CELLS, signOfHouse } from './geometry.ts';
 import type { PageTheme } from './page-theme.ts';
 import type { DocLocale } from '../../lib/biodata.ts';
+import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
 import { digits } from '../rows.ts';
 
 export type ChartProps = { model: ChartViewModel; labels: KundliLabels; theme: PageTheme; locale: DocLocale };
@@ -13,14 +14,7 @@ function signNumber(value: number, labels: KundliLabels, locale: DocLocale): str
   return labels.sign[value] ? digits(value + 1, locale === 'en' ? 'latin' : 'devanagari') : '';
 }
 
-export function chartAriaLabel(model: ChartViewModel, labels: KundliLabels): string {
-  const title = labels.ui.chartTitles[model.kind];
-  if (model.grahas === null) return `${title}: ${labels.ui.chartUnavailable}`;
-  const lagna = model.referenceLagna === null ? labels.ui.unavailable : labels.sign[model.referenceLagna];
-  return `${title}: ${labels.ui.lagna} ${lagna}; ${Object.entries(model.grahas)
-    .map(([graha, position]) => `${labels.graha[graha as keyof typeof labels.graha].name} ${labels.sign[position.sign]}`)
-    .join(', ')}`;
-}
+export { chartAriaLabel };
 
 export function NorthChart({ model, labels, theme, locale }: ChartProps) {
   const byCell = grahasByCell(model, 'north');
