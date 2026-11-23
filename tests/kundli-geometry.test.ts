@@ -5,6 +5,7 @@ import {
   NORTH_CELLS,
   SOUTH_CELLS,
   canDraw,
+  estimateLabelWidth,
   grahasByCell,
   houseOfSign,
   layoutLabels,
@@ -12,6 +13,7 @@ import {
   tableColumns
 } from '../src/templates/kundli/geometry.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
+import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
 import type { Box, Cell, Pt } from '../src/templates/kundli/geometry.ts';
 
@@ -103,6 +105,36 @@ test('grahas map by house in north and sign in south', () => {
   assert.deepEqual(grahasByCell(model, 'south').get(0), ['sun']);
 });
 
+test('localized labels preserve Lagna, North placement, South placement, and retrograde markers', () => {
+  const model = buildChartViewModel(SAMPLE_DETAILED, 'd1');
+  for (const locale of ['en', 'hi', 'mr'] as const) {
+    const labels = kundliLabels(locale);
+    const north = grahasByCell(model, 'north');
+    const northLagna = layoutLabels(
+      [labels.ascAbbr, labels.graha.sun.abbr],
+      NORTH_CELLS[0].box
+    );
+    const marsMarker = `(${labels.graha.mars.abbr})`;
+    const northMars = layoutLabels([marsMarker], NORTH_CELLS[4].box);
+    const saturnMarker = `(${labels.graha.saturn.abbr})`;
+    const northSaturn = layoutLabels([saturnMarker], NORTH_CELLS[8].box);
+    const south = grahasByCell(model, 'south');
+    const southLagna = layoutLabels(
+      [labels.ascAbbr, labels.graha.sun.abbr],
+      SOUTH_CELLS[0].box
+    );
+
+    assert.ok(north.get(1)?.includes('sun'), `${locale} North Sun cell`);
+    assert.ok(north.get(5)?.includes('mars'), `${locale} North Mars cell`);
+    assert.ok(northLagna.lines.some((line) => line.text.includes(labels.ascAbbr)), `${locale} Lagna`);
+    assert.ok(northMars.lines.some((line) => line.text.includes(marsMarker)), `${locale} retrograde Mars`);
+    assert.ok(northSaturn.lines.some((line) => line.text.includes(saturnMarker)), `${locale} retrograde Saturn`);
+    assert.ok(south.get(0)?.includes('sun'), `${locale} South Sun cell`);
+    assert.ok(south.get(4)?.includes('mars'), `${locale} South Mars cell`);
+    assert.ok(southLagna.lines.some((line) => line.text.includes(labels.ascAbbr)), `${locale} South Lagna`);
+  }
+});
+
 test('reference lagna maps every sign to its expected north house', () => {
   const model = buildChartViewModel(SAMPLE_MANUAL, 'chandra');
   const byCell = grahasByCell(model, 'north');
@@ -150,8 +182,8 @@ test('layoutLabels returns no lines for an empty cell', () => {
 });
 
 test('tableColumns only includes data columns present in the chart', () => {
-  assert.deepEqual(tableColumns(SAMPLE_MANUAL.chart), ['graha', 'sign', 'house']);
-  assert.deepEqual(tableColumns(SAMPLE_DETAILED.chart), ['graha', 'sign', 'house', 'degree', 'nakshatra', 'retro']);
+  assert.deepEqual(tableColumns(SAMPLE_MANUAL.chart.grahas), ['graha', 'sign', 'house']);
+  assert.deepEqual(tableColumns(SAMPLE_DETAILED.chart.grahas), ['graha', 'sign', 'house', 'degree', 'nakshatra', 'retro']);
 });
 
 test('north requires lagna while south can draw without one', () => {
@@ -166,7 +198,7 @@ function pointInBox(point: Pt, box: Box): boolean {
 }
 
 function lineInside(line: { text: string; x: number; y: number }, fontPx: number, box: Box): boolean {
-  const width = [...line.text].length * 0.9 * fontPx;
+  const width = estimateLabelWidth(line.text, fontPx);
   return line.x - width / 2 >= box.x - 0.001 &&
     line.x + width / 2 <= box.x + box.w + 0.001 &&
     line.y - fontPx >= box.y - 0.001 &&

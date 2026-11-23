@@ -23,7 +23,7 @@ function unavailableText(locale: DocLocale): string {
 export function PlanetTable({ model, labels, theme, locale }: PlanetTableProps) {
   if (model.grahas === null) return <p data-chart-unavailable>{unavailableText(locale)}</p>;
   const grahas = model.grahas;
-  const columns = tableColumns({ lagna: model.referenceLagna, grahas });
+  const columns = tableColumns(grahas);
   const headings = {
     graha: labels.ui.grahaCol,
     sign: labels.ui.signCol,
@@ -35,7 +35,7 @@ export function PlanetTable({ model, labels, theme, locale }: PlanetTableProps) 
   const parts = [GRAHAS.slice(0, 5), GRAHAS.slice(5)] as readonly Graha[][];
   return (
     <div data-planet-table className="kundli-planet-table" style={{ color: theme.ink, fontFamily: theme.body, fontSize: 13 }}>
-      <style>{'.kundli-planet-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kundli-planet-table table{width:100%;border-collapse:collapse}@media(max-width:640px){.kundli-planet-table{grid-template-columns:1fr}}@media print{.kundli-planet-table{grid-template-columns:repeat(2,minmax(0,1fr))}}'}</style>
+      <style>{'.kundli-planet-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;width:100%;overflow:hidden}.kundli-planet-table table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}.kundli-planet-table th,.kundli-planet-table td{min-width:0;padding:2px 4px!important;font-size:12px;line-height:1.1;overflow-wrap:anywhere;word-break:break-word;vertical-align:top}@media(max-width:640px){.kundli-planet-table{grid-template-columns:1fr}}@media print{.kundli-planet-table{grid-template-columns:repeat(2,minmax(0,1fr))}}'}</style>
       {parts.map((part, index) => (
         <table key={index} aria-label={`${labels.ui.title} ${index + 1}`}>
           <thead><tr>{columns.map((column) => <th key={column} scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}`, padding: '4px 6px' }}>{headings[column]}</th>)}</tr></thead>

@@ -1,4 +1,4 @@
-import type { ChartStyle, Graha, KundliChart } from '../../lib/kundli/types.ts';
+import type { ChartStyle, Graha, GrahaPos } from '../../lib/kundli/types.ts';
 import type { ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import { GRAHAS } from '../../lib/kundli/types.ts';
 
@@ -93,8 +93,18 @@ export function grahasByCell(model: ChartViewModel, style: ChartStyle): Map<numb
 type LabelLine = { text: string; x: number; y: number };
 type PackedLabels = { lines: string[]; height: number };
 
+function glyphWidth(glyph: string): number {
+  if (glyph === ' ') return 0.3;
+  if (glyph === '(' || glyph === ')' || glyph === '+') return 0.35;
+  return 0.9;
+}
+
+export function estimateLabelWidth(text: string, fontPx: number): number {
+  return [...text].reduce((sum, glyph) => sum + glyphWidth(glyph), 0) * fontPx;
+}
+
 function labelWidth(labels: readonly string[], fontPx: number): number {
-  return labels.reduce((sum, label) => sum + [...label].length * 0.9 * fontPx, 0) +
+  return labels.reduce((sum, label) => sum + estimateLabelWidth(label, fontPx), 0) +
     Math.max(0, labels.length - 1) * 0.3 * fontPx;
 }
 
@@ -119,7 +129,7 @@ function packLabels(labels: readonly string[], box: Box, fontPx: number): Packed
 
 function fits(labels: readonly string[], box: Box, fontPx: number): boolean {
   const packed = packLabels(labels, box, fontPx);
-  return packed.height <= box.h && labels.every((label) => [...label].length * 0.9 * fontPx <= box.w);
+  return packed.height <= box.h && labels.every((label) => labelWidth([label], fontPx) <= box.w);
 }
 
 function linesAt(labels: readonly string[], box: Box, fontPx: number): LabelLine[] {
@@ -149,7 +159,8 @@ export function layoutLabels(
     const hidden = labels.length - visible;
     const shown = [...labels.slice(0, visible - 1), `+${hidden + 1}`];
     if (fits(shown, box, minPx)) {
-      return { fontPx: minPx, lines: linesAt(shown, box, minPx), hidden };
+      const lines = linesAt(shown, box, minPx);
+      if (lines.at(-1)?.text.startsWith('+')) return { fontPx: minPx, lines, hidden };
     }
   }
 
@@ -164,13 +175,13 @@ export function canDraw(model: ChartViewModel, style: ChartStyle): boolean {
   return model.status === 'available' && (style === 'south' || model.referenceLagna !== null);
 }
 
-export function tableColumns(chart: KundliChart): Array<'graha' | 'sign' | 'house' | 'degree' | 'nakshatra' | 'retro'> {
+export function tableColumns(grahas: Record<Graha, GrahaPos>): Array<'graha' | 'sign' | 'house' | 'degree' | 'nakshatra' | 'retro'> {
   const columns: Array<'graha' | 'sign' | 'house' | 'degree' | 'nakshatra' | 'retro'> = ['graha', 'sign', 'house'];
-  const positions = Object.values(chart.grahas);
+  const positions = Object.values(grahas);
   if (positions.some((position) => position.deg !== undefined)) columns.push('degree');
   if (positions.some((position) => position.nakshatra !== undefined)) columns.push('nakshatra');
   if (GRAHAS.filter((graha) => graha !== 'rahu' && graha !== 'ketu')
-    .some((graha) => chart.grahas[graha].retro === true)) {
+    .some((graha) => grahas[graha].retro === true)) {
     columns.push('retro');
   }
   return columns;

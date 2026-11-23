@@ -47,6 +47,8 @@ for (const { theme, variant, lang } of cases) {
        const body = article?.querySelector<HTMLElement>('[data-chart-body]');
        const timeline = article?.querySelector<HTMLElement>('[data-chart-timeline]');
        const detail = article?.querySelector<HTMLElement>('[data-chart-detail]');
+       const planetTable = article?.querySelector<HTMLElement>('[data-planet-table]');
+       const planetTables = [...(planetTable?.querySelectorAll<HTMLElement>('table') ?? [])];
        const table = detail?.querySelector<HTMLElement>('table');
        const footer = article?.querySelector<HTMLElement>('[data-chart-footer]');
        const svg = article?.querySelector('svg[role="img"]');
@@ -58,7 +60,9 @@ for (const { theme, variant, lang } of cases) {
         if (!raw || raw.length !== 4) return false;
         const [x, y, w, h] = raw;
         const fontPx = Number(label.getAttribute('font-size') ?? 0);
-        const labelWidth = [...(label.textContent ?? '')].length * 0.9 * fontPx;
+        const labelWidth = [...(label.textContent ?? '')].reduce((sum, glyph) =>
+          sum + (glyph === '(' || glyph === ')' || glyph === '+' ? 0.35 : glyph === ' ' ? 0.3 : 0.9), 0
+        ) * fontPx;
         const labelX = Number(label.getAttribute('x') ?? NaN);
         const labelY = Number(label.getAttribute('y') ?? NaN);
         return labelX - labelWidth / 2 >= x - 1 &&
@@ -130,6 +134,7 @@ for (const { theme, variant, lang } of cases) {
          body: metrics(body),
          timeline: metrics(timeline),
          detail: metrics(detail),
+         planetTable: metrics(planetTable),
          table: metrics(table),
          footer: metrics(footer)
        };
@@ -154,6 +159,8 @@ for (const { theme, variant, lang } of cases) {
          inside(regionMetrics.body, regionMetrics.shell) &&
          inside(regionMetrics.detail, regionMetrics.shell) &&
          inside(regionMetrics.footer, regionMetrics.shell) &&
+         (!planetTable || inside(regionMetrics.planetTable, regionMetrics.detail)) &&
+         planetTables.every((node) => noScrollOverflow(metrics(node))) &&
          (!table || inside(regionMetrics.table, regionMetrics.detail)) &&
          noScrollOverflow(regionMetrics.shell) &&
          noScrollOverflow(regionMetrics.body) &&
@@ -181,6 +188,10 @@ for (const { theme, variant, lang } of cases) {
          timelineRows: timeline?.querySelectorAll(':scope > li').length ?? 0,
          hasSubPeriod: timeline?.textContent?.includes('Sub-period') ?? false,
          regionMetrics,
+         planetTableWidths: planetTables.map((node) => {
+           const rect = node.getBoundingClientRect();
+           return { right: rect.right, detailRight: detail?.getBoundingClientRect().right ?? 0, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth };
+         }),
         overlaps,
         aria: svg?.getAttribute('aria-label') ?? '',
         forbidden: document.querySelectorAll('pattern,linearGradient,radialGradient,filter,mask,image').length,
@@ -198,6 +209,9 @@ for (const { theme, variant, lang } of cases) {
        if (result.chartFit !== 'fit') failures.push(`${id}: arithmetic chart fit marker is ${result.chartFit || 'missing'}`);
        if (!result.articleWithinA4) failures.push(`${id}: rendered article scroll bounds exceed A4`);
        if (!result.nestedFit) failures.push(`${id}: nested chart regions overflow or escape their parent`);
+       if (result.planetTableWidths.some((table) => table.right > table.detailRight + 1 || table.scrollWidth > table.clientWidth + 1)) {
+         failures.push(`${id}: planet table overflows its detail column: ${JSON.stringify(result.planetTableWidths)}`);
+       }
       if (result.lang !== lang) failures.push(`${id}: article lang is ${result.lang || 'missing'}`);
       if (!result.inBounds) failures.push(`${id}: label outside its cell`);
       if (result.overlaps) failures.push(`${id}: label boxes overlap`);
