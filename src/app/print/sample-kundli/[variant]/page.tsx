@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { DocLocale } from '@/lib/biodata';
+import type { ChartKind } from '@/lib/kundli/charts/types';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '@/lib/kundli/samples';
 import { DASHA_FIXTURE } from '@/lib/kundli/charts/fixtures';
 import { pageThemeFor } from '@/templates/kundli/page-theme';
@@ -16,11 +17,11 @@ export default async function SampleKundliPage({
   searchParams
 }: {
   params: Promise<{ variant: string }>;
-  searchParams: Promise<{ lang?: string; theme?: string }>;
+  searchParams: Promise<{ lang?: string; theme?: string; chart?: string }>;
 }) {
   if (process.env.NODE_ENV === 'production') notFound();
   const { variant } = await params;
-  const { lang, theme: themeSlug } = await searchParams;
+  const { lang, theme: themeSlug, chart } = await searchParams;
   const def = templateBySlug(themeSlug ?? 'kumkum');
   if (!def) notFound();
   const locale: DocLocale = def.docLocales.includes(lang as DocLocale) ? lang as DocLocale : def.docLocales[0];
@@ -38,6 +39,10 @@ export default async function SampleKundliPage({
   if (!kundli) notFound();
   const data = { ...sampleFor(def.slug, locale), fullName: 'Aarav Deshmukh', kundli };
   const frameSrc = def.layout === 'chitra' ? await frameDataUri(def.slug) : undefined;
+  const chartKind: ChartKind = chart === 'd2' ? 'd2' : variant === 'dasha' ? 'dasha' : 'd1';
+  const fixtureProps = chartKind === 'dasha'
+    ? { dashaFixture: DASHA_FIXTURE.dasha, fixture: true as const }
+    : { fixture: false as const };
 
   return (
     <>
@@ -46,11 +51,10 @@ export default async function SampleKundliPage({
           data={data}
           theme={pageThemeFor(def)}
           lang={locale}
-          chartKind={variant === 'dasha' ? 'dasha' : 'd1'}
+          chartKind={chartKind}
           instanceId={`${def.slug}-${variant}`}
           frameSrc={frameSrc}
-          dashaFixture={variant === 'dasha' ? DASHA_FIXTURE.dasha : undefined}
-          fixture={variant === 'dasha'}
+          {...fixtureProps}
         />
       </div>
       <PrintReady />

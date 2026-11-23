@@ -29,7 +29,7 @@ test('Dasha proof uses expanded fixture content and nested rendered fit checks',
   assert.ok(DASHA_FIXTURE.dasha.some((period) => period.subPeriod));
   const checker = readFileSync(new URL('../scripts/kundli-check.ts', import.meta.url), 'utf8');
   const proofRoute = readFileSync(new URL('../src/app/print/sample-kundli/[variant]/page.tsx', import.meta.url), 'utf8');
-  assert.match(proofRoute, /chartKind=\{variant === 'dasha' \? 'dasha'/);
+  assert.match(proofRoute, /const chartKind: ChartKind = chart === 'd2' \? 'd2' : variant === 'dasha' \? 'dasha' : 'd1'/);
   assert.match(proofRoute, /DASHA_FIXTURE/);
   assert.match(checker, /data-chart-timeline/);
   assert.match(checker, /data-chart-detail/);
@@ -46,7 +46,8 @@ test('Dasha proof uses expanded fixture content and nested rendered fit checks',
   assert.match(checker, /containedInTimeline/);
   assert.match(checker, /containedInBody/);
   assert.match(checker, /containedInSheet/);
-  assert.match(proofRoute, /fixture=\{variant === 'dasha'/);
+  assert.match(proofRoute, /dashaFixture: DASHA_FIXTURE\.dasha/);
+  assert.match(proofRoute, /fixture: true as const/);
 });
 
 test('hidden Dasha text cannot satisfy the localized visibility check', () => {

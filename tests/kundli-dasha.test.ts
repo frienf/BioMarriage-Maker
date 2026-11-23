@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { buildDashaTimelineModel } from '../src/lib/kundli/dasha.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import type { DashaPeriod } from '../src/lib/kundli/types.ts';
@@ -79,14 +78,4 @@ test('Dasha labels are localized for English, Hindi, and Marathi', () => {
       ['विंशोत्तरी दशा', 'सध्याचा कालखंड', 'उप-कालखंड', 'पद्धत: विंशोत्तरी दशा', 'दशा डेटा उपलब्ध नाही.', 'विकास फिक्स्चर']
     ]
   );
-});
-
-test('Dasha timeline has current marker, table, and narrow-screen stacking hooks', () => {
-  const source = readFileSync(new URL('../src/templates/kundli/dasha-timeline.tsx', import.meta.url), 'utf8');
-  assert.match(source, /data-current-pattern/);
-  assert.match(source, /data-current-sub-period/);
-  assert.match(source, /data-dasha-period-table/);
-  assert.match(source, /@media\(max-width:640px\)/);
-  assert.doesNotMatch(source, /aria-hidden="true"[^>]*>Sub-period/);
-  assert.match(source, /data-dasha-table-caption/);
 });

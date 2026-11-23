@@ -1,13 +1,8 @@
 import { CHART_FIXTURES, DASHA_FIXTURE } from '../../../lib/kundli/charts/fixtures.ts';
-import type { ChartFixture, ChartKind } from '../../../lib/kundli/charts/types.ts';
-import type { DashaPeriod } from '../../../lib/kundli/types.ts';
+import type { ChartKind } from '../../../lib/kundli/charts/types.ts';
+import type { KundliFixtureProps } from '../../../lib/kundli/render-props.ts';
 
-export type ChartProofProps = {
-  chartFixture?: ChartFixture;
-  dashaFixture?: DashaPeriod[];
-  fixture?: boolean;
-  frameSrc?: string;
-};
+export type ChartProofProps = KundliFixtureProps & { frameSrc?: string };
 
 export function chartProofProps(chartKind: ChartKind, frameSrc?: string): ChartProofProps {
   const frameProps = frameSrc === undefined ? {} : { frameSrc };

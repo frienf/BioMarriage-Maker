@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import type { DocLocale } from '../../lib/biodata.ts';
 import { buildDashaTimelineModel } from '../../lib/kundli/dasha.ts';
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
 import type { DashaPeriod } from '../../lib/kundli/types.ts';
@@ -9,7 +8,6 @@ type DashaTimelineProps = {
   periods?: readonly DashaPeriod[];
   labels: KundliLabels;
   theme: PageTheme;
-  locale: DocLocale;
   compact: boolean;
 };
 

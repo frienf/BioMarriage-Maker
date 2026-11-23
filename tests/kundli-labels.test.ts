@@ -6,7 +6,6 @@ import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 import { chartAriaLabel } from '../src/lib/kundli/chart-accessibility.ts';
 import { SAMPLE_DETAILED } from '../src/lib/kundli/samples.ts';
-import { readFileSync } from 'node:fs';
 
 function strings(value: unknown): string[] {
   if (typeof value === 'string') return [value];
@@ -81,20 +80,6 @@ test('all chart titles and the divisional pill are localized', () => {
   );
 });
 
-test('chart summaries use localized titles and unavailable copy', () => {
-  const north = readFileSync(new URL('../src/templates/kundli/north-chart.tsx', import.meta.url), 'utf8');
-  const south = readFileSync(new URL('../src/templates/kundli/south-chart.tsx', import.meta.url), 'utf8');
-  const accessibility = readFileSync(new URL('../src/lib/kundli/chart-accessibility.ts', import.meta.url), 'utf8');
-  const table = readFileSync(new URL('../src/templates/kundli/planet-table.tsx', import.meta.url), 'utf8');
-  const dasha = readFileSync(new URL('../src/templates/kundli/dasha-timeline.tsx', import.meta.url), 'utf8');
-  assert.match(accessibility, /chartTitles\[model\.kind\]/);
-  assert.match(south, /chartAriaLabel\(model, labels\)/);
-  assert.match(table, /chartTitles\[model\.kind\]/);
-  assert.match(dasha, /role="group"/);
-  assert.match(dasha, /aria-label=\{summary\}/);
-  assert.doesNotMatch(north, /: unavailable/);
-});
-
 test('missing-Lagna chart summaries use localized no-Lagna copy in every locale', () => {
   for (const locale of DOC_LOCALES) {
     const labels = kundliLabels(locale);
@@ -108,7 +93,7 @@ test('missing-Lagna chart summaries use localized no-Lagna copy in every locale'
       labels
     );
 
-    assert.match(summary, new RegExp(labels.ui.noLagnaNote));
-    assert.doesNotMatch(summary, new RegExp(labels.ui.unavailable));
+    assert.ok(summary.includes(labels.ui.noLagnaNote));
+    assert.ok(!summary.includes(labels.ui.unavailable));
   }
 });

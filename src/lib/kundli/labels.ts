@@ -8,7 +8,6 @@ export type KundliLabels = {
   nakshatra: string[];
   ascAbbr: string;
   ui: {
-    title: string;
     chartTitles: Record<ChartKind, string>;
     divisionalPill: string;
     person: string;
@@ -91,7 +90,6 @@ export function kundliLabels(locale: DocLocale): KundliLabels {
     nakshatra,
     ascAbbr: devanagari ? 'ल' : 'L',
     ui: {
-      title: devanagari ? 'कुंडली' : 'Kundali',
       chartTitles,
       divisionalPill: locale === 'en' ? 'Divisional chart' : 'विभाजित कुंडली',
       person: devanagari ? 'व्यक्ति' : 'Person',

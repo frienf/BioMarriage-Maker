@@ -15,8 +15,7 @@ import { ResponsiveSheet } from '@/components/responsive-sheet';
 import type { PageSpec } from './document.ts';
 import { KundliPage } from './kundli/kundli-page.tsx';
 import { pageThemeFor } from './kundli/page-theme.ts';
-import type { ChartFixture } from '@/lib/kundli/charts/types';
-import type { DashaPeriod } from '@/lib/kundli/types';
+import type { KundliFixtureProps } from '@/lib/kundli/render-props';
 
 /** A4 in CSS pixels at 96dpi. Matches --a4-w / --a4-h. */
 export const A4 = { w: 794, h: 1123 } as const;
@@ -31,9 +30,7 @@ export function TemplateSheet({
   frameSrc,
   lazyArtwork = false,
   pageSpec,
-  chartFixture,
-  dashaFixture,
-  fixture
+  ...fixtureProps
 }: {
   data: Biodata;
   accent?: string;
@@ -43,10 +40,7 @@ export function TemplateSheet({
   frameSrc?: string;
   lazyArtwork?: boolean;
   pageSpec?: PageSpec;
-  chartFixture?: ChartFixture;
-  dashaFixture?: DashaPeriod[];
-  fixture?: boolean;
-}) {
+} & KundliFixtureProps) {
   const def: TemplateDef | undefined = templateBySlug(data.templateSlug);
   if (!def) return null;
   const ink = accent ?? def.accent;
@@ -61,9 +55,7 @@ export function TemplateSheet({
         instanceId={instanceId}
         chartKind={spec.chartKind}
         frameSrc={frameSrc}
-        chartFixture={chartFixture}
-        dashaFixture={dashaFixture}
-        fixture={fixture}
+        {...fixtureProps}
       />
     );
   }

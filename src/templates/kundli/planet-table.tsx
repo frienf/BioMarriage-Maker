@@ -34,6 +34,9 @@ export function PlanetTable({ model, labels, theme, locale }: PlanetTableProps) 
       <style>{'.kundli-planet-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;width:100%;overflow:hidden}.kundli-planet-table table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}.kundli-planet-table th,.kundli-planet-table td{min-width:0;padding:2px 4px!important;font-size:12px;line-height:1.1;overflow-wrap:anywhere;word-break:break-word;vertical-align:top}@media(max-width:640px){.kundli-planet-table{grid-template-columns:1fr}}@media print{.kundli-planet-table{grid-template-columns:repeat(2,minmax(0,1fr))}}'}</style>
       {parts.map((part, index) => (
         <table key={index} aria-label={`${labels.ui.chartTitles[model.kind]} ${index + 1}`}>
+          <caption style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
+            {labels.ui.chartTitles[model.kind]} {index + 1}
+          </caption>
           <thead><tr>{columns.map((column) => <th key={column} scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}`, padding: '4px 6px' }}>{headings[column]}</th>)}</tr></thead>
           <tbody>{part.map((graha) => {
             const position = grahas[graha];
