@@ -43,7 +43,7 @@ export function ChartPage({
   const dense = compact ?? layout.compact;
   const visualHeight = bodyHeight ?? layout.chartSize;
   const content = (
-    <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: theme.frame.kind === 'devotional' ? undefined : '100%', minHeight: 0, padding: theme.frame.padding, boxSizing: 'border-box' }}>
+    <div data-chart-shell style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: theme.frame.kind === 'devotional' ? undefined : '100%', minHeight: 0, padding: theme.frame.padding, boxSizing: 'border-box' }}>
       <header data-reference-header style={{ textAlign: 'center', flex: 'none' }}>
         <h1 style={{ margin: 4, fontFamily: theme.head, fontSize: dense ? 24 : 30, fontWeight: theme.headWeight, lineHeight: 1.1 }}>{title}</h1>
         {subtitle ? <div data-chart-subtitle style={{ fontFamily: theme.head, fontSize: dense ? 18 : 22, fontWeight: theme.headWeight, lineHeight: 1.15 }}>{subtitle}</div> : null}

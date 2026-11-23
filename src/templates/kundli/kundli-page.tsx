@@ -38,7 +38,7 @@ const chartTitles: Record<ChartKind, string> = {
 
 function DashaTimeline({ periods, labels, theme, compact }: { periods: DashaPeriod[]; labels: ReturnType<typeof kundliLabels>; theme: PageTheme; compact: boolean }) {
   return (
-    <ol style={{ margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${theme.rule}` }}>
+    <ol data-chart-timeline style={{ margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${theme.rule}` }}>
       {periods.map((period) => (
         <li key={`${period.graha}-${period.start}`} style={{ padding: compact ? '5px 6px' : '12px 8px', borderBottom: `1px solid ${theme.rule}`, fontSize: compact ? 11 : 14 }}>
           <strong>{labels.graha[period.graha].name}</strong>

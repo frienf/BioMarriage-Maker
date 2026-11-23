@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { TEMPLATES } from '../src/templates/catalog.ts';
 import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
 import { LAYOUT_THEMES } from '../src/templates/kundli/template-themes.ts';
 import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
 import { chartPageLayout, parsePagePadding } from '../src/templates/kundli/chart-layout.ts';
 import { ARTWORK_OBJECT_FIT, DECORATIVE_ARTWORK_PROPS } from '../src/templates/artwork.ts';
+import { DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures.ts';
 
 test('chart layouts fit inside A4 for every frame kind', () => {
   const defs = [
@@ -19,6 +21,20 @@ test('chart layouts fit inside A4 for every frame kind', () => {
     const layout = chartPageLayout(pageThemeFor(def).frame);
     assert.ok(layout.overflow <= 0, `${def.layout} overflows by ${layout.overflow}px`);
   }
+});
+
+test('Dasha proof uses expanded fixture content and nested rendered fit checks', () => {
+  assert.equal(DASHA_FIXTURE.dasha.length, 5);
+  assert.ok(DASHA_FIXTURE.dasha.some((period) => period.subPeriod));
+  const checker = readFileSync(new URL('../scripts/kundli-check.ts', import.meta.url), 'utf8');
+  const proofRoute = readFileSync(new URL('../src/app/print/sample-kundli/[variant]/page.tsx', import.meta.url), 'utf8');
+  assert.match(proofRoute, /chartKind=\{variant === 'dasha' \? 'dasha'/);
+  assert.match(proofRoute, /DASHA_FIXTURE/);
+  assert.match(checker, /data-chart-timeline/);
+  assert.match(checker, /data-chart-detail/);
+  assert.match(checker, /overlapsRegions/);
+  assert.match(checker, /scrollHeight/);
+  assert.match(checker, /clientHeight/);
 });
 
 test('every artwork theme has deterministic A4 chart fit', () => {

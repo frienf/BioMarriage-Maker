@@ -14,6 +14,7 @@ const artworkThemes = TEMPLATES
   .map((template) => template.slug);
 const cases = [
   ...themes.flatMap((theme) => variants.flatMap((variant) => locales.map((lang) => ({ theme, variant, lang })))),
+  ...themes.flatMap((theme) => locales.map((lang) => ({ theme, variant: 'dasha' as const, lang }))),
   ...artworkThemes.map((theme, index) => ({ theme, variant: variants[index % variants.length], lang: 'en' as const })),
   ...['t2-green-lotus', 't3-murugan-vel', 't4-stone-arch'].flatMap((theme) =>
     locales.filter((lang) => lang !== 'en').map((lang) => ({ theme, variant: 'stellium' as const, lang }))
@@ -38,10 +39,16 @@ for (const { theme, variant, lang } of cases) {
       continue;
     }
     await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 15_000 });
-      const result = await page.evaluate((locale) => {
+      const result = await page.evaluate(({ locale, variant }) => {
        const article = document.querySelector('article');
        const sheet = document.querySelector<HTMLElement>('.print-sheet');
        const sheetRect = sheet?.getBoundingClientRect();
+       const shell = article?.querySelector<HTMLElement>('[data-chart-shell]');
+       const body = article?.querySelector<HTMLElement>('[data-chart-body]');
+       const timeline = article?.querySelector<HTMLElement>('[data-chart-timeline]');
+       const detail = article?.querySelector<HTMLElement>('[data-chart-detail]');
+       const table = detail?.querySelector<HTMLElement>('table');
+       const footer = article?.querySelector<HTMLElement>('[data-chart-footer]');
        const svg = article?.querySelector('svg[role="img"]');
       const labels = [...document.querySelectorAll<SVGTextElement>('[data-label]')];
       const cells = [...document.querySelectorAll<SVGGElement>('[data-cell]')];
@@ -79,6 +86,11 @@ for (const { theme, variant, lang } of cases) {
        if (birth) birth.textContent = longText;
        const firstCell = article?.querySelector<HTMLElement>('tbody td');
        if (firstCell) firstCell.textContent = longText;
+       if (variant === 'dasha' && timeline) {
+         const extra = document.createElement('div');
+         extra.textContent = longText;
+         timeline.querySelector('li')?.append(extra);
+       }
        const contentSelectors = [
          ['header', '[data-reference-header]'],
          ['body', '[data-chart-body]'],
@@ -99,6 +111,60 @@ for (const { theme, variant, lang } of cases) {
          rect.bottom <= sheetRect!.bottom + 1
        );
        const articleRect = article?.getBoundingClientRect();
+       const metrics = (node: HTMLElement | null | undefined) => {
+         if (!node) return null;
+         const rect = node.getBoundingClientRect();
+         return {
+           top: rect.top,
+           right: rect.right,
+           bottom: rect.bottom,
+           left: rect.left,
+           scrollHeight: node.scrollHeight,
+           clientHeight: node.clientHeight,
+           scrollWidth: node.scrollWidth,
+           clientWidth: node.clientWidth
+         };
+       };
+       const regionMetrics = {
+         shell: metrics(shell),
+         body: metrics(body),
+         timeline: metrics(timeline),
+         detail: metrics(detail),
+         table: metrics(table),
+         footer: metrics(footer)
+       };
+       const inside = (child: ReturnType<typeof metrics>, parent: ReturnType<typeof metrics>) =>
+         Boolean(child && parent) &&
+         child!.top >= parent!.top - 1 &&
+         child!.left >= parent!.left - 1 &&
+         child!.right <= parent!.right + 1 &&
+         child!.bottom <= parent!.bottom + 1;
+       const noScrollOverflow = (region: ReturnType<typeof metrics>) =>
+         Boolean(region) &&
+         region!.scrollHeight <= region!.clientHeight + 1 &&
+         region!.scrollWidth <= region!.clientWidth + 1;
+       const overlapsRegions = (first: ReturnType<typeof metrics>, second: ReturnType<typeof metrics>) =>
+         Boolean(first && second) &&
+         first!.left < second!.right - 1 &&
+         second!.left < first!.right - 1 &&
+         first!.top < second!.bottom - 1 &&
+         second!.top < first!.bottom - 1;
+       const nestedFit = Boolean(
+         shell && body && detail && footer &&
+         inside(regionMetrics.body, regionMetrics.shell) &&
+         inside(regionMetrics.detail, regionMetrics.shell) &&
+         inside(regionMetrics.footer, regionMetrics.shell) &&
+         (!table || inside(regionMetrics.table, regionMetrics.detail)) &&
+         noScrollOverflow(regionMetrics.shell) &&
+         noScrollOverflow(regionMetrics.body) &&
+         noScrollOverflow(regionMetrics.detail) &&
+         (!table || noScrollOverflow(regionMetrics.table)) &&
+         noScrollOverflow(regionMetrics.footer) &&
+         !overlapsRegions(regionMetrics.body, regionMetrics.detail) &&
+         !overlapsRegions(regionMetrics.body, regionMetrics.footer) &&
+         !overlapsRegions(regionMetrics.detail, regionMetrics.footer) &&
+         (!timeline || (inside(regionMetrics.timeline, regionMetrics.body) && noScrollOverflow(regionMetrics.timeline)))
+       );
        return {
          height: normalHeight,
         longHeight: article?.scrollHeight ?? Infinity,
@@ -111,6 +177,10 @@ for (const { theme, variant, lang } of cases) {
            articleRect!.height <= (sheetRect?.height ?? 0) + 1 &&
            (article?.scrollWidth ?? Infinity) <= (article?.clientWidth ?? 0) + 1 &&
            (article?.scrollHeight ?? Infinity) <= (article?.clientHeight ?? 0) + 1,
+         nestedFit,
+         timelineRows: timeline?.querySelectorAll(':scope > li').length ?? 0,
+         hasSubPeriod: timeline?.textContent?.includes('Sub-period') ?? false,
+         regionMetrics,
         overlaps,
         aria: svg?.getAttribute('aria-label') ?? '',
         forbidden: document.querySelectorAll('pattern,linearGradient,radialGradient,filter,mask,image').length,
@@ -120,19 +190,25 @@ for (const { theme, variant, lang } of cases) {
          inA4,
          contentBounds
        };
-     }, lang);
+     }, { locale: lang, variant });
 
        if (result.height > 1125) failures.push(`${id}: article height ${result.height}`);
        if (result.longHeight > 1125) failures.push(`${id}: long-text article height ${result.longHeight}`);
        if (!result.inA4) failures.push(`${id}: rendered content/footer bounds exceed A4: ${JSON.stringify(result.contentBounds)}`);
        if (result.chartFit !== 'fit') failures.push(`${id}: arithmetic chart fit marker is ${result.chartFit || 'missing'}`);
        if (!result.articleWithinA4) failures.push(`${id}: rendered article scroll bounds exceed A4`);
+       if (!result.nestedFit) failures.push(`${id}: nested chart regions overflow or escape their parent`);
       if (result.lang !== lang) failures.push(`${id}: article lang is ${result.lang || 'missing'}`);
       if (!result.inBounds) failures.push(`${id}: label outside its cell`);
       if (result.overlaps) failures.push(`${id}: label boxes overlap`);
-      if (!result.aria) failures.push(`${id}: chart has no accessible name`);
+      if (variant !== 'dasha' && !result.aria) failures.push(`${id}: chart has no accessible name`);
       if (result.forbidden) failures.push(`${id}: forbidden SVG elements: ${result.forbidden}`);
-      if (result.rows !== 9) failures.push(`${id}: expected 9 table rows, got ${result.rows}`);
+      if (variant === 'dasha') {
+        if (result.timelineRows !== 5) failures.push(`${id}: expected 5 Dasha periods, got ${result.timelineRows}`);
+        if (!result.hasSubPeriod) failures.push(`${id}: Dasha sub-period is missing`);
+      } else if (result.rows !== 9) {
+        failures.push(`${id}: expected 9 table rows, got ${result.rows}`);
+      }
       if (theme === 'ganesh-mangal' && !result.devotionalChrome) failures.push(`${id}: devotional chrome is missing`);
       if (theme !== 'ganesh-mangal' && result.devotionalChrome) failures.push(`${id}: unexpected devotional chrome`);
       const stelliumAbbreviations = lang === 'en' ? ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve'] : ['सू', 'चं', 'मं', 'बु', 'गु', 'शु'];
