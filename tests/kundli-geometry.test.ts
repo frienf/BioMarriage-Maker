@@ -1,0 +1,174 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  CHART_SIZE,
+  NORTH_CELLS,
+  SOUTH_CELLS,
+  canDraw,
+  grahasByCell,
+  houseOfSign,
+  layoutLabels,
+  signOfHouse,
+  tableColumns
+} from '../src/templates/kundli/geometry.ts';
+import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
+import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
+import type { Box, Cell, Pt } from '../src/templates/kundli/geometry.ts';
+
+function polygonArea(points: readonly Pt[]): number {
+  return Math.abs(points.reduce((sum, point, index) => {
+    const next = points[(index + 1) % points.length];
+    return sum + point[0] * next[1] - next[0] * point[1];
+  }, 0) / 2);
+}
+
+function pointInPolygon(point: Pt, polygon: readonly Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+    const crosses = (yi > point[1]) !== (yj > point[1]) &&
+      point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function boxCorners(box: Box): Pt[] {
+  return [
+    [box.x, box.y],
+    [box.x + box.w, box.y],
+    [box.x + box.w, box.y + box.h],
+    [box.x, box.y + box.h]
+  ];
+}
+
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+test('north cells have the specified areas and fit in the chart', () => {
+  assert.equal(CHART_SIZE, 400);
+  assert.equal(NORTH_CELLS.reduce((sum, cell) => sum + polygonArea(cell.poly), 0), 160000);
+  assert.ok(NORTH_CELLS.every((cell) => [10000, 20000].includes(polygonArea(cell.poly))));
+});
+
+test('north label boxes and sign anchors stay in their cells', () => {
+  for (const cell of NORTH_CELLS) {
+    assert.ok(boxCorners(cell.box).every((corner) => pointInPolygon(corner, cell.poly)), String(cell.id));
+    assert.ok(pointInPolygon(cell.signAt, cell.poly), String(cell.id));
+    assert.ok(!pointInBox(cell.signAt, cell.box), String(cell.id));
+  }
+  for (let i = 0; i < NORTH_CELLS.length; i += 1) {
+    for (let j = i + 1; j < NORTH_CELLS.length; j += 1) {
+      assert.equal(boxesOverlap(NORTH_CELLS[i].box, NORTH_CELLS[j].box), false);
+    }
+  }
+});
+
+test('south cells use the fixed outer ring and 100 by 100 boxes', () => {
+  const expected = [
+    [0, 0, 1], [1, 0, 2], [2, 0, 3], [3, 1, 3],
+    [4, 2, 3], [5, 3, 3],
+    [6, 3, 2], [7, 3, 1], [8, 3, 0],
+    [9, 2, 0], [10, 1, 0], [11, 0, 0]
+  ];
+  assert.deepEqual(SOUTH_CELLS.map((cell) => [cell.id, cell.poly[0][1] / 100, cell.poly[0][0] / 100]), expected);
+  assert.ok(SOUTH_CELLS.every((cell) => polygonArea(cell.poly) === 10000));
+  assert.ok(SOUTH_CELLS.every((cell) => cell.box.w === 84 && cell.box.h === 70));
+  assert.deepEqual(SOUTH_CELLS.find((cell) => cell.id === 0)?.signAt, [108, 16]);
+  assert.deepEqual(SOUTH_CELLS.find((cell) => cell.id === 5)?.signAt, [308, 316]);
+  for (const cell of SOUTH_CELLS) {
+    assert.ok(boxCorners(cell.box).every((corner) => pointInPolygon(corner, cell.poly)), String(cell.id));
+    assert.ok(cell.box.y > cell.signAt[1], String(cell.id));
+  }
+});
+
+test('house and sign mapping are inverses', () => {
+  for (let lagna = 0; lagna < 12; lagna += 1) {
+    for (let sign = 0; sign < 12; sign += 1) {
+      assert.equal(signOfHouse(houseOfSign(sign, lagna), lagna), sign);
+    }
+  }
+  assert.equal(houseOfSign(0, 0), 1);
+  assert.equal(houseOfSign(0, 11), 2);
+  assert.equal(signOfHouse(1, 0), 0);
+  assert.equal(signOfHouse(1, 11), 11);
+});
+
+test('grahas map by house in north and sign in south', () => {
+  const model = buildChartViewModel(SAMPLE_MANUAL, 'd1');
+  assert.deepEqual(grahasByCell(model, 'north').get(1), ['sun']);
+  assert.deepEqual(grahasByCell({ ...model, referenceLagna: 11 }, 'north').get(2), ['sun']);
+  assert.deepEqual(grahasByCell(model, 'south').get(0), ['sun']);
+});
+
+test('reference lagna maps every sign to its expected north house', () => {
+  const model = buildChartViewModel(SAMPLE_MANUAL, 'chandra');
+  const byCell = grahasByCell(model, 'north');
+  assert.equal(model.referenceLagna, SAMPLE_MANUAL.chart.grahas.moon.sign);
+  assert.ok(byCell.get(houseOfSign(SAMPLE_MANUAL.chart.grahas.sun.sign, model.referenceLagna!))?.includes('sun'));
+});
+
+test('empty cells remain present and crowded cells keep stable graha order', () => {
+  const model = buildChartViewModel(SAMPLE_MANUAL, 'd1');
+  const byCell = grahasByCell(model, 'north');
+  assert.deepEqual(byCell.get(3), []);
+
+  const crowded = buildChartViewModel(SAMPLE_STELLIUM, 'd1');
+  assert.deepEqual(grahasByCell(crowded, 'north').get(5), ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus']);
+});
+
+test('all packed chart labels stay inside their cell boxes', () => {
+  const model = buildChartViewModel(SAMPLE_STELLIUM, 'd1');
+  const byCell = grahasByCell(model, 'north');
+  for (const cell of NORTH_CELLS) {
+    const names = (byCell.get(cell.id) ?? []).map((graha) => graha.slice(0, 2));
+    const packed = layoutLabels(names, cell.box);
+    assert.ok(packed.lines.every((line) => lineInside(line, packed.fontPx, cell.box)), String(cell.id));
+  }
+});
+
+test('layoutLabels fits normal, crowded and overflowing cells', () => {
+  const kite = layoutLabels(['Su', 'Mo'], { x: 155, y: 55, w: 90, h: 90 });
+  assert.equal(kite.fontPx, 15);
+  assert.equal(kite.hidden, 0);
+
+  const triangle = layoutLabels(['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve'], { x: 6, y: 56, w: 38, h: 88 });
+  assert.ok(triangle.fontPx >= 11);
+  assert.equal(triangle.hidden, 0);
+  assert.ok(triangle.lines.every((line) => lineInside(line, triangle.fontPx, { x: 6, y: 56, w: 38, h: 88 })));
+
+  const crowded = layoutLabels(['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'], { x: 6, y: 56, w: 38, h: 88 });
+  assert.ok(crowded.hidden > 0);
+  assert.ok(crowded.lines.at(-1)?.text.startsWith('+'));
+  assert.ok(crowded.lines.every((line) => lineInside(line, crowded.fontPx, { x: 6, y: 56, w: 38, h: 88 })));
+});
+
+test('layoutLabels returns no lines for an empty cell', () => {
+  assert.deepEqual(layoutLabels([], { x: 0, y: 0, w: 10, h: 10 }).lines, []);
+});
+
+test('tableColumns only includes data columns present in the chart', () => {
+  assert.deepEqual(tableColumns(SAMPLE_MANUAL.chart), ['graha', 'sign', 'house']);
+  assert.deepEqual(tableColumns(SAMPLE_DETAILED.chart), ['graha', 'sign', 'house', 'degree', 'nakshatra', 'retro']);
+});
+
+test('north requires lagna while south can draw without one', () => {
+  const unknown = { ...SAMPLE_MANUAL, chart: { ...SAMPLE_MANUAL.chart, lagna: null } };
+  const model = buildChartViewModel(unknown, 'd1');
+  assert.equal(canDraw(model, 'north'), false);
+  assert.equal(canDraw(model, 'south'), true);
+});
+
+function pointInBox(point: Pt, box: Box): boolean {
+  return point[0] >= box.x && point[0] <= box.x + box.w && point[1] >= box.y && point[1] <= box.y + box.h;
+}
+
+function lineInside(line: { text: string; x: number; y: number }, fontPx: number, box: Box): boolean {
+  const width = [...line.text].length * 0.9 * fontPx;
+  return line.x - width / 2 >= box.x - 0.001 &&
+    line.x + width / 2 <= box.x + box.w + 0.001 &&
+    line.y - fontPx >= box.y - 0.001 &&
+    line.y <= box.y + box.h + 0.001;
+}

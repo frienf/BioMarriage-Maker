@@ -1,5 +1,5 @@
 import type { Biodata, DocLocale } from '../../lib/biodata.ts';
-import type { DashaPeriod, Kundli } from '../../lib/kundli/types.ts';
+import type { DashaPeriod } from '../../lib/kundli/types.ts';
 import { buildChartViewModel } from '../../lib/kundli/charts/view-model.ts';
 import type { ChartFixture, ChartKind } from '../../lib/kundli/charts/types.ts';
 import { kundliLabels } from '../../lib/kundli/labels.ts';
@@ -68,21 +68,18 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
   const time = birth?.time ?? (data.tob || null);
   const model = buildChartViewModel(kundli, chartKind, chartFixture);
   const layout = chartPageLayout(theme.frame);
-  const chartKundli: Kundli | null = model.grahas
-    ? { ...kundli, chart: { lagna: model.referenceLagna, grahas: model.grahas } }
-    : null;
   const dasha = dashaFixture ?? kundli.report?.dasha;
-  const hasRetrograde = chartKundli ? Object.values(chartKundli.chart.grahas).some((position) => position.retro) : false;
+  const hasRetrograde = model.grahas ? Object.values(model.grahas).some((position) => position.retro) : false;
   const chartBody = chartKind === 'dasha'
-      ? dasha
-        ? <DashaTimeline periods={dasha} labels={labels} theme={theme} compact={layout.compact} />
+    ? dasha
+      ? <DashaTimeline periods={dasha} labels={labels} theme={theme} compact={layout.compact} />
       : <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{unavailableText(lang)}</p>
     : model.status === 'unavailable'
       ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{unavailableText(lang)}</p>
-      : chartKundli && canDraw(chartKundli)
-        ? chartKundli.style === 'north'
-          ? <NorthChart kundli={chartKundli} labels={labels} theme={theme} locale={lang} />
-          : <SouthChart kundli={chartKundli} labels={labels} theme={theme} locale={lang} />
+      : canDraw(model, kundli.style)
+        ? kundli.style === 'north'
+          ? <NorthChart model={model} labels={labels} theme={theme} locale={lang} />
+          : <SouthChart model={model} labels={labels} theme={theme} locale={lang} />
         : <p style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.noLagnaNote}</p>;
 
   return (
@@ -91,7 +88,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       lang={lang}
       instanceId={instanceId}
       frameSrc={frameSrc}
-      title={chartTitles[chartKind]}
+      title={<span style={{ color: theme.accent }}>{chartTitles[chartKind]}</span>}
       subtitle={<div data-person-name>{data.fullName}</div>}
       reference={<>
         <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
@@ -100,7 +97,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       chartBody={chartBody}
       detail={<>
         {hasRetrograde && <p style={{ margin: '-8px 0 12px', textAlign: 'center', fontSize: 11 }}>{labels.ui.retroNote}</p>}
-        {chartKundli ? <PlanetTable kundli={chartKundli} labels={labels} theme={theme} locale={lang} /> : null}
+        {model.grahas ? <PlanetTable model={model} labels={labels} theme={theme} locale={lang} /> : null}
       </>}
       method={kundli.mode === 'computed' ? labels.ui.footerComputed : labels.ui.footerManual}
       disclaimer={lang === 'en' ? 'For reference only.' : lang === 'hi' ? 'केवल संदर्भ के लिए।' : 'फक्त संदर्भासाठी.'}
