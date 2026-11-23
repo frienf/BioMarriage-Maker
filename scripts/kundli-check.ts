@@ -44,7 +44,7 @@ for (const { theme, variant, lang } of cases) {
       continue;
     }
     await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 15_000 });
-       const result = await page.evaluate(({ locale, variant, subPeriodLabel }) => {
+       const result = await page.evaluate(({ locale, variant, subPeriodLabel, fixtureLabel }) => {
        const article = document.querySelector('article');
        const sheet = document.querySelector<HTMLElement>('.print-sheet');
        const sheetRect = sheet?.getBoundingClientRect();
@@ -52,6 +52,7 @@ for (const { theme, variant, lang } of cases) {
        const body = article?.querySelector<HTMLElement>('[data-chart-body]');
         const timeline = article?.querySelector<HTMLElement>('[data-chart-timeline]');
         const currentSubPeriod = timeline?.querySelector<HTMLElement>('[data-current-sub-period]');
+        const fixtureMarker = article?.querySelector<HTMLElement>('[data-fixture-marker]');
        const detail = article?.querySelector<HTMLElement>('[data-chart-detail]');
        const planetTable = article?.querySelector<HTMLElement>('[data-planet-table]');
        const planetTables = [...(planetTable?.querySelectorAll<HTMLElement>('table') ?? [])];
@@ -103,8 +104,21 @@ for (const { theme, variant, lang } of cases) {
         }
         const currentSubPeriodRect = currentSubPeriod?.getBoundingClientRect();
         const currentSubPeriodStyle = currentSubPeriod ? getComputedStyle(currentSubPeriod) : null;
+        const fixtureMarkerRect = fixtureMarker?.getBoundingClientRect();
+        const fixtureMarkerStyle = fixtureMarker ? getComputedStyle(fixtureMarker) : null;
         let effectiveOpacity = 1;
         let hiddenAncestor = false;
+        const hiddenDescendant = currentSubPeriod
+          ? [...currentSubPeriod.querySelectorAll<HTMLElement>('*')].some((node) => {
+            const style = getComputedStyle(node);
+            return node.hidden ||
+              node.getAttribute('aria-hidden') === 'true' ||
+              style.display === 'none' ||
+              style.visibility === 'hidden' ||
+              style.visibility === 'collapse' ||
+              Number(style.opacity) === 0;
+          })
+          : false;
         let clipped = false;
         if (currentSubPeriod && currentSubPeriodRect) {
           for (let node: HTMLElement | null = currentSubPeriod; node; node = node.parentElement) {
@@ -171,12 +185,23 @@ for (const { theme, variant, lang } of cases) {
          table: metrics(table),
          footer: metrics(footer)
        };
-       const inside = (child: ReturnType<typeof metrics>, parent: ReturnType<typeof metrics>) =>
-         Boolean(child && parent) &&
+        const inside = (child: ReturnType<typeof metrics>, parent: ReturnType<typeof metrics>) =>
+          Boolean(child && parent) &&
          child!.top >= parent!.top - 1 &&
          child!.left >= parent!.left - 1 &&
-         child!.right <= parent!.right + 1 &&
-         child!.bottom <= parent!.bottom + 1;
+          child!.right <= parent!.right + 1 &&
+          child!.bottom <= parent!.bottom + 1;
+        const contains = (child: DOMRect | undefined, parent: ReturnType<typeof metrics> | DOMRect | undefined) =>
+          Boolean(child && parent) &&
+          child!.top >= parent!.top - 1 &&
+          child!.left >= parent!.left - 1 &&
+          child!.right <= parent!.right + 1 &&
+          child!.bottom <= parent!.bottom + 1;
+        const currentSubPeriodContained = {
+          timeline: contains(currentSubPeriodRect, regionMetrics.timeline),
+          body: contains(currentSubPeriodRect, regionMetrics.body),
+          sheet: contains(currentSubPeriodRect, sheetRect)
+        };
         const noScrollOverflow = (region: ReturnType<typeof metrics>) =>
           Boolean(region) &&
           region!.scrollHeight <= region!.clientHeight + 1 &&
@@ -228,16 +253,31 @@ for (const { theme, variant, lang } of cases) {
          timelineRows: timeline?.querySelectorAll(':scope > li').length ?? 0,
           hasCurrentSubPeriod: currentSubPeriod !== null,
           currentSubPeriodCheck: currentSubPeriod && currentSubPeriodRect && currentSubPeriodStyle ? {
-            text: currentSubPeriod.textContent ?? '',
+            renderedText: currentSubPeriod.innerText ?? '',
             label: subPeriodLabel,
             display: currentSubPeriodStyle.display,
             visibility: currentSubPeriodStyle.visibility,
             effectiveOpacity,
             hiddenAncestor,
+            hiddenDescendant,
             clipped,
             width: currentSubPeriodRect.width,
-            height: currentSubPeriodRect.height
+            height: currentSubPeriodRect.height,
+            containedInTimeline: currentSubPeriodContained.timeline,
+            containedInBody: currentSubPeriodContained.body,
+            containedInSheet: currentSubPeriodContained.sheet
           } : null,
+          hasLocalizedFixtureMarker: Boolean(
+            fixtureMarker &&
+            fixtureMarker.innerText.trim().includes(fixtureLabel) &&
+            fixtureMarkerStyle &&
+            fixtureMarkerStyle.display !== 'none' &&
+            fixtureMarkerStyle.visibility !== 'hidden' &&
+            Number(fixtureMarkerStyle.opacity) > 0 &&
+            fixtureMarkerRect &&
+            fixtureMarkerRect.width > 0 &&
+            fixtureMarkerRect.height > 0
+          ),
           dashaResponsive,
           printMedia: matchMedia('print').matches,
          regionMetrics,
@@ -260,7 +300,12 @@ for (const { theme, variant, lang } of cases) {
          inA4,
          contentBounds
        };
-      }, { locale: lang, variant, subPeriodLabel: kundliLabels(lang).ui.subPeriod });
+       }, {
+         locale: lang,
+         variant,
+         subPeriodLabel: kundliLabels(lang).ui.subPeriod,
+         fixtureLabel: kundliLabels(lang).ui.fixture
+       });
 
        if (result.height > 1125) failures.push(`${id}: article height ${result.height}`);
        if (result.longHeight > 1125) failures.push(`${id}: long-text article height ${result.longHeight}`);
@@ -296,6 +341,7 @@ for (const { theme, variant, lang } of cases) {
           if (!currentSubPeriodVisible) failures.push(`${id}: Dasha current sub-period is hidden, clipped, or lacks visible localized text`);
           if (!result.dashaResponsive) failures.push(`${id}: Dasha narrow layout did not stack responsively`);
           if (!result.printMedia) failures.push(`${id}: Dasha checker did not run with print media`);
+          if (!result.hasLocalizedFixtureMarker) failures.push(`${id}: Dasha fixture marker is missing or not localized`);
       } else if (result.rows !== 9) {
         failures.push(`${id}: expected 9 table rows, got ${result.rows}`);
       }

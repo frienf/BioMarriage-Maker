@@ -50,6 +50,7 @@ export default async function SampleKundliPage({
           instanceId={`${def.slug}-${variant}`}
           frameSrc={frameSrc}
           dashaFixture={variant === 'dasha' ? DASHA_FIXTURE.dasha : undefined}
+          fixture={variant === 'dasha'}
         />
       </div>
       <PrintReady />

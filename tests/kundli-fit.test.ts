@@ -41,19 +41,65 @@ test('Dasha proof uses expanded fixture content and nested rendered fit checks',
   assert.match(checker, /effectiveOpacity/);
   assert.match(checker, /hiddenAncestor/);
   assert.match(checker, /clipped/);
+  assert.match(checker, /innerText/);
+  assert.match(checker, /hiddenDescendant/);
+  assert.match(checker, /containedInTimeline/);
+  assert.match(checker, /containedInBody/);
+  assert.match(checker, /containedInSheet/);
+  assert.match(proofRoute, /fixture=\{variant === 'dasha'/);
 });
 
 test('hidden Dasha text cannot satisfy the localized visibility check', () => {
   assert.equal(isVisibleLocalizedSubPeriod({
-    text: 'Sub-period: Mercury',
+    renderedText: 'Sub-period: Mercury',
     label: 'Sub-period',
     display: 'block',
     visibility: 'visible',
     effectiveOpacity: 1,
     hiddenAncestor: true,
+    hiddenDescendant: false,
     clipped: false,
     width: 100,
-    height: 20
+    height: 20,
+    containedInTimeline: true,
+    containedInBody: true,
+    containedInSheet: true
+  }), false);
+});
+
+test('hidden Dasha descendants cannot satisfy the localized visibility check', () => {
+  assert.equal(isVisibleLocalizedSubPeriod({
+    renderedText: 'Sub-period: Mercury',
+    label: 'Sub-period',
+    display: 'block',
+    visibility: 'visible',
+    effectiveOpacity: 1,
+    hiddenAncestor: false,
+    hiddenDescendant: true,
+    clipped: false,
+    width: 100,
+    height: 20,
+    containedInTimeline: true,
+    containedInBody: true,
+    containedInSheet: true
+  }), false);
+});
+
+test('Dasha text outside its rendered containers cannot satisfy visibility', () => {
+  assert.equal(isVisibleLocalizedSubPeriod({
+    renderedText: 'Sub-period: Mercury',
+    label: 'Sub-period',
+    display: 'block',
+    visibility: 'visible',
+    effectiveOpacity: 1,
+    hiddenAncestor: false,
+    clipped: false,
+    width: 100,
+    height: 20,
+    hiddenDescendant: false,
+    containedInTimeline: false,
+    containedInBody: true,
+    containedInSheet: true
   }), false);
 });
 

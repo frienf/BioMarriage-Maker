@@ -68,6 +68,30 @@ test('rejects impossible, reversed, overlapping, and out-of-parent Dasha dates',
   assert.equal(kundliSchema.safeParse({ ...structuredClone(SAMPLE_MANUAL), report: outsideParent }).success, false);
 });
 
+test('schema rejects ambiguous current Dasha markers at ingestion', () => {
+  const multipleCurrent = {
+    dasha: [
+      { ...validDasha, current: true },
+      { graha: 'sun' as const, start: '2038-04-12', end: '2044-04-12', durationLabel: '6 years', current: true }
+    ]
+  };
+  assert.equal(kundliSchema.safeParse({ ...structuredClone(SAMPLE_MANUAL), report: multipleCurrent }).success, false);
+
+  const currentChildOnInactiveParent = {
+    dasha: [{
+      ...validDasha,
+      subPeriod: {
+        graha: 'mercury' as const,
+        start: '2025-02-10',
+        end: '2027-12-12',
+        durationLabel: '2 years 10 months',
+        current: true
+      }
+    }]
+  };
+  assert.equal(kundliSchema.safeParse({ ...structuredClone(SAMPLE_MANUAL), report: currentChildOnInactiveParent }).success, false);
+});
+
 test('rejects malformed report charts', () => {
   const malformed = structuredClone(SAMPLE_MANUAL);
   malformed.report = {

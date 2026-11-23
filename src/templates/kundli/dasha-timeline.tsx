@@ -11,7 +11,6 @@ type DashaTimelineProps = {
   theme: PageTheme;
   locale: DocLocale;
   compact: boolean;
-  fixture?: boolean;
 };
 
 const timelineStyle = (count: number): CSSProperties => ({
@@ -24,7 +23,7 @@ const timelineStyle = (count: number): CSSProperties => ({
   borderTop: '1px solid var(--dasha-rule)'
 });
 
-export function DashaTimeline({ periods, labels, theme, locale, compact, fixture }: DashaTimelineProps) {
+export function DashaTimeline({ periods, labels, theme, locale, compact }: DashaTimelineProps) {
   const model = buildDashaTimelineModel(periods);
   if (model.status === 'unavailable') {
     return <p data-chart-unavailable data-dasha-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.unavailable}</p>;
@@ -40,7 +39,6 @@ export function DashaTimeline({ periods, labels, theme, locale, compact, fixture
     >
       <style>{'.kundli-dasha-timeline [data-chart-timeline]{min-width:0}.kundli-dasha-timeline [data-chart-timeline]>li>div:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;text-overflow:ellipsis}.kundli-dasha-timeline [data-current-pattern]{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;border:1px solid currentColor}@media(max-width:640px){.kundli-dasha-timeline [data-chart-timeline]{grid-template-columns:1fr!important}.kundli-dasha-timeline [data-chart-timeline]>li{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}}'}</style>
       <div data-dasha-method style={{ marginBottom: compact ? 5 : 8, textAlign: 'center', color: theme.accent, fontWeight: 600 }}>{labels.ui.dashaMethod}</div>
-      {fixture ? <div data-dasha-fixture style={{ marginBottom: 5, textAlign: 'center', fontSize: compact ? 10 : 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       <ol data-chart-timeline style={timelineStyle(model.periods.length)}>
         {model.periods.map((period, index) => {
           const isCurrent = period === current;

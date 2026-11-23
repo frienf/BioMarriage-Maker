@@ -48,8 +48,8 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
   const dasha = dashaFixture ?? kundli.report?.dasha;
   const hasRetrograde = model.grahas ? Object.values(model.grahas).some((position) => position.retro) : false;
   const chartBody = chartKind === 'dasha'
-      ? dasha
-        ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} fixture={Boolean(fixture)} />
+    ? dasha
+      ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} />
       : <DashaTimeline labels={labels} theme={theme} locale={lang} compact={layout.compact} />
     : model.status === 'unavailable'
       ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.chartUnavailable}</p>
@@ -69,7 +69,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       subtitle={<div data-person-name>{data.fullName}</div>}
       reference={<>
         <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
-        {fixture ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
+        {fixture ? <div data-fixture-marker style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       </>}
       chartBody={chartBody}
       detail={<>
