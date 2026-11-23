@@ -8,6 +8,7 @@ import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
 import { chartPageLayout, parsePagePadding } from '../src/templates/kundli/chart-layout.ts';
 import { ARTWORK_OBJECT_FIT, DECORATIVE_ARTWORK_PROPS } from '../src/templates/artwork.ts';
 import { DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures.ts';
+import { isVisibleLocalizedSubPeriod } from '../src/lib/kundli/dasha-render-check.ts';
 
 test('chart layouts fit inside A4 for every frame kind', () => {
   const defs = [
@@ -35,6 +36,25 @@ test('Dasha proof uses expanded fixture content and nested rendered fit checks',
   assert.match(checker, /overlapsRegions/);
   assert.match(checker, /scrollHeight/);
   assert.match(checker, /clientHeight/);
+  assert.match(checker, /setViewportSize/);
+  assert.match(checker, /emulateMedia/);
+  assert.match(checker, /effectiveOpacity/);
+  assert.match(checker, /hiddenAncestor/);
+  assert.match(checker, /clipped/);
+});
+
+test('hidden Dasha text cannot satisfy the localized visibility check', () => {
+  assert.equal(isVisibleLocalizedSubPeriod({
+    text: 'Sub-period: Mercury',
+    label: 'Sub-period',
+    display: 'block',
+    visibility: 'visible',
+    effectiveOpacity: 1,
+    hiddenAncestor: true,
+    clipped: false,
+    width: 100,
+    height: 20
+  }), false);
 });
 
 test('ChartPage keeps the shared A4 overflow policy', () => {

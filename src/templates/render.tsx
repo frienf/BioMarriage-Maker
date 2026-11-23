@@ -33,7 +33,7 @@ export function TemplateSheet({
   pageSpec,
   chartFixture,
   dashaFixture,
-  fixtureLabel
+  fixture
 }: {
   data: Biodata;
   accent?: string;
@@ -45,7 +45,7 @@ export function TemplateSheet({
   pageSpec?: PageSpec;
   chartFixture?: ChartFixture;
   dashaFixture?: DashaPeriod[];
-  fixtureLabel?: string;
+  fixture?: boolean;
 }) {
   const def: TemplateDef | undefined = templateBySlug(data.templateSlug);
   if (!def) return null;
@@ -63,7 +63,7 @@ export function TemplateSheet({
         frameSrc={frameSrc}
         chartFixture={chartFixture}
         dashaFixture={dashaFixture}
-        fixtureLabel={fixtureLabel}
+        fixture={fixture}
       />
     );
   }

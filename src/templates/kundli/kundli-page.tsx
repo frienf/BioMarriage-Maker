@@ -21,7 +21,7 @@ type KundliPageProps = {
   frameSrc?: string;
   chartFixture?: ChartFixture;
   dashaFixture?: DashaPeriod[];
-  fixtureLabel?: string;
+  fixture?: boolean;
 };
 
 const chartTitles: Record<Exclude<ChartKind, 'dasha'>, string> = {
@@ -36,7 +36,7 @@ const chartTitles: Record<Exclude<ChartKind, 'dasha'>, string> = {
   d10: 'D10 Dashamsha'
 };
 
-export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc, chartFixture, dashaFixture, fixtureLabel }: KundliPageProps) {
+export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc, chartFixture, dashaFixture, fixture }: KundliPageProps) {
   if (!data.kundli) throw new Error('KundliPage requires data.kundli');
   const kundli = data.kundli;
   const labels = kundliLabels(lang);
@@ -48,8 +48,8 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
   const dasha = dashaFixture ?? kundli.report?.dasha;
   const hasRetrograde = model.grahas ? Object.values(model.grahas).some((position) => position.retro) : false;
   const chartBody = chartKind === 'dasha'
-    ? dasha
-      ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} fixture={Boolean(dashaFixture)} />
+      ? dasha
+        ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} fixture={Boolean(fixture)} />
       : <DashaTimeline labels={labels} theme={theme} locale={lang} compact={layout.compact} />
     : model.status === 'unavailable'
       ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.chartUnavailable}</p>
@@ -69,7 +69,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       subtitle={<div data-person-name>{data.fullName}</div>}
       reference={<>
         <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
-        {fixtureLabel ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
+        {fixture ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       </>}
       chartBody={chartBody}
       detail={<>

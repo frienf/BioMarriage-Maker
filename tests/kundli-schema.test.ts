@@ -7,6 +7,13 @@ import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kund
 import { CHART_FIXTURES, DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures.ts';
 import { DIVISIONAL_CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 
+const validDasha = {
+  graha: 'venus' as const,
+  start: '2018-04-12',
+  end: '2038-04-12',
+  durationLabel: '20 years'
+};
+
 test('accepts a manual chart', () => {
   assert.equal(kundliSchema.safeParse(SAMPLE_MANUAL).success, true);
 });
@@ -35,6 +42,30 @@ test('accepts a manual chart with optional report data', () => {
   };
 
   assert.equal(kundliSchema.safeParse(manual).success, true);
+});
+
+test('rejects impossible, reversed, overlapping, and out-of-parent Dasha dates', () => {
+  const cases = [
+    { start: '2024-02-31', end: '2030-01-01' },
+    { start: '2030-01-01', end: '2029-01-01' }
+  ];
+  for (const dates of cases) {
+    const report = { dasha: [{ ...validDasha, ...dates }] };
+    assert.equal(kundliSchema.safeParse({ ...structuredClone(SAMPLE_MANUAL), report }).success, false);
+  }
+
+  const overlapping = {
+    dasha: [
+      validDasha,
+      { graha: 'sun' as const, start: '2037-01-01', end: '2044-01-01', durationLabel: '7 years' }
+    ]
+  };
+  assert.equal(kundliSchema.safeParse({ ...structuredClone(SAMPLE_MANUAL), report: overlapping }).success, false);
+
+  const outsideParent = {
+    dasha: [{ ...validDasha, subPeriod: { graha: 'mercury' as const, start: '2017-01-01', end: '2020-01-01', durationLabel: '3 years' } }]
+  };
+  assert.equal(kundliSchema.safeParse({ ...structuredClone(SAMPLE_MANUAL), report: outsideParent }).success, false);
 });
 
 test('rejects malformed report charts', () => {

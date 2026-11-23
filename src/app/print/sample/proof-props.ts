@@ -5,7 +5,7 @@ import type { DashaPeriod } from '../../../lib/kundli/types.ts';
 export type ChartProofProps = {
   chartFixture?: ChartFixture;
   dashaFixture?: DashaPeriod[];
-  fixtureLabel?: string;
+  fixture?: boolean;
   frameSrc?: string;
 };
 
@@ -18,9 +18,9 @@ export function chartProofProps(chartKind: ChartKind, frameSrc?: string): ChartP
     case 'd7':
     case 'd9':
     case 'd10':
-      return { ...frameProps, chartFixture: CHART_FIXTURES[chartKind].chart, fixtureLabel: 'Development fixture' };
+      return { ...frameProps, chartFixture: CHART_FIXTURES[chartKind].chart, fixture: true };
     case 'dasha':
-      return { ...frameProps, dashaFixture: DASHA_FIXTURE.dasha, fixtureLabel: 'Development fixture' };
+      return { ...frameProps, dashaFixture: DASHA_FIXTURE.dasha, fixture: true };
     default:
       return frameProps;
   }

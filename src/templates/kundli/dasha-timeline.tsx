@@ -31,7 +31,7 @@ export function DashaTimeline({ periods, labels, theme, locale, compact, fixture
   }
 
   const current = model.currentPeriod;
-  const tableLabel = `${labels.ui.dashaTitle} ${labels.ui.currentPeriod}`;
+  const tableLabel = labels.ui.dashaTitle;
   return (
     <div
       data-dasha-timeline
@@ -42,10 +42,10 @@ export function DashaTimeline({ periods, labels, theme, locale, compact, fixture
       <div data-dasha-method style={{ marginBottom: compact ? 5 : 8, textAlign: 'center', color: theme.accent, fontWeight: 600 }}>{labels.ui.dashaMethod}</div>
       {fixture ? <div data-dasha-fixture style={{ marginBottom: 5, textAlign: 'center', fontSize: compact ? 10 : 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       <ol data-chart-timeline style={timelineStyle(model.periods.length)}>
-        {model.periods.map((period) => {
+        {model.periods.map((period, index) => {
           const isCurrent = period === current;
           return (
-            <li key={`${period.graha}-${period.start}`} data-dasha-period={period.graha} aria-current={isCurrent ? 'true' : undefined} style={{ minWidth: 0, padding: compact ? '5px 4px' : '8px 6px', borderBottom: `1px solid ${theme.rule}`, textAlign: 'center' }}>
+            <li key={`${period.graha}-${period.start}-${index}`} data-dasha-period={period.graha} aria-current={isCurrent ? 'true' : undefined} style={{ minWidth: 0, padding: compact ? '5px 4px' : '8px 6px', borderBottom: `1px solid ${theme.rule}`, textAlign: 'center' }}>
               {isCurrent ? <span data-current-pattern aria-hidden="true" style={{ backgroundImage: `repeating-linear-gradient(135deg, transparent 0 3px, ${theme.accent} 3px 4px)` }} /> : null}
               <strong>{labels.graha[period.graha].name}</strong>
               {isCurrent ? <div data-current-period>{labels.ui.currentPeriod}</div> : null}
@@ -62,12 +62,13 @@ export function DashaTimeline({ periods, labels, theme, locale, compact, fixture
         })}
       </ol>
       <table data-dasha-period-table aria-label={tableLabel} style={{ width: '100%', marginTop: compact ? 7 : 10, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+        <caption data-dasha-table-caption style={{ textAlign: 'left', paddingBottom: 3 }}>{tableLabel}</caption>
         <thead><tr>
           <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.grahaCol}</th>
           <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{locale === 'en' ? 'Dates' : 'दिनांक'}</th>
           <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{locale === 'en' ? 'Duration' : 'अवधि'}</th>
         </tr></thead>
-        <tbody>{model.periods.map((period) => <tr key={`${period.graha}-${period.start}-row`}>
+        <tbody>{model.periods.map((period, index) => <tr key={`${period.graha}-${period.start}-${index}-row`}>
           <td style={{ padding: '3px 4px' }}>{labels.graha[period.graha].name}</td>
           <td style={{ padding: '3px 4px' }}>{period.start} – {period.end}</td>
           <td style={{ padding: '3px 4px' }}>{period.durationLabel}</td>

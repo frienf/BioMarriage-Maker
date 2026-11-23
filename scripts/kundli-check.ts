@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { TEMPLATES } from '../src/templates/catalog.ts';
 import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
+import { isVisibleLocalizedSubPeriod } from '../src/lib/kundli/dasha-render-check.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
 const outDir = path.resolve('proofs/kundli');
@@ -31,8 +32,10 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 
 for (const { theme, variant, lang } of cases) {
-      const id = `${theme}.${variant}.${lang}`;
-      const response = await page.goto(`${origin}/print/sample-kundli/${variant}?lang=${lang}&theme=${theme}`, {
+  const id = `${theme}.${variant}.${lang}`;
+  await page.setViewportSize(variant === 'dasha' ? { width: 390, height: 844 } : { width: 1280, height: 900 });
+  await page.emulateMedia({ media: variant === 'dasha' ? 'print' : 'screen' });
+    const response = await page.goto(`${origin}/print/sample-kundli/${variant}?lang=${lang}&theme=${theme}`, {
         waitUntil: 'domcontentloaded',
       timeout: 30_000
     });
@@ -93,22 +96,38 @@ for (const { theme, variant, lang } of cases) {
        if (birth) birth.textContent = longText;
        const firstCell = article?.querySelector<HTMLElement>('tbody td');
        if (firstCell) firstCell.textContent = longText;
-        if (variant === 'dasha' && timeline) {
+        if (variant !== 'dasha' && timeline) {
          const extra = document.createElement('div');
          extra.textContent = longText;
           timeline.querySelector('li')?.append(extra);
         }
         const currentSubPeriodRect = currentSubPeriod?.getBoundingClientRect();
         const currentSubPeriodStyle = currentSubPeriod ? getComputedStyle(currentSubPeriod) : null;
-        const currentSubPeriodVisible = Boolean(
-          currentSubPeriod &&
-          currentSubPeriodStyle &&
-          currentSubPeriodStyle.display !== 'none' &&
-          currentSubPeriodStyle.visibility !== 'hidden' &&
-          currentSubPeriodRect &&
-          currentSubPeriodRect.width > 0 &&
-          currentSubPeriodRect.height > 0
-        );
+        let effectiveOpacity = 1;
+        let hiddenAncestor = false;
+        let clipped = false;
+        if (currentSubPeriod && currentSubPeriodRect) {
+          for (let node: HTMLElement | null = currentSubPeriod; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            effectiveOpacity *= Number(style.opacity);
+            if (node !== currentSubPeriod && (
+              node.hidden ||
+              node.getAttribute('aria-hidden') === 'true' ||
+              style.display === 'none' ||
+              style.visibility === 'hidden' ||
+              style.visibility === 'collapse'
+            )) hiddenAncestor = true;
+            const overflowX = style.overflowX;
+            const overflowY = style.overflowY;
+            const rect = node.getBoundingClientRect();
+            if ((['hidden', 'clip', 'scroll', 'auto'].includes(overflowX) &&
+              (currentSubPeriodRect.left < rect.left - 1 || currentSubPeriodRect.right > rect.right + 1)) ||
+              (['hidden', 'clip', 'scroll', 'auto'].includes(overflowY) &&
+                (currentSubPeriodRect.top < rect.top - 1 || currentSubPeriodRect.bottom > rect.bottom + 1))) {
+              clipped = true;
+            }
+          }
+        }
        const contentSelectors = [
          ['header', '[data-reference-header]'],
          ['body', '[data-chart-body]'],
@@ -170,7 +189,7 @@ for (const { theme, variant, lang } of cases) {
          second!.left < first!.right - 1 &&
          first!.top < second!.bottom - 1 &&
          second!.top < first!.bottom - 1;
-       const nestedFit = Boolean(
+        const nestedFit = Boolean(
          shell && body && detail && footer &&
          inside(regionMetrics.body, regionMetrics.shell) &&
          inside(regionMetrics.detail, regionMetrics.shell) &&
@@ -186,9 +205,14 @@ for (const { theme, variant, lang } of cases) {
          !overlapsRegions(regionMetrics.body, regionMetrics.detail) &&
          !overlapsRegions(regionMetrics.body, regionMetrics.footer) &&
          !overlapsRegions(regionMetrics.detail, regionMetrics.footer) &&
-         (!timeline || (inside(regionMetrics.timeline, regionMetrics.body) && noScrollOverflow(regionMetrics.timeline)))
-       );
-       return {
+          (!timeline || (inside(regionMetrics.timeline, regionMetrics.body) && noScrollOverflow(regionMetrics.timeline)))
+        );
+        const dashaResponsive = variant !== 'dasha' || Boolean(
+          timeline &&
+          getComputedStyle(timeline).gridTemplateColumns.split(' ').length === 1 &&
+          [...timeline.querySelectorAll(':scope > li')].every((item) => getComputedStyle(item).display === 'grid')
+        );
+        return {
          height: normalHeight,
         longHeight: article?.scrollHeight ?? Infinity,
         lang: article?.getAttribute('lang') ?? '',
@@ -203,8 +227,19 @@ for (const { theme, variant, lang } of cases) {
          nestedFit,
          timelineRows: timeline?.querySelectorAll(':scope > li').length ?? 0,
           hasCurrentSubPeriod: currentSubPeriod !== null,
-          currentSubPeriodVisible,
-          hasLocalizedSubPeriod: currentSubPeriod?.textContent?.includes(subPeriodLabel) ?? false,
+          currentSubPeriodCheck: currentSubPeriod && currentSubPeriodRect && currentSubPeriodStyle ? {
+            text: currentSubPeriod.textContent ?? '',
+            label: subPeriodLabel,
+            display: currentSubPeriodStyle.display,
+            visibility: currentSubPeriodStyle.visibility,
+            effectiveOpacity,
+            hiddenAncestor,
+            clipped,
+            width: currentSubPeriodRect.width,
+            height: currentSubPeriodRect.height
+          } : null,
+          dashaResponsive,
+          printMedia: matchMedia('print').matches,
          regionMetrics,
           planetTableWidths: planetTables.map((node) => {
             const rect = node.getBoundingClientRect();
@@ -252,11 +287,15 @@ for (const { theme, variant, lang } of cases) {
       if (result.overlaps) failures.push(`${id}: label boxes overlap`);
       if (variant !== 'dasha' && !result.aria) failures.push(`${id}: chart has no accessible name`);
       if (result.forbidden) failures.push(`${id}: forbidden SVG elements: ${result.forbidden}`);
-       if (variant === 'dasha') {
-         if (result.timelineRows !== 5) failures.push(`${id}: expected 5 Dasha periods, got ${result.timelineRows}`);
-         if (!result.hasCurrentSubPeriod) failures.push(`${id}: Dasha current sub-period is missing`);
-         if (!result.currentSubPeriodVisible) failures.push(`${id}: Dasha current sub-period is not visible`);
-         if (!result.hasLocalizedSubPeriod) failures.push(`${id}: Dasha current sub-period is not localized`);
+        if (variant === 'dasha') {
+          const currentSubPeriodVisible = result.currentSubPeriodCheck
+            ? isVisibleLocalizedSubPeriod(result.currentSubPeriodCheck)
+            : false;
+          if (result.timelineRows !== 5) failures.push(`${id}: expected 5 Dasha periods, got ${result.timelineRows}`);
+          if (!result.hasCurrentSubPeriod) failures.push(`${id}: Dasha current sub-period is missing`);
+          if (!currentSubPeriodVisible) failures.push(`${id}: Dasha current sub-period is hidden, clipped, or lacks visible localized text`);
+          if (!result.dashaResponsive) failures.push(`${id}: Dasha narrow layout did not stack responsively`);
+          if (!result.printMedia) failures.push(`${id}: Dasha checker did not run with print media`);
       } else if (result.rows !== 9) {
         failures.push(`${id}: expected 9 table rows, got ${result.rows}`);
       }

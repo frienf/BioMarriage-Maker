@@ -24,10 +24,9 @@ const periods: DashaPeriod[] = [
   { graha: 'sun', start: '2038-04-12', end: '2044-04-12', durationLabel: '6 years' }
 ];
 
-test('Dasha periods are ordered by validated start labels with ties kept stable', () => {
-  const tied: DashaPeriod = { graha: 'mars', start: '2038-04-12', end: '2044-04-12', durationLabel: '6 years' };
-  const model = buildDashaTimelineModel([tied, periods[2], periods[1], periods[0]]);
-  assert.deepEqual(model.periods.map((period) => period.graha), ['venus', 'mars', 'sun', 'moon']);
+test('Dasha periods are ordered by validated start labels', () => {
+  const model = buildDashaTimelineModel([periods[2], periods[0], periods[1]]);
+  assert.deepEqual(model.periods.map((period) => period.graha), ['venus', 'sun', 'moon']);
 });
 
 test('Dasha view model exposes only explicitly marked current periods', () => {
@@ -36,6 +35,32 @@ test('Dasha view model exposes only explicitly marked current periods', () => {
   assert.equal(model.currentPeriod?.graha, 'venus');
   assert.equal(model.currentSubPeriod?.graha, 'mercury');
   assert.equal(buildDashaTimelineModel([{ ...periods[0] }]).currentPeriod, null);
+});
+
+test('Dasha view model rejects malformed dates, ranges, overlaps, and child bounds', () => {
+  const cases: DashaPeriod[][] = [
+    [{ ...periods[0], start: '2024-02-31' }],
+    [{ ...periods[0], start: '2038-04-12', end: '2018-04-12' }],
+    [
+      periods[1],
+      { ...periods[2], start: '2037-01-01' }
+    ],
+    [{
+      ...periods[1],
+      subPeriod: { ...periods[1].subPeriod!, start: '2017-01-01' }
+    }]
+  ];
+
+  for (const candidate of cases) {
+    assert.equal(buildDashaTimelineModel(candidate).status, 'unavailable');
+  }
+});
+
+test('Dasha view model rejects ambiguous current markers', () => {
+  assert.equal(
+    buildDashaTimelineModel([periods[1], { ...periods[2], current: true }]).status,
+    'unavailable'
+  );
 });
 
 test('missing Dasha data is unavailable rather than fabricated', () => {
@@ -63,4 +88,5 @@ test('Dasha timeline has current marker, table, and narrow-screen stacking hooks
   assert.match(source, /data-dasha-period-table/);
   assert.match(source, /@media\(max-width:640px\)/);
   assert.doesNotMatch(source, /aria-hidden="true"[^>]*>Sub-period/);
+  assert.match(source, /data-dasha-table-caption/);
 });

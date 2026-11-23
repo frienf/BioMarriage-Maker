@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Graha } from './types.ts';
 import { GRAHAS } from './types.ts';
 import { DIVISIONAL_CHART_KINDS } from './charts/types.ts';
+import { areDashaPeriodsValid } from './dasha-validation.ts';
 
 export const MAX_PLACE_NAME = 60;
 
@@ -49,9 +50,15 @@ const dashaPeriodSchema = z.object({
   current: z.boolean().optional()
 });
 
+const dashaPeriodsSchema = z.array(dashaPeriodSchema).superRefine((periods, ctx) => {
+  if (!areDashaPeriodsValid(periods)) {
+    ctx.addIssue({ code: 'custom', message: 'Dasha periods must contain valid, ordered, non-overlapping dates.' });
+  }
+});
+
 const reportSchema = z.object({
   charts: z.partialRecord(z.enum(DIVISIONAL_CHART_KINDS), chartSchema).optional(),
-  dasha: z.array(dashaPeriodSchema).optional()
+  dasha: dashaPeriodsSchema.optional()
 }).strict();
 
 const metaSchema = z.object({
