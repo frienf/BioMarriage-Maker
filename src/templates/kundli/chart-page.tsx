@@ -63,7 +63,7 @@ export function ChartPage({
   );
 
   return (
-    <article lang={lang} id={`kundli-${instanceId}`} data-chart-frame={theme.frame.kind} data-chart-fit={layout.overflow <= 0 ? 'fit' : 'overflow'} style={{ ...PAGE, overflow: 'visible', background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
+    <article lang={lang} id={`kundli-${instanceId}`} data-chart-frame={theme.frame.kind} data-chart-fit={layout.overflow <= 0 ? 'fit' : 'overflow'} style={{ ...PAGE, background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
       {theme.frame.kind === 'artwork' ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={frameSrc ?? theme.frame.artworkSrc} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none' }} />

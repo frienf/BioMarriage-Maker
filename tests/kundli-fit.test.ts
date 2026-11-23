@@ -37,6 +37,13 @@ test('Dasha proof uses expanded fixture content and nested rendered fit checks',
   assert.match(checker, /clientHeight/);
 });
 
+test('ChartPage keeps the shared A4 overflow policy', () => {
+  const page = readFileSync(new URL('../src/templates/base-parts.tsx', import.meta.url), 'utf8');
+  const chartPage = readFileSync(new URL('../src/templates/kundli/chart-page.tsx', import.meta.url), 'utf8');
+  assert.match(page, /overflow:\s*['"]hidden['"]/);
+  assert.doesNotMatch(chartPage, /overflow:\s*['"]visible['"]/);
+});
+
 test('every artwork theme has deterministic A4 chart fit', () => {
   for (const source of Object.values(LAYOUT_THEMES).filter((theme) => theme.frame.kind === 'artwork')) {
     const layout = chartPageLayout(source.frame);
