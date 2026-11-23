@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { DOC_LOCALES } from '../src/lib/biodata.ts';
 import { unsupportedGlyphs } from '../src/lib/glyphs.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
+import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
+import { readFileSync } from 'node:fs';
 
 function strings(value: unknown): string[] {
   if (typeof value === 'string') return [value];
@@ -61,4 +63,31 @@ test('chart and Dasha unavailable labels are localized distinctly', () => {
       ['ही कुंडली अजून मोजली गेलेली नाही.', 'दशा डेटा उपलब्ध नाही.']
     ]
   );
+});
+
+test('all chart titles and the divisional pill are localized', () => {
+  assert.deepEqual(
+    [kundliLabels('en'), kundliLabels('hi'), kundliLabels('mr')].map(({ ui }) => [
+      CHART_KINDS.map((kind) => ui.chartTitles[kind]),
+      ui.divisionalPill
+    ]),
+    [
+      [['Kundali', 'Chandra Kundali', 'Surya Kundali', 'D2 Hora', 'D3 Drekkana', 'D4 Chaturthamsha', 'D7 Saptamsha', 'D9 Navamsha', 'D10 Dashamsha', 'Vimshottari Dasha'], 'Divisional chart'],
+      [['कुंडली', 'चंद्र कुंडली', 'सूर्य कुंडली', 'D2 होरा', 'D3 द्रेष्काण', 'D4 चतुर्थांश', 'D7 सप्तमांश', 'D9 नवांश', 'D10 दशांश', 'विंशोत्तरी दशा'], 'विभाजित कुंडली'],
+      [['कुंडली', 'चंद्र कुंडली', 'सूर्य कुंडली', 'D2 होरा', 'D3 द्रेष्काण', 'D4 चतुर्थांश', 'D7 सप्तमांश', 'D9 नवांश', 'D10 दशांश', 'विंशोत्तरी दशा'], 'विभाजित कुंडली']
+    ]
+  );
+});
+
+test('chart summaries use localized titles and unavailable copy', () => {
+  const north = readFileSync(new URL('../src/templates/kundli/north-chart.tsx', import.meta.url), 'utf8');
+  const south = readFileSync(new URL('../src/templates/kundli/south-chart.tsx', import.meta.url), 'utf8');
+  const table = readFileSync(new URL('../src/templates/kundli/planet-table.tsx', import.meta.url), 'utf8');
+  const dasha = readFileSync(new URL('../src/templates/kundli/dasha-timeline.tsx', import.meta.url), 'utf8');
+  assert.match(north, /chartTitles\[model\.kind\]/);
+  assert.match(south, /chartAriaLabel\(model, labels\)/);
+  assert.match(table, /chartTitles\[model\.kind\]/);
+  assert.match(dasha, /role="group"/);
+  assert.match(dasha, /aria-label=\{summary\}/);
+  assert.doesNotMatch(north, /: unavailable/);
 });

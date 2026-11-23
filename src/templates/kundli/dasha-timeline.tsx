@@ -23,7 +23,7 @@ const timelineStyle = (count: number): CSSProperties => ({
   borderTop: '1px solid var(--dasha-rule)'
 });
 
-export function DashaTimeline({ periods, labels, theme, locale, compact }: DashaTimelineProps) {
+export function DashaTimeline({ periods, labels, theme, compact }: DashaTimelineProps) {
   const model = buildDashaTimelineModel(periods);
   if (model.status === 'unavailable') {
     return <p data-chart-unavailable data-dasha-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.unavailable}</p>;
@@ -31,9 +31,14 @@ export function DashaTimeline({ periods, labels, theme, locale, compact }: Dasha
 
   const current = model.currentPeriod;
   const tableLabel = labels.ui.dashaTitle;
+  const summary = current
+    ? `${tableLabel}: ${labels.ui.currentPeriod} ${labels.graha[current.graha].name}${model.currentSubPeriod ? `; ${labels.ui.subPeriod} ${labels.graha[model.currentSubPeriod.graha].name}` : ''}`
+    : tableLabel;
   return (
     <div
       data-dasha-timeline
+      role="group"
+      aria-label={summary}
       className="kundli-dasha-timeline"
       style={{ color: theme.ink, fontFamily: theme.body, fontSize: compact ? 11 : 13, height: '100%', overflow: 'hidden', '--dasha-rule': theme.rule } as CSSProperties}
     >
@@ -63,8 +68,8 @@ export function DashaTimeline({ periods, labels, theme, locale, compact }: Dasha
         <caption data-dasha-table-caption style={{ textAlign: 'left', paddingBottom: 3 }}>{tableLabel}</caption>
         <thead><tr>
           <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.grahaCol}</th>
-          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{locale === 'en' ? 'Dates' : 'दिनांक'}</th>
-          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{locale === 'en' ? 'Duration' : 'अवधि'}</th>
+          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.datesCol}</th>
+          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.durationCol}</th>
         </tr></thead>
         <tbody>{model.periods.map((period, index) => <tr key={`${period.graha}-${period.start}-${index}-row`}>
           <td style={{ padding: '3px 4px' }}>{labels.graha[period.graha].name}</td>

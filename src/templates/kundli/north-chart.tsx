@@ -14,8 +14,10 @@ function signNumber(value: number, labels: KundliLabels, locale: DocLocale): str
 }
 
 export function chartAriaLabel(model: ChartViewModel, labels: KundliLabels): string {
-  if (model.grahas === null) return `${labels.ui.title}: unavailable`;
-  return `${labels.ui.title}: ${Object.entries(model.grahas)
+  const title = labels.ui.chartTitles[model.kind];
+  if (model.grahas === null) return `${title}: ${labels.ui.chartUnavailable}`;
+  const lagna = model.referenceLagna === null ? labels.ui.unavailable : labels.sign[model.referenceLagna];
+  return `${title}: ${labels.ui.lagna} ${lagna}; ${Object.entries(model.grahas)
     .map(([graha, position]) => `${labels.graha[graha as keyof typeof labels.graha].name} ${labels.sign[position.sign]}`)
     .join(', ')}`;
 }

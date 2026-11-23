@@ -1,7 +1,8 @@
 import type { Biodata, DocLocale } from '../../lib/biodata.ts';
 import type { DashaPeriod } from '../../lib/kundli/types.ts';
 import { buildChartViewModel } from '../../lib/kundli/charts/view-model.ts';
-import type { ChartFixture, ChartKind } from '../../lib/kundli/charts/types.ts';
+import { DIVISIONAL_CHART_KINDS } from '../../lib/kundli/charts/types.ts';
+import type { ChartFixture, ChartKind, DivisionalChartKind } from '../../lib/kundli/charts/types.ts';
 import { kundliLabels } from '../../lib/kundli/labels.ts';
 import { canDraw } from './geometry.ts';
 import { NorthChart } from './north-chart.tsx';
@@ -24,18 +25,6 @@ type KundliPageProps = {
   fixture?: boolean;
 };
 
-const chartTitles: Record<Exclude<ChartKind, 'dasha'>, string> = {
-  d1: 'Kundali',
-  chandra: 'Chandra Kundali',
-  surya: 'Surya Kundali',
-  d2: 'D2 Hora',
-  d3: 'D3 Drekkana',
-  d4: 'D4 Chaturthamsha',
-  d7: 'D7 Saptamsha',
-  d9: 'D9 Navamsha',
-  d10: 'D10 Dashamsha'
-};
-
 export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc, chartFixture, dashaFixture, fixture }: KundliPageProps) {
   if (!data.kundli) throw new Error('KundliPage requires data.kundli');
   const kundli = data.kundli;
@@ -47,6 +36,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
   const layout = chartPageLayout(theme.frame);
   const dasha = dashaFixture ?? kundli.report?.dasha;
   const hasRetrograde = model.grahas ? Object.values(model.grahas).some((position) => position.retro) : false;
+  const divisional = DIVISIONAL_CHART_KINDS.includes(chartKind as DivisionalChartKind);
   const chartBody = chartKind === 'dasha'
     ? dasha
       ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} />
@@ -65,10 +55,11 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       lang={lang}
       instanceId={instanceId}
       frameSrc={frameSrc}
-      title={<span style={{ color: theme.accent }}>{chartKind === 'dasha' ? labels.ui.dashaTitle : chartTitles[chartKind]}</span>}
+      title={<span style={{ color: theme.accent }}>{labels.ui.chartTitles[chartKind]}</span>}
       subtitle={<div data-person-name>{data.fullName}</div>}
       reference={<>
         <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
+        {divisional ? <span data-divisional-pill style={{ display: 'inline-block', marginTop: 4, padding: '2px 8px', border: `1px solid ${theme.rule}`, fontSize: 11 }}>{labels.ui.divisionalPill}</span> : null}
         {fixture ? <div data-fixture-marker style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       </>}
       chartBody={chartBody}

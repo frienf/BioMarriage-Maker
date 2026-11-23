@@ -1,5 +1,6 @@
 import type { DocLocale } from '../biodata.ts';
 import type { Graha } from './types.ts';
+import type { ChartKind } from './charts/types.ts';
 
 export type KundliLabels = {
   graha: Record<Graha, { name: string; abbr: string }>;
@@ -8,6 +9,8 @@ export type KundliLabels = {
   ascAbbr: string;
   ui: {
     title: string;
+    chartTitles: Record<ChartKind, string>;
+    divisionalPill: string;
     person: string;
     birthLine: (date: string, time: string | null, place: string) => string;
     grahaCol: string;
@@ -16,6 +19,7 @@ export type KundliLabels = {
     nakshatraCol: string;
     retroCol: string;
     retroNote: string;
+    lagna: string;
     noLagnaNote: string;
     footerComputed: string;
     footerManual: string;
@@ -24,6 +28,8 @@ export type KundliLabels = {
     currentPeriod: string;
     subPeriod: string;
     dashaMethod: string;
+    datesCol: string;
+    durationCol: string;
     chartUnavailable: string;
     unavailable: string;
     fixture: string;
@@ -65,6 +71,19 @@ export function kundliLabels(locale: DocLocale): KundliLabels {
   const signs = locale === 'en' ? EN_SIGNS : locale === 'mr' ? [...DEV_SIGNS.slice(0, 6), 'तूळ', ...DEV_SIGNS.slice(7)] : DEV_SIGNS;
   const nakshatra = locale === 'en' ? NAKSHATRAS_EN : NAKSHATRAS_DEV;
   const devanagari = locale !== 'en';
+  const chartTitles: Record<ChartKind, string> = locale === 'en'
+    ? {
+        d1: 'Kundali', chandra: 'Chandra Kundali', surya: 'Surya Kundali',
+        d2: 'D2 Hora', d3: 'D3 Drekkana', d4: 'D4 Chaturthamsha',
+        d7: 'D7 Saptamsha', d9: 'D9 Navamsha', d10: 'D10 Dashamsha',
+        dasha: 'Vimshottari Dasha'
+      }
+    : {
+        d1: 'कुंडली', chandra: 'चंद्र कुंडली', surya: 'सूर्य कुंडली',
+        d2: 'D2 होरा', d3: 'D3 द्रेष्काण', d4: 'D4 चतुर्थांश',
+        d7: 'D7 सप्तमांश', d9: 'D9 नवांश', d10: 'D10 दशांश',
+        dasha: 'विंशोत्तरी दशा'
+      };
 
   return {
     graha,
@@ -73,6 +92,8 @@ export function kundliLabels(locale: DocLocale): KundliLabels {
     ascAbbr: devanagari ? 'ल' : 'L',
     ui: {
       title: devanagari ? 'कुंडली' : 'Kundali',
+      chartTitles,
+      divisionalPill: locale === 'en' ? 'Divisional chart' : 'विभाजित कुंडली',
       person: devanagari ? 'व्यक्ति' : 'Person',
       birthLine: (date, time, place) => `${date} · ${time ?? (locale === 'mr' ? 'वेळ अज्ञात' : 'समय अज्ञात')} · ${place}`,
       grahaCol: devanagari ? 'ग्रह' : 'Graha',
@@ -81,14 +102,17 @@ export function kundliLabels(locale: DocLocale): KundliLabels {
       nakshatraCol: devanagari ? 'नक्षत्र' : 'Nakshatra',
       retroCol: devanagari ? 'वक्री' : 'Retrograde',
       retroNote: devanagari ? '( ) = वक्री' : '( ) = retrograde',
+      lagna: devanagari ? 'लग्न' : 'Lagna',
       noLagnaNote: devanagari ? 'जन्म समय के बिना लग्न नहीं दिखाया गया है।' : 'Lagna is not shown without a birth time.',
       footerComputed: devanagari ? 'गणना की गई · लाहिरी अयनांश · पूर्ण-राशि भाव · मध्यम नोड' : 'Calculated · Lahiri ayanamsa · whole-sign houses · mean node',
       footerManual: devanagari ? 'परिवार द्वारा दी गई जानकारी' : 'As supplied by the family',
       unknownTime: devanagari ? 'जन्म समय अज्ञात' : 'Birth time unknown',
-      dashaTitle: locale === 'en' ? 'Vimshottari Dasha' : 'विंशोत्तरी दशा',
+      dashaTitle: chartTitles.dasha,
       currentPeriod: locale === 'en' ? 'Current period' : locale === 'hi' ? 'वर्तमान अवधि' : 'सध्याचा कालखंड',
       subPeriod: locale === 'en' ? 'Sub-period' : locale === 'hi' ? 'उप-अवधि' : 'उप-कालखंड',
       dashaMethod: locale === 'en' ? 'Method: Vimshottari Dasha' : locale === 'hi' ? 'विधि: विंशोत्तरी दशा' : 'पद्धत: विंशोत्तरी दशा',
+      datesCol: locale === 'en' ? 'Dates' : 'दिनांक',
+      durationCol: locale === 'en' ? 'Duration' : 'अवधि',
       chartUnavailable: locale === 'en' ? 'This chart is not calculated yet.' : locale === 'hi' ? 'यह कुंडली अभी गणना नहीं की गई है।' : 'ही कुंडली अजून मोजली गेलेली नाही.',
       unavailable: locale === 'en' ? 'Dasha data is unavailable.' : locale === 'hi' ? 'दशा डेटा उपलब्ध नहीं है।' : 'दशा डेटा उपलब्ध नाही.',
       fixture: locale === 'en' ? 'Development fixture' : locale === 'hi' ? 'विकास फिक्स्चर' : 'विकास फिक्स्चर'

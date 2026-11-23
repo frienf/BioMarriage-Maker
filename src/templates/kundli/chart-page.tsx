@@ -45,7 +45,7 @@ export function ChartPage({
   const content = (
     <div data-chart-shell style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: theme.frame.kind === 'devotional' ? undefined : '100%', minHeight: 0, padding: theme.frame.padding, boxSizing: 'border-box' }}>
       <header data-reference-header style={{ textAlign: 'center', flex: 'none' }}>
-        <h1 style={{ margin: 4, fontFamily: theme.head, fontSize: dense ? 24 : 30, fontWeight: theme.headWeight, lineHeight: 1.1 }}>{title}</h1>
+        <h1 id={`kundli-title-${instanceId}`} style={{ margin: 4, fontFamily: theme.head, fontSize: dense ? 24 : 30, fontWeight: theme.headWeight, lineHeight: 1.1 }}>{title}</h1>
         {subtitle ? <div data-chart-subtitle style={{ fontFamily: theme.head, fontSize: dense ? 18 : 22, fontWeight: theme.headWeight, lineHeight: 1.15 }}>{subtitle}</div> : null}
         {reference}
       </header>
@@ -63,7 +63,7 @@ export function ChartPage({
   );
 
   return (
-    <article lang={lang} id={`kundli-${instanceId}`} data-chart-frame={theme.frame.kind} data-chart-fit={layout.overflow <= 0 ? 'fit' : 'overflow'} style={{ ...PAGE, background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
+    <article lang={lang} id={`kundli-${instanceId}`} aria-labelledby={`kundli-title-${instanceId}`} data-chart-frame={theme.frame.kind} data-chart-fit={layout.overflow <= 0 ? 'fit' : 'overflow'} style={{ ...PAGE, background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
       {theme.frame.kind === 'artwork' ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={frameSrc ?? theme.frame.artworkSrc} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none' }} />
