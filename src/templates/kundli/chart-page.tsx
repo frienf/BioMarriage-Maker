@@ -50,7 +50,7 @@ export function ChartPage({
         {reference}
       </header>
       <section data-chart-body style={{ height: visualHeight, minHeight: visualHeight, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        <div style={scaleBody ? { width: 440, height: 440, zoom: visualHeight / 440 } : { width: '100%' }}>
+        <div style={scaleBody ? { width: 440, height: 440, zoom: visualHeight / 440 } : { width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
           {chartBody}
         </div>
       </section>

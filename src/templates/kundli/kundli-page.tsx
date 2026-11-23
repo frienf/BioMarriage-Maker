@@ -10,6 +10,7 @@ import type { PageTheme } from './page-theme.ts';
 import { SouthChart } from './south-chart.tsx';
 import { ChartPage } from './chart-page.tsx';
 import { chartPageLayout } from './chart-layout.ts';
+import { DashaTimeline } from './dasha-timeline.tsx';
 
 type KundliPageProps = {
   data: Biodata;
@@ -23,7 +24,7 @@ type KundliPageProps = {
   fixtureLabel?: string;
 };
 
-const chartTitles: Record<ChartKind, string> = {
+const chartTitles: Record<Exclude<ChartKind, 'dasha'>, string> = {
   d1: 'Kundali',
   chandra: 'Chandra Kundali',
   surya: 'Surya Kundali',
@@ -32,32 +33,8 @@ const chartTitles: Record<ChartKind, string> = {
   d4: 'D4 Chaturthamsha',
   d7: 'D7 Saptamsha',
   d9: 'D9 Navamsha',
-  d10: 'D10 Dashamsha',
-  dasha: 'Vimshottari Dasha'
+  d10: 'D10 Dashamsha'
 };
-
-function DashaTimeline({ periods, labels, theme, compact }: { periods: DashaPeriod[]; labels: ReturnType<typeof kundliLabels>; theme: PageTheme; compact: boolean }) {
-  return (
-    <ol data-chart-timeline style={{ margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${theme.rule}` }}>
-      {periods.map((period) => (
-        <li key={`${period.graha}-${period.start}`} style={{ padding: compact ? '5px 6px' : '12px 8px', borderBottom: `1px solid ${theme.rule}`, fontSize: compact ? 11 : 14 }}>
-          <strong>{labels.graha[period.graha].name}</strong>
-          {' '}· {period.start} – {period.end} · {period.durationLabel}
-          {period.current ? <span> · Current</span> : null}
-          {period.subPeriod ? <div style={{ marginTop: 2, fontSize: compact ? 10 : 12 }}>Sub-period: {labels.graha[period.subPeriod.graha].name} ({period.subPeriod.start} – {period.subPeriod.end})</div> : null}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function unavailableText(lang: DocLocale): string {
-  return lang === 'en'
-    ? 'This chart is not calculated yet.'
-    : lang === 'hi'
-      ? 'यह कुंडली अभी गणना नहीं की गई है।'
-      : 'ही कुंडली अजून मोजली गेलेली नाही.';
-}
 
 export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc, chartFixture, dashaFixture, fixtureLabel }: KundliPageProps) {
   if (!data.kundli) throw new Error('KundliPage requires data.kundli');
@@ -72,10 +49,10 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
   const hasRetrograde = model.grahas ? Object.values(model.grahas).some((position) => position.retro) : false;
   const chartBody = chartKind === 'dasha'
     ? dasha
-      ? <DashaTimeline periods={dasha} labels={labels} theme={theme} compact={layout.compact} />
-      : <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{unavailableText(lang)}</p>
+      ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} fixture={Boolean(dashaFixture)} />
+      : <DashaTimeline labels={labels} theme={theme} locale={lang} compact={layout.compact} />
     : model.status === 'unavailable'
-      ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{unavailableText(lang)}</p>
+      ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.unavailable}</p>
       : canDraw(model, kundli.style)
         ? kundli.style === 'north'
           ? <NorthChart model={model} labels={labels} theme={theme} locale={lang} />
@@ -88,11 +65,11 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       lang={lang}
       instanceId={instanceId}
       frameSrc={frameSrc}
-      title={<span style={{ color: theme.accent }}>{chartTitles[chartKind]}</span>}
+      title={<span style={{ color: theme.accent }}>{chartKind === 'dasha' ? labels.ui.dashaTitle : chartTitles[chartKind]}</span>}
       subtitle={<div data-person-name>{data.fullName}</div>}
       reference={<>
         <div data-birth-line style={{ marginTop: 4, fontSize: 14 }}>{labels.ui.birthLine(data.dob, time, place)}</div>
-        {fixtureLabel ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{fixtureLabel}</div> : null}
+        {fixtureLabel ? <div style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       </>}
       chartBody={chartBody}
       detail={<>
