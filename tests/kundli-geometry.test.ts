@@ -153,11 +153,17 @@ test('empty cells remain present and crowded cells keep stable graha order', () 
 
 test('all packed chart labels stay inside their cell boxes', () => {
   const model = buildChartViewModel(SAMPLE_STELLIUM, 'd1');
-  const byCell = grahasByCell(model, 'north');
-  for (const cell of NORTH_CELLS) {
-    const names = (byCell.get(cell.id) ?? []).map((graha) => graha.slice(0, 2));
-    const packed = layoutLabels(names, cell.box);
-    assert.ok(packed.lines.every((line) => lineInside(line, packed.fontPx, cell.box)), String(cell.id));
+  for (const locale of ['en', 'hi', 'mr'] as const) {
+    const labels = kundliLabels(locale);
+    for (const style of ['north', 'south'] as const) {
+      const byCell = grahasByCell(model, style);
+      const cells = style === 'north' ? NORTH_CELLS : SOUTH_CELLS;
+      for (const cell of cells) {
+        const names = (byCell.get(cell.id) ?? []).map((graha) => labels.graha[graha].abbr);
+        const packed = layoutLabels(names, cell.box);
+        assert.ok(packed.lines.every((line) => lineInside(line, packed.fontPx, cell.box)), `${locale} ${style} ${cell.id}`);
+      }
+    }
   }
 });
 

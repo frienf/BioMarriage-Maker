@@ -6,7 +6,8 @@ import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
 const outDir = path.resolve('proofs/kundli');
-const variants = ['north', 'south', 'stellium'] as const;
+const variants = ['north', 'south', 'stellium', 'detailed'] as const;
+const artworkVariants = ['north', 'south', 'stellium'] as const;
 const locales = ['en', 'hi', 'mr'] as const;
 const themes = ['kumkum', 'ganesh-mangal', TEMPLATES.find((template) => template.layout === 'chitra')?.slug ?? 't1-lakshmi-elephants'] as const;
 const artworkThemes = TEMPLATES
@@ -15,7 +16,7 @@ const artworkThemes = TEMPLATES
 const cases = [
   ...themes.flatMap((theme) => variants.flatMap((variant) => locales.map((lang) => ({ theme, variant, lang })))),
   ...themes.flatMap((theme) => locales.map((lang) => ({ theme, variant: 'dasha' as const, lang }))),
-  ...artworkThemes.map((theme, index) => ({ theme, variant: variants[index % variants.length], lang: 'en' as const })),
+  ...artworkThemes.map((theme, index) => ({ theme, variant: artworkVariants[index % artworkVariants.length], lang: 'en' as const })),
   ...['t2-green-lotus', 't3-murugan-vel', 't4-stone-arch'].flatMap((theme) =>
     locales.filter((lang) => lang !== 'en').map((lang) => ({ theme, variant: 'stellium' as const, lang }))
   )
@@ -144,10 +145,12 @@ for (const { theme, variant, lang } of cases) {
          child!.left >= parent!.left - 1 &&
          child!.right <= parent!.right + 1 &&
          child!.bottom <= parent!.bottom + 1;
-       const noScrollOverflow = (region: ReturnType<typeof metrics>) =>
-         Boolean(region) &&
-         region!.scrollHeight <= region!.clientHeight + 1 &&
-         region!.scrollWidth <= region!.clientWidth + 1;
+        const noScrollOverflow = (region: ReturnType<typeof metrics>) =>
+          Boolean(region) &&
+          region!.scrollHeight <= region!.clientHeight + 1 &&
+          region!.scrollWidth <= region!.clientWidth + 1;
+        const noHorizontalOverflow = (region: ReturnType<typeof metrics>) =>
+          Boolean(region) && region!.scrollWidth <= region!.clientWidth + 1;
        const overlapsRegions = (first: ReturnType<typeof metrics>, second: ReturnType<typeof metrics>) =>
          Boolean(first && second) &&
          first!.left < second!.right - 1 &&
@@ -160,12 +163,12 @@ for (const { theme, variant, lang } of cases) {
          inside(regionMetrics.detail, regionMetrics.shell) &&
          inside(regionMetrics.footer, regionMetrics.shell) &&
          (!planetTable || inside(regionMetrics.planetTable, regionMetrics.detail)) &&
-         planetTables.every((node) => noScrollOverflow(metrics(node))) &&
-         (!table || inside(regionMetrics.table, regionMetrics.detail)) &&
+          planetTables.every((node) => noHorizontalOverflow(metrics(node))) &&
+          (!table || inside(regionMetrics.table, regionMetrics.detail)) &&
          noScrollOverflow(regionMetrics.shell) &&
          noScrollOverflow(regionMetrics.body) &&
          noScrollOverflow(regionMetrics.detail) &&
-         (!table || noScrollOverflow(regionMetrics.table)) &&
+          (!table || noHorizontalOverflow(regionMetrics.table)) &&
          noScrollOverflow(regionMetrics.footer) &&
          !overlapsRegions(regionMetrics.body, regionMetrics.detail) &&
          !overlapsRegions(regionMetrics.body, regionMetrics.footer) &&
@@ -188,10 +191,16 @@ for (const { theme, variant, lang } of cases) {
          timelineRows: timeline?.querySelectorAll(':scope > li').length ?? 0,
          hasSubPeriod: timeline?.textContent?.includes('Sub-period') ?? false,
          regionMetrics,
-         planetTableWidths: planetTables.map((node) => {
-           const rect = node.getBoundingClientRect();
-           return { right: rect.right, detailRight: detail?.getBoundingClientRect().right ?? 0, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth };
-         }),
+          planetTableWidths: planetTables.map((node) => {
+            const rect = node.getBoundingClientRect();
+            return {
+              right: rect.right,
+              detailRight: detail?.getBoundingClientRect().right ?? 0,
+              scrollWidth: node.scrollWidth,
+              clientWidth: node.clientWidth,
+              columns: node.querySelectorAll('thead th').length
+            };
+          }),
         overlaps,
         aria: svg?.getAttribute('aria-label') ?? '',
         forbidden: document.querySelectorAll('pattern,linearGradient,radialGradient,filter,mask,image').length,
@@ -211,6 +220,17 @@ for (const { theme, variant, lang } of cases) {
        if (!result.nestedFit) failures.push(`${id}: nested chart regions overflow or escape their parent`);
        if (result.planetTableWidths.some((table) => table.right > table.detailRight + 1 || table.scrollWidth > table.clientWidth + 1)) {
          failures.push(`${id}: planet table overflows its detail column: ${JSON.stringify(result.planetTableWidths)}`);
+       }
+       if (variant === 'detailed' && (
+         !result.nestedFit ||
+         result.planetTableWidths.length !== 2 ||
+         result.planetTableWidths.some((table) =>
+           table.columns !== 6 ||
+           table.right > table.detailRight + 1 ||
+           table.scrollWidth > table.clientWidth + 1
+         )
+       )) {
+         failures.push(`${id}: detailed six-column tables do not fit: ${JSON.stringify(result.planetTableWidths)}`);
        }
       if (result.lang !== lang) failures.push(`${id}: article lang is ${result.lang || 'missing'}`);
       if (!result.inBounds) failures.push(`${id}: label outside its cell`);

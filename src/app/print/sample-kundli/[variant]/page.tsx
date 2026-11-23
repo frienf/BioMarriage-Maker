@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { DocLocale } from '@/lib/biodata';
-import { SAMPLE_MANUAL, SAMPLE_STELLIUM } from '@/lib/kundli/samples';
+import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '@/lib/kundli/samples';
 import { DASHA_FIXTURE } from '@/lib/kundli/charts/fixtures';
 import { pageThemeFor } from '@/templates/kundli/page-theme';
 import { KundliPage } from '@/templates/kundli/kundli-page';
@@ -28,11 +28,13 @@ export default async function SampleKundliPage({
     ? SAMPLE_MANUAL
     : variant === 'south'
       ? { ...SAMPLE_MANUAL, style: 'south' as const }
-      : variant === 'stellium'
-        ? SAMPLE_STELLIUM
-        : variant === 'dasha'
-          ? SAMPLE_MANUAL
-        : undefined;
+      : variant === 'detailed'
+        ? SAMPLE_DETAILED
+        : variant === 'stellium'
+          ? SAMPLE_STELLIUM
+          : variant === 'dasha'
+            ? SAMPLE_MANUAL
+            : undefined;
   if (!kundli) notFound();
   const data = { ...sampleFor(def.slug, locale), fullName: 'Aarav Deshmukh', kundli };
   const frameSrc = def.layout === 'chitra' ? await frameDataUri(def.slug) : undefined;
