@@ -15,8 +15,6 @@ export function T4Template({ data, accent = T4_THEME.accent, lazyArtwork = false
   // Remeasured visual: carved niche/deity panel (90,65,460,330); inner arch opening.
   // Body starts below that top artwork; excludes left border art (~x74) and arch slot.
   const photoSlot = { left: 514, top: 126, width: 157, height: 245, shape: 'arch' as const };
-  const bodyTop = 438, bodyBottom = 1000;
-
   // Arch clip path matching the drawn stone opening.
   const archClip = 'path("M 0 245 L 0 65 Q 6 40 20 38 Q 24 20 40 21 Q 49 7 63 10 Q 78 -5 93 10 Q 108 7 117 21 Q 133 20 137 38 Q 151 40 157 65 L 157 245 Z")';
 
@@ -24,13 +22,13 @@ export function T4Template({ data, accent = T4_THEME.accent, lazyArtwork = false
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T4_THEME.paper, color: T4_THEME.ink, fontFamily: T4_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Full decorative stone-art background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_30039c0.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
+      <img src={T4_THEME.frame.artworkSrc} loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: arched opening */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F3E4D0" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, border: '2px solid #C2963F', borderRadius: '6px 6px 0 0', clipPath: archClip, overflow: 'hidden' }} />
 
       {/* Content body (excludes left decorative border and arch slot; below top decorative band) */}
-      <div style={{ position: 'relative', padding: `${bodyTop}px 50px ${1123 - bodyBottom}px 110px` }}>
+      <div style={{ position: 'relative', padding: T4_THEME.frame.padding }}>
         <header style={{ textAlign: 'center', marginBottom: 18 }}>
           <h1 style={{ margin: '0 0 5px', fontFamily: T4_THEME.head, fontWeight: T4_THEME.headWeight, fontSize: 26, lineHeight: 1.2, color: accent }}>{b.name}</h1>
           {b.subtitle ? <p style={{ margin: 0, fontSize: 13, color: '#7A5C3E' }}>{b.subtitle}</p> : null}

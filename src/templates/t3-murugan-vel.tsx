@@ -16,20 +16,17 @@ export function T3Template({ data, accent = T3_THEME.accent, lazyArtwork = false
   // Measured: photo rect opening (543,136,678,333) w135 h197; deity panel (350,60,520,310);
   // inner frame: top border y3, bottom feathers near source y1095 => sheet y1024; body trimmed y1065.
   const photoSlot = { left: 543, top: 136, width: 135, height: 197, shape: 'rect' as const };
-  const bodyTop = 340; // below top deity panel (bottom y310 + gap)
-  const bodyBottom = 1065; // above bottom feather border (~y1024 sheet, trimmed)
-
   return (
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T3_THEME.paper, color: T3_THEME.ink, fontFamily: T3_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Decorative parchment background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_9372ce8f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
+      <img src={T3_THEME.frame.artworkSrc} loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: rectangular opening (drawn wood-texture frame) */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F3E4D0" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, border: '2px solid #C2963F', boxShadow: 'inset 0 0 0 1px #F0E6CC', overflow: 'hidden' }} />
 
       {/* Content within inner decorative frame (clear deity panel and photo) */}
-      <div style={{ position: 'relative', padding: `${bodyTop}px 70px ${1123 - bodyBottom}px` }}>
+      <div style={{ position: 'relative', padding: T3_THEME.frame.padding }}>
         <header style={{ textAlign: 'center', marginBottom: 16 }}>
           <h1 style={{ margin: '0 0 5px', fontFamily: T3_THEME.head, fontWeight: T3_THEME.headWeight, fontSize: 26, lineHeight: 1.2, color: accent }}>{b.name}</h1>
           {b.subtitle ? <p style={{ margin: 0, fontSize: 13, color: accent }}>{b.subtitle}</p> : null}

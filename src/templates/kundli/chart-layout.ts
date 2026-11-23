@@ -7,6 +7,7 @@ const DEVOTIONAL_BOTTOM = 32;
 const COMPACT_HEADER_HEIGHT = 100;
 const COMPACT_DETAIL_HEIGHT = 170;
 const FOOTER_HEIGHT = 32;
+const COMPACT_SAFETY_GAP = 12;
 
 type FrameKind = 'plain' | 'rule' | 'devotional' | 'artwork';
 
@@ -42,13 +43,14 @@ export function chartPageLayout(frame: ChartFrame): ChartPageLayout {
   const headerHeight = compact ? COMPACT_HEADER_HEIGHT : 90;
   const detailHeight = compact ? COMPACT_DETAIL_HEIGHT : 250;
   const footerHeight = FOOTER_HEIGHT;
+  const compactBodyHeight = availableHeight - headerHeight - detailHeight - footerHeight - COMPACT_SAFETY_GAP;
   const chartSize = compact
-    ? Math.min(400, Math.max(240, availableHeight - headerHeight - detailHeight - footerHeight))
+    ? Math.min(400, Math.max(240, compactBodyHeight))
     : 440;
   const requiredHeight = headerHeight + chartSize + detailHeight + footerHeight;
   return {
     chartSize,
-    dashaHeight: compact ? Math.min(360, Math.max(220, availableHeight - headerHeight - detailHeight - footerHeight)) : 450,
+    dashaHeight: compact ? Math.min(360, Math.max(220, compactBodyHeight)) : 450,
     compact,
     availableHeight,
     requiredHeight,

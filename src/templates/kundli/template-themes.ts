@@ -13,6 +13,10 @@ export type TemplateThemeSource = {
     | { kind: 'artwork'; artworkSrc: string; padding: string };
 };
 
+export type ArtworkThemeSource = Omit<TemplateThemeSource, 'frame'> & {
+  frame: { kind: 'artwork'; artworkSrc: string; padding: string };
+};
+
 export const KUMKUM_THEME: TemplateThemeSource = {
   paper: '#FBF6EA',
   ink: '#2A1D18',
@@ -70,7 +74,7 @@ export const PARAMPARIK_THEME: TemplateThemeSource = {
 
 export const PARAMPARIK_HEAD_MR = 'var(--font-tiro-mr), "Noto Serif Devanagari", serif';
 
-export const T2_THEME: TemplateThemeSource = {
+export const T2_THEME: ArtworkThemeSource = {
   paper: '#F5F0E4',
   ink: '#2A3028',
   accent: '#145250',
@@ -81,7 +85,7 @@ export const T2_THEME: TemplateThemeSource = {
   frame: { kind: 'artwork', artworkSrc: '/Design Template/image_404a553f.jpg', padding: '305px 50px 36px 240px' }
 };
 
-export const T3_THEME: TemplateThemeSource = {
+export const T3_THEME: ArtworkThemeSource = {
   paper: '#F0E6CC',
   ink: '#3A2416',
   accent: '#8A5A30',
@@ -92,7 +96,7 @@ export const T3_THEME: TemplateThemeSource = {
   frame: { kind: 'artwork', artworkSrc: '/Design Template/image_9372ce8f.jpg', padding: '340px 70px 58px' }
 };
 
-export const T4_THEME: TemplateThemeSource = {
+export const T4_THEME: ArtworkThemeSource = {
   paper: '#EAE0C8',
   ink: '#3A2A1C',
   accent: '#5A3A2B',

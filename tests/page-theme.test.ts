@@ -4,7 +4,7 @@ import { TEMPLATES, templateBySlug } from '../src/templates/catalog.ts';
 import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
 import { DEV_THEMES } from '../src/templates/devotional-themes.ts';
 import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
-import { LAYOUT_THEMES, PARAMPARIK_HEAD_MR } from '../src/templates/kundli/template-themes.ts';
+import { LAYOUT_THEMES, PARAMPARIK_HEAD_MR, T2_THEME, T3_THEME, T4_THEME } from '../src/templates/kundli/template-themes.ts';
 
 function contrast(a: string, b: string): number {
   const lum = (hex: string) => {
@@ -95,5 +95,19 @@ test('legacy full-art entries keep their artwork frame identity', () => {
     const theme = pageThemeFor(def);
     assert.equal(theme.frame.kind, 'artwork', `${slug} frame kind`);
     assert.deepEqual(theme.frame, source.frame, `${slug} artwork identity`);
+  }
+});
+
+test('legacy artwork renderers and Kundli themes share frame tokens', () => {
+  for (const [slug, source] of [
+    ['t2-green-lotus', T2_THEME],
+    ['t3-murugan-vel', T3_THEME],
+    ['t4-stone-arch', T4_THEME]
+  ] as const) {
+    const def = templateBySlug(slug);
+    assert.ok(def, `${slug} catalogue entry`);
+    const frame = pageThemeFor(def).frame;
+    assert.equal(frame.kind, 'artwork', `${slug} frame kind`);
+    assert.deepEqual(frame, source.frame, `${slug} frame tokens`);
   }
 });

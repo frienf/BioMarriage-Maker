@@ -20,14 +20,14 @@ export function T2Template({ data, accent = T2_THEME.accent, lazyArtwork = false
     <article lang={data.docLocale} style={{ ...PAGE, position: 'relative', overflow: 'hidden', background: T2_THEME.paper, color: T2_THEME.ink, fontFamily: T2_THEME.body, fontSize: 14, lineHeight: 1.36 }}>
       {/* Background decorative art */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/Design Template/image_404a553f.jpg" loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
+      <img src={T2_THEME.frame.artworkSrc} loading={lazyArtwork ? 'lazy' : 'eager'} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none', display: 'block' }} />
 
       {/* Photo mask: circle opening at drawn frame */}
       <PortraitPhoto data={data} alt={l.photoPlaceholder} width={photoSlot.width} height={photoSlot.height} tint="#F1E6D8" silhouette="#DCC8B2" style={{ position: 'absolute', left: photoSlot.left, top: photoSlot.top, borderRadius: '50%', border: `2px solid ${accent}` }} />
 
       {/* Deity figure exclusion zone (top-center) — content avoids this horizontally; content starts lower vertically */}
       {/* Begin below the deity and portrait; keep clear of the lotus strip. */}
-      <div style={{ position: 'relative', padding: '305px 50px 36px 240px' }}>
+      <div style={{ position: 'relative', padding: T2_THEME.frame.padding }}>
         <header style={{ textAlign: 'center', marginBottom: 16 }}>
           <h1 style={{ margin: '0 0 4px', fontFamily: T2_THEME.head, fontWeight: T2_THEME.headWeight, fontSize: 28, lineHeight: 1.15, color: accent }}>{b.name}</h1>
           {b.subtitle ? <p style={{ margin: 0, fontSize: 13, color: '#5A7868' }}>{b.subtitle}</p> : null}
