@@ -16,12 +16,8 @@ function degree(value: number, locale: DocLocale): string {
 
 type PlanetTableProps = { model: ChartViewModel; labels: KundliLabels; theme: PageTheme; locale: DocLocale };
 
-function unavailableText(locale: DocLocale): string {
-  return locale === 'en' ? 'This chart is not calculated yet.' : locale === 'hi' ? 'यह कुंडली अभी गणना नहीं की गई है।' : 'ही कुंडली अजून मोजली गेलेली नाही.';
-}
-
 export function PlanetTable({ model, labels, theme, locale }: PlanetTableProps) {
-  if (model.grahas === null) return <p data-chart-unavailable>{unavailableText(locale)}</p>;
+  if (model.grahas === null) return <p data-chart-unavailable>{labels.ui.chartUnavailable}</p>;
   const grahas = model.grahas;
   const columns = tableColumns(grahas);
   const headings = {

@@ -62,4 +62,5 @@ test('Dasha timeline has current marker, table, and narrow-screen stacking hooks
   assert.match(source, /data-current-sub-period/);
   assert.match(source, /data-dasha-period-table/);
   assert.match(source, /@media\(max-width:640px\)/);
+  assert.doesNotMatch(source, /aria-hidden="true"[^>]*>Sub-period/);
 });

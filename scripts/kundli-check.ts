@@ -3,6 +3,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { TEMPLATES } from '../src/templates/catalog.ts';
 import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
+import { kundliLabels } from '../src/lib/kundli/labels.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
 const outDir = path.resolve('proofs/kundli');
@@ -40,13 +41,14 @@ for (const { theme, variant, lang } of cases) {
       continue;
     }
     await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 15_000 });
-      const result = await page.evaluate(({ locale, variant }) => {
+       const result = await page.evaluate(({ locale, variant, subPeriodLabel }) => {
        const article = document.querySelector('article');
        const sheet = document.querySelector<HTMLElement>('.print-sheet');
        const sheetRect = sheet?.getBoundingClientRect();
        const shell = article?.querySelector<HTMLElement>('[data-chart-shell]');
        const body = article?.querySelector<HTMLElement>('[data-chart-body]');
-       const timeline = article?.querySelector<HTMLElement>('[data-chart-timeline]');
+        const timeline = article?.querySelector<HTMLElement>('[data-chart-timeline]');
+        const currentSubPeriod = timeline?.querySelector<HTMLElement>('[data-current-sub-period]');
        const detail = article?.querySelector<HTMLElement>('[data-chart-detail]');
        const planetTable = article?.querySelector<HTMLElement>('[data-planet-table]');
        const planetTables = [...(planetTable?.querySelectorAll<HTMLElement>('table') ?? [])];
@@ -91,11 +93,22 @@ for (const { theme, variant, lang } of cases) {
        if (birth) birth.textContent = longText;
        const firstCell = article?.querySelector<HTMLElement>('tbody td');
        if (firstCell) firstCell.textContent = longText;
-       if (variant === 'dasha' && timeline) {
+        if (variant === 'dasha' && timeline) {
          const extra = document.createElement('div');
          extra.textContent = longText;
-         timeline.querySelector('li')?.append(extra);
-       }
+          timeline.querySelector('li')?.append(extra);
+        }
+        const currentSubPeriodRect = currentSubPeriod?.getBoundingClientRect();
+        const currentSubPeriodStyle = currentSubPeriod ? getComputedStyle(currentSubPeriod) : null;
+        const currentSubPeriodVisible = Boolean(
+          currentSubPeriod &&
+          currentSubPeriodStyle &&
+          currentSubPeriodStyle.display !== 'none' &&
+          currentSubPeriodStyle.visibility !== 'hidden' &&
+          currentSubPeriodRect &&
+          currentSubPeriodRect.width > 0 &&
+          currentSubPeriodRect.height > 0
+        );
        const contentSelectors = [
          ['header', '[data-reference-header]'],
          ['body', '[data-chart-body]'],
@@ -189,7 +202,9 @@ for (const { theme, variant, lang } of cases) {
            (article?.scrollHeight ?? Infinity) <= (article?.clientHeight ?? 0) + 1,
          nestedFit,
          timelineRows: timeline?.querySelectorAll(':scope > li').length ?? 0,
-         hasSubPeriod: timeline?.textContent?.includes('Sub-period') ?? false,
+          hasCurrentSubPeriod: currentSubPeriod !== null,
+          currentSubPeriodVisible,
+          hasLocalizedSubPeriod: currentSubPeriod?.textContent?.includes(subPeriodLabel) ?? false,
          regionMetrics,
           planetTableWidths: planetTables.map((node) => {
             const rect = node.getBoundingClientRect();
@@ -210,7 +225,7 @@ for (const { theme, variant, lang } of cases) {
          inA4,
          contentBounds
        };
-     }, { locale: lang, variant });
+      }, { locale: lang, variant, subPeriodLabel: kundliLabels(lang).ui.subPeriod });
 
        if (result.height > 1125) failures.push(`${id}: article height ${result.height}`);
        if (result.longHeight > 1125) failures.push(`${id}: long-text article height ${result.longHeight}`);
@@ -237,9 +252,11 @@ for (const { theme, variant, lang } of cases) {
       if (result.overlaps) failures.push(`${id}: label boxes overlap`);
       if (variant !== 'dasha' && !result.aria) failures.push(`${id}: chart has no accessible name`);
       if (result.forbidden) failures.push(`${id}: forbidden SVG elements: ${result.forbidden}`);
-      if (variant === 'dasha') {
-        if (result.timelineRows !== 5) failures.push(`${id}: expected 5 Dasha periods, got ${result.timelineRows}`);
-        if (!result.hasSubPeriod) failures.push(`${id}: Dasha sub-period is missing`);
+       if (variant === 'dasha') {
+         if (result.timelineRows !== 5) failures.push(`${id}: expected 5 Dasha periods, got ${result.timelineRows}`);
+         if (!result.hasCurrentSubPeriod) failures.push(`${id}: Dasha current sub-period is missing`);
+         if (!result.currentSubPeriodVisible) failures.push(`${id}: Dasha current sub-period is not visible`);
+         if (!result.hasLocalizedSubPeriod) failures.push(`${id}: Dasha current sub-period is not localized`);
       } else if (result.rows !== 9) {
         failures.push(`${id}: expected 9 table rows, got ${result.rows}`);
       }

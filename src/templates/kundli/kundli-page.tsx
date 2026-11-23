@@ -52,7 +52,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       ? <DashaTimeline periods={dasha} labels={labels} theme={theme} locale={lang} compact={layout.compact} fixture={Boolean(dashaFixture)} />
       : <DashaTimeline labels={labels} theme={theme} locale={lang} compact={layout.compact} />
     : model.status === 'unavailable'
-      ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.unavailable}</p>
+      ? <p data-chart-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.chartUnavailable}</p>
       : canDraw(model, kundli.style)
         ? kundli.style === 'north'
           ? <NorthChart model={model} labels={labels} theme={theme} locale={lang} />

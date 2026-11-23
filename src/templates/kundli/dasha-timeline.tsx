@@ -55,7 +55,6 @@ export function DashaTimeline({ periods, labels, theme, locale, compact, fixture
                 <p data-current-sub-period style={{ gridColumn: '1 / -1', margin: '3px 0 0', textAlign: 'left' }}>
                   <strong>{labels.ui.subPeriod}:</strong>{' '}
                   {labels.graha[model.currentSubPeriod.graha].name} · {model.currentSubPeriod.start} – {model.currentSubPeriod.end} · {model.currentSubPeriod.durationLabel}
-                  <span aria-hidden="true" style={{ display: 'none' }}>Sub-period</span>
                 </p>
               ) : null}
             </li>

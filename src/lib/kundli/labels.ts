@@ -24,6 +24,7 @@ export type KundliLabels = {
     currentPeriod: string;
     subPeriod: string;
     dashaMethod: string;
+    chartUnavailable: string;
     unavailable: string;
     fixture: string;
   };
@@ -88,6 +89,7 @@ export function kundliLabels(locale: DocLocale): KundliLabels {
       currentPeriod: locale === 'en' ? 'Current period' : locale === 'hi' ? 'वर्तमान अवधि' : 'सध्याचा कालखंड',
       subPeriod: locale === 'en' ? 'Sub-period' : locale === 'hi' ? 'उप-अवधि' : 'उप-कालखंड',
       dashaMethod: locale === 'en' ? 'Method: Vimshottari Dasha' : locale === 'hi' ? 'विधि: विंशोत्तरी दशा' : 'पद्धत: विंशोत्तरी दशा',
+      chartUnavailable: locale === 'en' ? 'This chart is not calculated yet.' : locale === 'hi' ? 'यह कुंडली अभी गणना नहीं की गई है।' : 'ही कुंडली अजून मोजली गेलेली नाही.',
       unavailable: locale === 'en' ? 'Dasha data is unavailable.' : locale === 'hi' ? 'दशा डेटा उपलब्ध नहीं है।' : 'दशा डेटा उपलब्ध नाही.',
       fixture: locale === 'en' ? 'Development fixture' : locale === 'hi' ? 'विकास फिक्स्चर' : 'विकास फिक्स्चर'
     }
