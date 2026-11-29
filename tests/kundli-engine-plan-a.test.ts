@@ -28,7 +28,8 @@ import { createPlanAEngine, PLAN_A_ENGINE_VERSION } from '../src/lib/kundli/engi
 import { divisionalPlacement } from '../src/lib/kundli/engine/ts/vargas.ts';
 import {
   PLAN_A_CANARY_FIXTURES,
-  runSelfCheck
+  runSelfCheck,
+  runVargaSelfCheck
 } from '../src/lib/kundli/engine/self-check.ts';
 
 const settings: CalculationSettings = {
@@ -286,4 +287,8 @@ test('Plan A self-check passes its canary fixtures and fails a wrong canary', as
       'code' in error &&
       error.code === 'ENGINE_SELF_CHECK_FAILED'
   );
+});
+
+test('Plan A varga self-check covers independent expected boundaries', () => {
+  assert.doesNotThrow(() => runVargaSelfCheck());
 });
