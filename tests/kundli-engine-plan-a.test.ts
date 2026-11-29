@@ -228,10 +228,9 @@ test('Plan A engine version hash matches its canonical rules files', () => {
     'src/lib/kundli/engine/ts/vimshottari.ts'
   ];
   const canonical = files.map((file) => {
-    const contents = readFileSync(file, 'utf8').replace(
-      /kundli-rules-sha256:[0-9a-f]{64}/,
-      'kundli-rules-sha256:<rules>'
-    );
+    const contents = readFileSync(file, 'utf8')
+      .replace(/\r\n/g, '\n')
+      .replace(/kundli-rules-sha256:[0-9a-f]{64}/, 'kundli-rules-sha256:<rules>');
     return `${file}\0${contents}`;
   }).join('\0');
   const hash = createHash('sha256').update(canonical).digest('hex');
