@@ -16,7 +16,7 @@ import { runSelfCheck } from '../self-check.ts';
 
 // Refresh this content hash whenever the in-house Plan A rules modules change.
 export const PLAN_A_ENGINE_VERSION =
-  'astronomy-engine@2.1.19+kundli-rules-sha256:7f3fec66f5abead1d8d4ce24990026a50547d9b8f8d16ada78bec6cbd07a2b23';
+  'astronomy-engine@2.1.19+kundli-rules-sha256:19f0b5f0566f31eb2146f44c0c79b48dd7ecf44d06a464b004e3fec8cf4bb31a';
 
 const PLANETS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'] as const;
 const FEATURES: EngineCapabilities['features'] = {
@@ -106,7 +106,7 @@ export function createPlanAEngine(): VedicEngine {
       ) as EngineCapabilities['features'],
       maxConcurrent: 1
     }),
-    selfCheck: () => runSelfCheck(engine),
+    selfCheck: () => runSelfCheck(engine, undefined, divisionalPlacement),
     calculate: async (birth, settings, opts): Promise<VedicBundle> => {
       if (opts.signal.aborted) throw engineError('ENGINE_TIMEOUT', opts.correlationId);
       if (settings.ayanamsa !== 'lahiri' || settings.houseSystem !== 'whole-sign' ||

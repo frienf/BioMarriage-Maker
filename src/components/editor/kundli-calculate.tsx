@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Biodata } from '@/lib/biodata';
 import { toComputedKundli } from '@/lib/kundli/client/chart';
+import { calculateKundli } from '@/lib/kundli/client/calculate';
 import { KUNDLI_PLACES, type KundliPlace } from '@/lib/kundli/client/places';
-import { loadPlanAEngine } from '@/lib/kundli/client/load-engine';
 import type { CalculationSettings, NormalizedBirth } from '@/lib/kundli/engine/contract';
 import { localToUtc } from '@/lib/kundli/engine/ts/tz';
 import type { Kundli } from '@/lib/kundli/types';
@@ -59,13 +59,13 @@ export function KundliCalculate({
         lonE4: Math.round(place.lon * 1e4),
         precision: { kind: 'exact' }
       };
-      const engine = await loadPlanAEngine();
-      const bundle = await engine.calculate(birth, SETTINGS, {
+      const bundle = await calculateKundli({
+        birth,
+        settings: SETTINGS,
         want: ['d1', ...DIVISIONAL_CHART_KINDS],
-        signal: new AbortController().signal,
         correlationId: 'kundli-editor'
       });
-      onChange(toComputedKundli(bundle, engine.version, {
+      onChange(toComputedKundli(bundle, {
         date: data.dob,
         time: data.tob,
         zone: place.zone,

@@ -1,11 +1,10 @@
-import type { VedicBundle } from '../engine/contract.ts';
+import type { ChartResult } from '../engine/contract.ts';
 import { GRAHAS, type BirthInput, type ChartStyle, type Kundli, type KundliFlag } from '../types.ts';
 import { localToUtc } from '../engine/ts/tz.ts';
 import { buildVimshottariPeriods, NAKSHATRA_SPAN } from '../engine/ts/vimshottari.ts';
 
 export function toComputedKundli(
-  bundle: VedicBundle,
-  engineVersion: string,
+  bundle: ChartResult,
   birth: BirthInput,
   style: ChartStyle
 ): Kundli {
@@ -18,7 +17,7 @@ export function toComputedKundli(
         ...(placement.degInSign === undefined ? {} : { deg: placement.degInSign }),
         ...(placement.nakshatra === undefined ? {} : { nakshatra: placement.nakshatra }),
         ...(placement.pada === undefined ? {} : { pada: placement.pada }),
-        ...(placement.retrograde ? { retro: true } : {}),
+        ...(placement.retrograde === undefined || placement.retrograde === null ? {} : { retro: placement.retrograde }),
         ...(ambiguous ? { ambiguous: true as const } : {})
       }];
     })
@@ -33,8 +32,10 @@ export function toComputedKundli(
           return [graha, {
             sign: placement.sign,
             ...(placement.degInSign === undefined ? {} : { deg: placement.degInSign }),
-            ...(placement.retrograde === undefined || placement.retrograde === null
-              ? {} : { retro: placement.retrograde })
+            ...(placement.retrograde === undefined || placement.retrograde === null ? {} : { retro: placement.retrograde }),
+            ...(placement.nakshatra === undefined ? {} : { nakshatra: placement.nakshatra }),
+            ...(placement.pada === undefined ? {} : { pada: placement.pada }),
+            ...(ambiguous ? { ambiguous: true as const } : {})
           }];
         })
       ) as Kundli['chart']['grahas']
@@ -67,9 +68,9 @@ export function toComputedKundli(
       ...(bundle.d1.lagna?.degInSign === undefined ? {} : { lagnaDeg: bundle.d1.lagna.degInSign }),
       grahas
     },
-     ...(charts || dasha.length ? { report: { ...(charts ? { charts } : {}), ...(dasha.length ? { dasha } : {}) } } : {}),
+    ...(charts || dasha.length ? { report: { ...(charts ? { charts } : {}), ...(dasha.length ? { dasha } : {}) } } : {}),
     meta: {
-      engine: engineVersion,
+      engine: bundle.provenance.engineVersion,
       ayanamsa: 'lahiri',
       houses: 'whole-sign',
       node: 'mean'

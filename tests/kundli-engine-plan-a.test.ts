@@ -222,7 +222,8 @@ test('Plan A engine version hash matches its canonical rules files', () => {
     'src/lib/kundli/engine/ts/engine.ts',
     'src/lib/kundli/engine/ts/nakshatra.ts',
     'src/lib/kundli/engine/ts/nodes.ts',
-    'src/lib/kundli/engine/ts/tz.ts'
+    'src/lib/kundli/engine/ts/tz.ts',
+    'src/lib/kundli/engine/ts/vargas.ts'
   ];
   const canonical = files.map((file) => {
     const contents = readFileSync(file, 'utf8').replace(
@@ -290,5 +291,5 @@ test('Plan A self-check passes its canary fixtures and fails a wrong canary', as
 });
 
 test('Plan A varga self-check covers independent expected boundaries', () => {
-  assert.doesNotThrow(() => runVargaSelfCheck());
+  assert.doesNotThrow(() => runVargaSelfCheck(divisionalPlacement));
 });
