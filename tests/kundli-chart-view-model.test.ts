@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { SAMPLE_DETAILED } from '../src/lib/kundli/samples.ts';
 import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
+import type { KundliChart } from '../src/lib/kundli/types.ts';
 
-test('chart view model exposes the exact ten chart IDs', () => {
-  assert.deepEqual(CHART_KINDS, ['d1', 'chandra', 'surya', 'd2', 'd3', 'd4', 'd7', 'd9', 'd10', 'dasha']);
+test('chart view model exposes the requested chart IDs and retains legacy D4', () => {
+  assert.deepEqual(CHART_KINDS, [
+    'd1', 'chandra', 'surya', 'd2', 'd3', 'd4', 'd7', 'd9', 'd10',
+    'd12', 'd16', 'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60', 'dasha'
+  ]);
 });
 
 test('chart view model keeps the stored D1 lagna', () => {
@@ -28,12 +32,58 @@ test('Chandra and Surya use their stored signs as reference lagnas', () => {
 });
 
 test('future chart kinds are unavailable without their own validated data', () => {
-  for (const kind of ['d2', 'd3', 'd4', 'd7', 'd9', 'd10', 'dasha'] as const) {
+  for (const kind of [
+    'd2', 'd3', 'd4', 'd7', 'd9', 'd10', 'd12', 'd16', 'd20',
+    'd24', 'd27', 'd30', 'd40', 'd45', 'd60', 'dasha'
+  ] as const) {
     const model = buildChartViewModel(SAMPLE_DETAILED, kind);
     assert.equal(model.status, 'unavailable', kind);
     assert.equal(model.referenceLagna, null, kind);
     assert.equal(model.grahas, null, kind);
   }
+});
+
+test('computed charts dispatch supplied validated varga data', () => {
+  const validated: KundliChart = {
+    lagna: 8,
+    lagnaDeg: 2.5,
+    grahas: {
+      ...SAMPLE_DETAILED.chart.grahas,
+      sun: { sign: 3, deg: 7.25, retro: true }
+    }
+  };
+  const computed = {
+    ...SAMPLE_DETAILED,
+    mode: 'computed' as const,
+    birth: {
+      date: '1990-06-15',
+      time: '12:00',
+      zone: 'Asia/Kolkata',
+      place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+    },
+    chart: { ...SAMPLE_DETAILED.chart, lagnaDeg: 12 },
+    report: { charts: { d9: validated } }
+  };
+
+  const model = buildChartViewModel(computed, 'd9');
+  assert.equal(model.status, 'available');
+  assert.equal(model.referenceLagna, 8);
+  assert.deepEqual(model.grahas?.sun, validated.grahas.sun);
+});
+
+test('computed divisional charts are unavailable when validated data is absent', () => {
+  const computed = {
+    ...SAMPLE_DETAILED,
+    mode: 'computed' as const,
+    birth: {
+      date: '1990-06-15',
+      time: '12:00',
+      zone: 'Asia/Kolkata',
+      place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+    }
+  };
+  const model = buildChartViewModel(computed, 'd9');
+  assert.equal(model.status, 'unavailable');
 });
 
 test('a supplied development fixture is the only source for a future chart', () => {

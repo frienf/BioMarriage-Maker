@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { searchPlaces, type KundliPlace } from '../src/lib/kundli/client/places.ts';
+import { toComputedKundli } from '../src/lib/kundli/client/chart.ts';
+import type { VedicBundle } from '../src/lib/kundli/engine/contract.ts';
+
+const places: KundliPlace[] = [
+  { id: 'delhi', name: 'New Delhi', lat: 28.6139, lon: 77.209, zone: 'Asia/Kolkata' },
+  { id: 'mumbai', name: 'Mumbai', lat: 19.076, lon: 72.8777, zone: 'Asia/Kolkata' },
+  { id: 'pune', name: 'Pune', lat: 18.5204, lon: 73.8567, zone: 'Asia/Kolkata' }
+];
+
+test('place search ranks prefix matches and caps the local result list', () => {
+  assert.deepEqual(
+    searchPlaces(places, 'mum').map((place) => place.id),
+    ['mumbai']
+  );
+  assert.deepEqual(
+    searchPlaces(places, '').map((place) => place.id),
+    ['delhi', 'mumbai', 'pune']
+  );
+});
+
+test('engine bundle conversion preserves computed birth, flags and placements', () => {
+  const grahas = Object.fromEntries(
+    ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu']
+      .map((graha, index) => [graha, {
+        sign: index,
+        house: index + 1,
+        degInSign: index + 0.5,
+        nakshatra: graha === 'moon' ? 2 : index,
+        pada: 1 as const
+      }])
+  ) as VedicBundle['d1']['grahas'];
+  const bundle: VedicBundle = {
+    schema: 'kundli.chart.v1',
+    settings: {
+      ayanamsa: 'lahiri',
+      houseSystem: 'whole-sign',
+      nodeConvention: 'mean',
+      topocentric: false,
+      rulesetVersion: 'kundli-rules-1'
+    },
+    d1: { lagna: { sign: 4, degInSign: 12.5 }, grahas },
+    flags: ['pre-1955-local-clock-note']
+  };
+
+  const result = toComputedKundli(bundle, 'astronomy-engine@2.1.19', {
+    date: '1943-06-15',
+    time: '12:00',
+    zone: 'Asia/Kolkata',
+    place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+  }, 'south');
+
+  assert.equal(result.mode, 'computed');
+  assert.equal(result.style, 'south');
+  assert.equal(result.birth?.place.name, 'Mumbai');
+  assert.equal(result.chart.lagna, 4);
+  assert.equal(result.chart.grahas.moon.deg, 1.5);
+  assert.equal(result.meta.engine, 'astronomy-engine@2.1.19');
+  assert.deepEqual(result.flags, ['pre-1955-local-clock-note']);
+  assert.equal(result.report?.dasha?.[0].graha, 'sun');
+});
+
+test('engine bundle conversion dispatches validated divisional charts without inventing fields', () => {
+  const grahas = Object.fromEntries(
+    ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu']
+      .map((graha, index) => [graha, { sign: index, house: index + 1, degInSign: index + 0.5 }])
+  ) as VedicBundle['d1']['grahas'];
+  const divisionalGrahas = Object.fromEntries(
+    Object.keys(grahas).map((graha, index) => [graha, {
+      sign: (index + 3) % 12,
+      house: index + 1,
+      ...(index === 0 ? { degInSign: 7.25, retrograde: true } : {})
+    }])
+  ) as VedicBundle['d1']['grahas'];
+  const result = toComputedKundli({
+    schema: 'kundli.chart.v1',
+    settings: {
+      ayanamsa: 'lahiri', houseSystem: 'whole-sign', nodeConvention: 'mean',
+      topocentric: false, rulesetVersion: 'kundli-rules-1'
+    },
+    d1: { lagna: { sign: 4, degInSign: 12.5 }, grahas },
+    flags: [],
+    divisional: {
+      d9: {
+        lagna: { sign: 8, degInSign: 2.5 },
+        grahas: divisionalGrahas
+      }
+    }
+  }, 'engine', {
+    date: '1990-06-15',
+    time: '12:00',
+    zone: 'Asia/Kolkata',
+    place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+  }, 'north');
+
+  assert.deepEqual(result.report?.charts?.d9?.lagna, 8);
+  assert.equal(result.report?.charts?.d9?.lagnaDeg, 2.5);
+  assert.deepEqual(result.report?.charts?.d9?.grahas.sun, {
+    sign: 3, deg: 7.25, retro: true
+  });
+  assert.equal(result.report?.charts?.d9?.grahas.moon.deg, undefined);
+  assert.equal(result.report?.charts?.d9?.grahas.moon.retro, undefined);
+});
