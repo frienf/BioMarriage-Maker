@@ -30,6 +30,7 @@ const grahaPosSchema = z.object({
 
 const chartSchema = z.object({
   lagna: z.number().int().min(0).max(11).nullable(),
+  lagnaDeg: z.number().finite().min(0).lt(30).optional(),
   grahas: z.record(z.enum(GRAHAS), grahaPosSchema)
 });
 
@@ -56,9 +57,44 @@ const dashaPeriodsSchema = z.array(dashaPeriodSchema).superRefine((periods, ctx)
   }
 });
 
+const provenanceSchema = z.object({
+  authority: z.enum(['inhouse-ts-astronomy-engine', 'inhouse-vedastro-library', 'inhouse-swisseph', 'user-supplied']),
+  engineVersion: z.string().min(1),
+  ephemeris: z.object({
+    source: z.enum(['astronomy-engine', 'swiss-ephemeris', 'other']),
+    version: z.string().min(1)
+  }).strict(),
+  settingsApplied: z.object({
+    ayanamsa: z.string().min(1),
+    ayanamsaDegree: z.number().finite().optional(),
+    nodeConvention: z.string().min(1)
+  }).strict(),
+  inputHash: z.string().regex(/^[a-f0-9]{64}$/),
+  bundleId: z.string().min(1),
+  correlationId: z.string().min(1),
+  calculatedAt: z.string().datetime({ offset: true }),
+  singleAuthority: z.literal(true)
+}).strict();
+
+const availabilitySchema = z.record(z.string().min(1), z.object({
+  state: z.enum(['available', 'degraded', 'unavailable', 'gated']),
+  reason: z.string().min(1).optional()
+}).strict());
+
+const settingsSchema = z.object({
+  ayanamsa: z.literal('lahiri'),
+  houseSystem: z.literal('whole-sign'),
+  nodeConvention: z.enum(['mean', 'true']),
+  topocentric: z.literal(false),
+  rulesetVersion: z.string().min(1)
+}).strict();
+
 const reportSchema = z.object({
+  settings: settingsSchema.optional(),
   charts: z.partialRecord(z.enum(DIVISIONAL_CHART_KINDS), chartSchema).optional(),
-  dasha: dashaPeriodsSchema.optional()
+  dasha: dashaPeriodsSchema.optional(),
+  provenance: provenanceSchema.optional(),
+  availability: availabilitySchema.optional()
 }).strict();
 
 const metaSchema = z.object({

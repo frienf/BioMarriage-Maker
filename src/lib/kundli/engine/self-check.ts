@@ -2,34 +2,22 @@ import {
   EngineError,
   type CalculationSettings,
   type NormalizedBirth,
+  type VedicBundle,
   type VedicEngine
 } from './contract.ts';
 import type { DivisionalChartKind } from '../charts/types.ts';
 
-const VARGA_CHECKS = [
-  ['d2', 0, 15, 3], ['d3', 2, 12, 6], ['d4', 2, 7.5, 5],
-  ['d7', 1, 30 / 7, 8], ['d9', 1, 10 / 3, 10], ['d10', 1, 15, 2],
-  ['d12', 11, 27.5, 10], ['d16', 1, 7.5, 8], ['d20', 1, 6, 1],
-  ['d24', 0, 15, 4], ['d27', 3, 10, 6], ['d30', 0, 5, 10],
-  ['d40', 1, 15, 2], ['d45', 1, 10, 7], ['d60', 11, 15, 5]
-] as const;
+const VARGA_CANARY_EXPECTED = {
+  d2: [4, 3], d3: [3, 0], d4: [5, 2], d7: [9, 11], d9: [8, 4],
+  d10: [0, 1], d12: [6, 2], d16: [4, 0], d20: [2, 11], d24: [3, 1],
+  d27: [8, 10], d30: [8, 8], d40: [3, 6], d45: [7, 2], d60: [10, 5]
+} as const;
 
-const D30_CHECKS = [
-  [0, 0, 7], [0, 5, 10], [0, 10, 8], [0, 18, 2], [0, 25, 1],
-  [1, 0, 1], [1, 5, 5], [1, 12, 8], [1, 20, 9], [1, 25, 0]
-] as const;
-
-type VargaPlacement = (kind: DivisionalChartKind, sign: number, degree: number) => { sign: number };
-
-export function runVargaSelfCheck(placement: VargaPlacement): void {
-  for (const [kind, sign, degree, expectedSign] of VARGA_CHECKS) {
-    if (placement(kind, sign, degree).sign !== expectedSign) {
+export function runVargaSelfCheck(bundle: VedicBundle): void {
+  for (const [kind, [lagna, sun]] of Object.entries(VARGA_CANARY_EXPECTED)) {
+    const chart = bundle.divisional?.[kind as DivisionalChartKind];
+    if (!chart || chart.lagna.sign !== lagna || chart.grahas.sun.sign !== sun) {
       throw new Error(`varga mismatch: ${kind}`);
-    }
-  }
-  for (const [sign, degree, expectedSign] of D30_CHECKS) {
-    if (placement('d30', sign, degree).sign !== expectedSign) {
-      throw new Error(`varga mismatch: d30-${sign}`);
     }
   }
 }
@@ -80,14 +68,12 @@ export const PLAN_A_CANARY_FIXTURES: readonly PlanACanaryFixture[] = Object.free
 
 export async function runSelfCheck(
   engine: Pick<VedicEngine, 'calculate'>,
-  fixtures: readonly PlanACanaryFixture[] = PLAN_A_CANARY_FIXTURES,
-  placement?: VargaPlacement
+  fixtures: readonly PlanACanaryFixture[] = PLAN_A_CANARY_FIXTURES
 ): Promise<void> {
   try {
-    if (placement) runVargaSelfCheck(placement);
     for (const fixture of fixtures) {
       const bundle = await engine.calculate(fixture.birth, fixture.settings, {
-        want: ['d1'],
+        want: ['d1', ...Object.keys(VARGA_CANARY_EXPECTED) as DivisionalChartKind[]],
         signal: new AbortController().signal,
         correlationId: `self-check:${fixture.id}`
       });
@@ -103,6 +89,7 @@ export async function runSelfCheck(
       )) {
         throw new Error('canary mismatch');
       }
+      runVargaSelfCheck(bundle);
     }
   } catch {
     throw new EngineError(

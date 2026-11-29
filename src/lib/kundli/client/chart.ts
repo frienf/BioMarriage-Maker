@@ -42,7 +42,8 @@ export function toComputedKundli(
     }])
   ) as NonNullable<Kundli['report']>['charts'];
   const moon = bundle.d1.grahas.moon;
-  const dasha = birth.time !== null && moon.degInSign !== undefined && moon.nakshatra !== undefined
+  const dasha = bundle.availability.dasha?.state === 'available' &&
+    birth.time !== null && moon.degInSign !== undefined && moon.nakshatra !== undefined
     ? (() => {
       try {
         const utcInstant = localToUtc(birth.date, birth.time, birth.zone).utcInstant;
@@ -68,7 +69,13 @@ export function toComputedKundli(
       ...(bundle.d1.lagna?.degInSign === undefined ? {} : { lagnaDeg: bundle.d1.lagna.degInSign }),
       grahas
     },
-    ...(charts || dasha.length ? { report: { ...(charts ? { charts } : {}), ...(dasha.length ? { dasha } : {}) } } : {}),
+    report: {
+      settings: bundle.settings,
+      provenance: bundle.provenance,
+      availability: bundle.availability,
+      ...(charts ? { charts } : {}),
+      ...(dasha.length ? { dasha } : {})
+    },
     meta: {
       engine: bundle.provenance.engineVersion,
       ayanamsa: 'lahiri',

@@ -290,6 +290,16 @@ test('Plan A self-check passes its canary fixtures and fails a wrong canary', as
   );
 });
 
-test('Plan A varga self-check covers independent expected boundaries', () => {
-  assert.doesNotThrow(() => runVargaSelfCheck(divisionalPlacement));
+test('Plan A varga self-check rejects a wrong engine output', async () => {
+  const engine = createPlanAEngine();
+  const [canary] = PLAN_A_CANARY_FIXTURES;
+  const bundle = await engine.calculate(canary.birth, canary.settings, {
+    want: ['d1', 'd2', 'd3', 'd4', 'd7', 'd9', 'd10', 'd12', 'd16', 'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'],
+    signal: new AbortController().signal,
+    correlationId: 'test'
+  });
+  assert.doesNotThrow(() => runVargaSelfCheck(bundle));
+  const wrong = structuredClone(bundle);
+  wrong.divisional!.d9!.grahas.sun.sign = (wrong.divisional!.d9!.grahas.sun.sign + 1) % 12;
+  assert.throws(() => runVargaSelfCheck(wrong), /varga mismatch: d9/);
 });

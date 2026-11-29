@@ -4,6 +4,7 @@ import { searchPlaces, type KundliPlace } from '../src/lib/kundli/client/places.
 import { toComputedKundli } from '../src/lib/kundli/client/chart.ts';
 import { calculateKundli } from '../src/lib/kundli/client/calculate.ts';
 import type { ChartResult, VedicBundle } from '../src/lib/kundli/engine/contract.ts';
+import { GRAHAS } from '../src/lib/kundli/types.ts';
 import { readFileSync } from 'node:fs';
 
 const places: KundliPlace[] = [
@@ -37,7 +38,7 @@ function resultBundle(bundle: VedicBundle): ChartResult {
       calculatedAt: '2026-11-29T00:00:00.000Z',
       singleAuthority: true
     },
-    availability: {}
+    availability: { dasha: { state: 'available' } }
   };
 }
 
@@ -78,7 +79,10 @@ test('engine bundle conversion preserves computed birth, flags and placements', 
   assert.equal(result.chart.lagna, 4);
   assert.equal(result.chart.grahas.moon.deg, 1.5);
   assert.equal(result.meta.engine, 'engine');
+  assert.deepEqual(result.report?.settings, bundle.settings);
   assert.deepEqual(result.flags, ['pre-1955-local-clock-note']);
+  assert.deepEqual(result.report?.provenance, resultBundle(bundle).provenance);
+  assert.deepEqual(result.report?.availability, resultBundle(bundle).availability);
   assert.equal(result.report?.dasha?.[0].graha, 'sun');
 });
 
@@ -130,6 +134,32 @@ test('engine bundle conversion dispatches validated divisional charts without in
   assert.equal(result.report?.charts?.d9?.grahas.moon.retro, undefined);
   assert.equal(result.report?.charts?.d9?.grahas.moon.nakshatra, undefined);
   assert.equal(result.report?.charts?.d9?.grahas.moon.pada, undefined);
+});
+
+test('gated Dasha availability does not synthesize report Dasha', () => {
+  const bundle = resultBundle({
+    schema: 'kundli.chart.v1',
+    settings: {
+      ayanamsa: 'lahiri', houseSystem: 'whole-sign', nodeConvention: 'mean',
+      topocentric: false, rulesetVersion: 'kundli-rules-1'
+    },
+    d1: {
+      lagna: null,
+      grahas: {
+        ...Object.fromEntries(GRAHAS.map((graha) => [graha, {
+          sign: 0, house: 1, degInSign: 1, nakshatra: 0, pada: 1 as const
+        }]))
+      } as VedicBundle['d1']['grahas']
+    },
+    flags: []
+  });
+  bundle.availability.dasha = { state: 'gated' };
+  const result = toComputedKundli(bundle, {
+    date: '1990-06-15', time: '12:00', zone: 'Asia/Kolkata',
+    place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+  }, 'north');
+
+  assert.equal(result.report?.dasha, undefined);
 });
 
 test('editor uses the server calculation boundary instead of the browser engine', () => {

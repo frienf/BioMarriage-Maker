@@ -1,4 +1,5 @@
 import type { DivisionalChartKind } from './charts/types.ts';
+import type { CalculationSettings, Provenance } from './engine/contract.ts';
 
 export const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
 export type Graha = (typeof GRAHAS)[number];
@@ -29,6 +30,7 @@ export type GrahaPos = {
 
 export type KundliChart = {
   lagna: number | null;
+  lagnaDeg?: number;
   grahas: Record<Graha, GrahaPos>;
 };
 
@@ -65,8 +67,14 @@ export type DashaPeriod = {
 };
 
 export type KundliReport = {
+  settings?: CalculationSettings;
   charts?: Partial<Record<DivisionalChartKind, KundliChart>>;
   dasha?: DashaPeriod[];
+  provenance?: Provenance;
+  availability?: Record<string, {
+    state: 'available' | 'degraded' | 'unavailable' | 'gated';
+    reason?: string;
+  }>;
 };
 
 type KundliCommon = {

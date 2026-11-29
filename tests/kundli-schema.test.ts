@@ -44,6 +44,45 @@ test('accepts a manual chart with optional report data', () => {
   assert.equal(kundliSchema.safeParse(manual).success, true);
 });
 
+test('accepts computed report provenance and availability metadata', () => {
+  const computed = {
+    ...structuredClone(SAMPLE_MANUAL),
+    mode: 'computed' as const,
+    birth: {
+      date: '1990-06-15',
+      time: '12:00',
+      zone: 'Asia/Kolkata',
+      place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+    },
+    report: {
+      settings: {
+        ayanamsa: 'lahiri',
+        houseSystem: 'whole-sign',
+        nodeConvention: 'mean',
+        topocentric: false,
+        rulesetVersion: 'kundli-rules-1'
+      },
+      provenance: {
+        authority: 'inhouse-ts-astronomy-engine',
+        engineVersion: 'engine',
+        ephemeris: { source: 'astronomy-engine', version: '2.1.19' },
+        settingsApplied: { ayanamsa: 'lahiri', nodeConvention: 'mean' },
+        inputHash: 'a'.repeat(64),
+        bundleId: 'bundle',
+        correlationId: 'correlation',
+        calculatedAt: '2026-11-29T00:00:00.000Z',
+        singleAuthority: true
+      },
+      availability: {
+        d1: { state: 'available' },
+        'moon-details': { state: 'gated', reason: 'UNSUPPORTED_FEATURE' }
+      }
+    }
+  };
+
+  assert.equal(kundliSchema.safeParse(computed).success, true);
+});
+
 test('rejects impossible, reversed, overlapping, and out-of-parent Dasha dates', () => {
   const cases = [
     { start: '2024-02-31', end: '2030-01-01' },
