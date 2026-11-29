@@ -13,6 +13,15 @@ export function chartProofProps(chartKind: ChartKind, frameSrc?: string): ChartP
     case 'd7':
     case 'd9':
     case 'd10':
+    case 'd12':
+    case 'd16':
+    case 'd20':
+    case 'd24':
+    case 'd27':
+    case 'd30':
+    case 'd40':
+    case 'd45':
+    case 'd60':
       return { ...frameProps, chartFixture: CHART_FIXTURES[chartKind].chart, fixture: true };
     case 'dasha':
       return { ...frameProps, dashaFixture: DASHA_FIXTURE.dasha, fixture: true };

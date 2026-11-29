@@ -5,6 +5,7 @@ import { getDb } from './db/index.ts';
 import { orders, type OrderRow } from './db/schema.ts';
 import { templateBySlug } from '../templates/catalog.ts';
 import { validPhoto } from './photo-validation.ts';
+import { verifyKundaliForOrder } from './kundli/order-check.ts';
 
 type EditableOrder = Pick<OrderRow, 'status' | 'deletedAt' | 'expiresAt' | 'editsUsed' | 'editLimit' | 'templateSlug' | 'pricePaise' | 'biodata'>;
 type EditDecision =
@@ -51,6 +52,10 @@ export async function prepareOrderEdit(order: EditableOrder, body: unknown, now 
   const parsed = biodataSchema.safeParse(payload.biodata);
   if (!parsed.success || checkBiodata(parsed.data, now).length) return { kind: 'invalid', error: 'Those details cannot be published.' };
   const data = parsed.data;
+  if (data.kundli) {
+    const kundliIssues = await verifyKundaliForOrder(data.kundli);
+    if (kundliIssues.length) return { kind: 'invalid', error: 'The calculated Kundali is stale or invalid.' };
+  }
   const { photo: _photo, ...text } = data;
   if (unsupportedIn(text).length) return { kind: 'invalid', error: 'Some characters cannot be printed.' };
   const template = templateBySlug(data.templateSlug);

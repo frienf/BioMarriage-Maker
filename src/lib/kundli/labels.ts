@@ -74,14 +74,20 @@ export function kundliLabels(locale: DocLocale): KundliLabels {
     ? {
         d1: 'Kundali', chandra: 'Chandra Kundali', surya: 'Surya Kundali',
         d2: 'D2 Hora', d3: 'D3 Drekkana', d4: 'D4 Chaturthamsha',
-        d7: 'D7 Saptamsha', d9: 'D9 Navamsha', d10: 'D10 Dashamsha',
-        dasha: 'Vimshottari Dasha'
+         d7: 'D7 Saptamsha', d9: 'D9 Navamsha', d10: 'D10 Dashamsha',
+         d12: 'D12 Dwadashamsha', d16: 'D16 Shodashamsha', d20: 'D20 Vimshamsha',
+         d24: 'D24 Chaturvimshamsha', d27: 'D27 Bhamsha', d30: 'D30 Trimshamsha',
+         d40: 'D40 Khavedamsha', d45: 'D45 Akshavedamsha', d60: 'D60 Shashtyamsha',
+         dasha: 'Vimshottari Dasha'
       }
     : {
         d1: 'कुंडली', chandra: 'चंद्र कुंडली', surya: 'सूर्य कुंडली',
         d2: 'D2 होरा', d3: 'D3 द्रेष्काण', d4: 'D4 चतुर्थांश',
-        d7: 'D7 सप्तमांश', d9: 'D9 नवांश', d10: 'D10 दशांश',
-        dasha: 'विंशोत्तरी दशा'
+         d7: 'D7 सप्तमांश', d9: 'D9 नवांश', d10: 'D10 दशांश',
+         d12: 'D12 द्वादशांश', d16: 'D16 षोडशांश', d20: 'D20 विंशांश',
+         d24: 'D24 चतुर्विंशांश', d27: 'D27 भांश', d30: 'D30 त्रिंशांश',
+         d40: 'D40 खवेदांश', d45: 'D45 अक्षवेदांश', d60: 'D60 षष्ट्यंश',
+         dasha: 'विंशोत्तरी दशा'
       };
 
   return {

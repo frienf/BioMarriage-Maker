@@ -3,8 +3,8 @@ import type { Biodata } from '@/lib/biodata';
 import { buildSections, type Row, type Section } from './rows';
 import { labelsFor } from './labels';
 import { DEV_THEMES, type DevTheme } from './devotional-themes';
-import { FRAME, tileCenters } from './devotional-frame';
-import { DeityBand, DeityLogo, DeityTile, Rosette, type Motif } from './ornaments';
+import { DevotionalChrome } from './devotional-chrome';
+import type { Motif } from './motifs.ts';
 
 /**
  * The devotional collection: one component, eight deities, three layouts.
@@ -156,68 +156,6 @@ function Block({ sec, t, cols, ruled }: { sec: Section; t: DevTheme; cols: strin
   );
 }
 
-/**
- * The frame, as one SVG over the whole sheet, drawn bottom to top: the tiled
- * watermark, the rules, the two motif side bands and the corner rosettes.
- * Every repeat is a plain element, never an SVG <pattern>: Chromium prints a
- * pattern fill as a low-resolution bitmap, and `npm run proofs` fails if one
- * reaches a devotional PDF. Bands and rosettes stay outside the text box
- * (FRAME.padX), and the top rules break for the figure.
- */
-// Computed once: the same 59 positions on every sheet.
-const TILES = tileCenters();
-
-function Frame({ t, motif }: { t: DevTheme; motif: Motif }) {
-  const W = 794;
-  const H = 1123;
-  const o = FRAME.outer;
-  const d = FRAME.band;
-  const i = FRAME.inner;
-  const run = H - 2 * o - 2 * d;
-  const tl = FRAME.tile;
-  const unit = 2 * FRAME.bandUnit;
-  const units = Array.from({ length: Math.ceil(run / unit) }, (_, k) => k * unit);
-  const band = (
-    <svg width={d} height={run} overflow="hidden">
-      {units.map((y) => (
-        <g key={y} transform={`translate(0 ${y})`}>
-          <DeityBand motif={motif} c={t.accent} c2={t.accent2} />
-        </g>
-      ))}
-    </svg>
-  );
-  const gapL = (W - FRAME.figure.w) / 2 - 10;
-  const gapR = W - gapL;
-  const corners = [
-    [o + d / 2, o + d / 2],
-    [W - o - d / 2, o + d / 2],
-    [o + d / 2, H - o - d / 2],
-    [W - o - d / 2, H - o - d / 2]
-  ];
-  return (
-    <svg aria-hidden="true" width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-      <g opacity={t.tileOpacity}>
-        {TILES.map(({ x, y }) => (
-          <g key={`${x}-${y}`} transform={`translate(${x - tl.size / 2} ${y - tl.size / 2})`}>
-            <DeityTile motif={motif} c={t.accent} c2={t.accent2} />
-          </g>
-        ))}
-      </g>
-      <g fill="none">
-        <path d={`M${gapL} ${o} H${o} V${H - o} H${W - o} V${o} H${gapR}`} stroke={t.accent} strokeWidth="3" />
-        <path d={`M${i} ${i} H${gapL} M${gapR} ${i} H${W - i} M${i} ${H - i} H${W - i}`} stroke={t.accent2} />
-        <path d={`M${o + d} ${o + d} V${H - o - d} M${W - o - d} ${o + d} V${H - o - d}`} stroke={t.accent2} />
-      </g>
-      {/* Both bands are drawn with x = 0 at the paper edge; the right one is mirrored. */}
-      <g transform={`translate(${o} ${o + d})`}>{band}</g>
-      <g transform={`translate(${W - o} ${o + d}) scale(-1 1)`}>{band}</g>
-      {corners.map(([cx, cy], k) => (
-        <Rosette key={k} cx={cx} cy={cy} r={FRAME.rosetteR} c={t.accent} c2={t.accent2} paper={t.paper} />
-      ))}
-    </svg>
-  );
-}
-
 export function DevotionalTemplate({
   data,
   motif,
@@ -256,35 +194,7 @@ export function DevotionalTemplate({
         lineHeight: t.layout === 'centered' ? 1.32 : 1.36
       }}
     >
-      {/* The outer rule stays 20px from the paper edge, about 5.3mm: inside what
-          a home printer can reach. Moving it out again is what the print test caught. */}
-      <Frame t={t} motif={motif} />
-
-      <div
-        style={{
-          position: 'relative',
-          padding: `${FRAME.figure.top}px ${FRAME.padX}px 32px`,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 6
-        }}
-      >
-        <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, textAlign: 'center' }}>
-          <div style={{ width: FRAME.figure.w, height: FRAME.figure.h }}>
-            {t.figure ? (
-              // Never loading="lazy": page 2 is off-screen when Chromium prints, so
-              // a lazy image would never decode and PrintReady would never fire.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.figure} alt="" aria-hidden="true" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-            ) : (
-              <DeityLogo motif={motif} c={t.accent} c2={t.accent2} />
-            )}
-          </div>
-          <p lang={t.invLang} style={{ margin: 0, fontFamily: t.invFont, fontSize: 15, color: t.accent }}>
-            {t.invocation}
-          </p>
-        </header>
-
+      <DevotionalChrome motif={motif} instanceId={`devotional-${page}`}>
         {isPage2 ? (
           <>
             {page2Sections.map((sec, i) => (
@@ -380,7 +290,7 @@ export function DevotionalTemplate({
             </div>
           </div>
         )}
-      </div>
+      </DevotionalChrome>
     </article>
   );
 }

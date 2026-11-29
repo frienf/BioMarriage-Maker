@@ -18,7 +18,7 @@
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import sharp from 'sharp';
+import sharp, { type OverlayOptions } from 'sharp';
 import { CHITRA_FRAMES } from '../src/templates/chitra-frames.ts';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -731,7 +731,7 @@ for (const [slug, p] of Object.entries(FRAMES)) {
   // reference copy outside Design Template/); bare names stay in srcDir.
   const file = /[/\\]/.test(p.src) ? path.resolve(p.src) : path.join(srcDir, p.src);
   const { width: W = 0, height: H = 0 } = await sharp(file).metadata();
-  const layers: sharp.OverlayOptions[] = [];
+  const layers: OverlayOptions[] = [];
 
   const box = p.sparkle === undefined && !p.crop ? { x: W - 96, y: H - 96, w: 80, h: 80 } : p.sparkle;
   if (box) {

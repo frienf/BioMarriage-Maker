@@ -8,6 +8,7 @@ import type { Biodata, DocLocale } from '@/lib/biodata';
 import { checkBiodata } from '@/lib/biodata';
 import { loadDraft } from '@/lib/draft';
 import { templateBySlug, templateMetadata } from '@/templates/catalog';
+import { documentPlan, priceFor } from '@/templates/document';
 import { A4, ScaledSheet, TemplateSheet } from '@/templates/render';
 import { formatINR } from '@/lib/money';
 import { AlertIcon, LockIcon } from '@/components/toran';
@@ -41,6 +42,9 @@ export function ReviewPay() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const def = data ? templateBySlug(data.templateSlug) : undefined;
   const metadata = data && def ? templateMetadata(def, locale) : undefined;
+  const plan = data && def ? documentPlan(def, data) : [];
+  const totalPrice = data && def ? priceFor(def, data) : 0;
+  const kundliAddon = data && def ? totalPrice - def.pricePaise : 0;
 
   useEffect(() => setData(loadDraft()), []);
 
@@ -57,7 +61,7 @@ export function ReviewPay() {
         setOverflowPages(null);
         return;
       }
-      setOverflowPages(overflowingPages(root.querySelectorAll('article'), def.pages, A4.h));
+       setOverflowPages(overflowingPages(root.querySelectorAll('article'), plan.length, A4.h));
     };
     const observer = new MutationObserver(measure);
     observer.observe(root, { childList: true, subtree: true, characterData: true });
@@ -71,7 +75,7 @@ export function ReviewPay() {
       document.fonts.removeEventListener('loadingdone', measure);
       root.removeEventListener('load', measure, true);
     };
-  }, [data, def]);
+  }, [data, def, plan.length]);
 
   const overflows = overflowPages !== null && overflowPages.length > 0;
   const issues = useMemo(() => (data ? checkBiodata(data) : []), [data]);
@@ -167,9 +171,15 @@ export function ReviewPay() {
             }}
           >
             <div ref={sheetRef} style={{ width: '100%', maxWidth: 420, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {([1, 2] as const).slice(0, def.pages).map((page) => (
-                <PreviewZoom key={page}><ScaledSheet width={420} responsive shadow watermark={tc('previewStamp')}>
-                  <TemplateSheet data={data} accent={def.accent} page={page} instanceId={`review-${page}`} />
+              {plan.map((pageSpec, index) => (
+                <PreviewZoom key={`${pageSpec.kind}-${index}`}><ScaledSheet width={420} responsive shadow watermark={tc('previewStamp')}>
+                  <TemplateSheet
+                    data={data}
+                    accent={def.accent}
+                    page={pageSpec.kind === 'biodata' ? pageSpec.index + 1 as 1 | 2 : 1}
+                    pageSpec={pageSpec}
+                    instanceId={`review-${index}`}
+                  />
                 </ScaledSheet></PreviewZoom>
               ))}
             </div>
@@ -197,8 +207,10 @@ export function ReviewPay() {
                 {[
                   [t('templateRow'), metadata!.title],
                   [t('languageRow'), LANG[data.docLocale]],
-                  [t('pagesRow'), String(def.pages)],
-                  [t('priceRow'), formatINR(def.pricePaise)]
+                  [t('pagesRow'), String(plan.length)],
+                  [t('priceRow'), formatINR(def.pricePaise)],
+                  ...(data.kundli ? [[t('kundaliRow'), formatINR(kundliAddon)]] : []),
+                  [t('totalRow'), formatINR(totalPrice)]
                 ].map(([k, v]) => (
                   <div key={k} style={{ display: 'grid', gridTemplateColumns: 'subgrid', gridColumn: '1 / -1' }}>
                     <dt className="muted">{k}</dt>
@@ -219,7 +231,7 @@ export function ReviewPay() {
               disabled={!consent || busy || issues.length > 0 || overflowPages === null || overflows || !scriptReady}
               onClick={pay}
             >
-              {busy ? t('sending') : t('pay', { price: formatINR(def.pricePaise) })}
+              {busy ? t('sending') : t('pay', { price: formatINR(totalPrice) })}
             </button>
 
             {overflows ? (

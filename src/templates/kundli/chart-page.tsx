@@ -68,7 +68,7 @@ export function ChartPage({
     <article lang={lang} id={`kundli-${instanceId}`} aria-labelledby={`kundli-title-${instanceId}`} data-chart-frame={theme.frame.kind} data-chart-fit={layout.overflow <= 0 ? 'fit' : 'overflow'} style={{ ...PAGE, background: theme.paper, color: theme.ink, fontFamily: theme.body }}>
       {theme.frame.kind === 'artwork' ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={frameSrc ?? theme.frame.artworkSrc} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none' }} />
+        <img data-chart-artwork data-chart-artwork-overlap="allowed" src={frameSrc ?? theme.frame.artworkSrc} {...DECORATIVE_ARTWORK_PROPS} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: ARTWORK_OBJECT_FIT, pointerEvents: 'none' }} />
       ) : null}
       {theme.frame.kind === 'devotional'
         ? <DevotionalChrome motif={theme.frame.motif} instanceId={instanceId}>{content}</DevotionalChrome>

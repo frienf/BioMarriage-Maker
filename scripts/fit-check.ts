@@ -6,7 +6,7 @@
  */
 import { chromium } from 'playwright';
 import { TEMPLATES, templateBySlug } from '../src/templates/catalog.ts';
-import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
+import { REFERENCE_CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
 const A4_H = 1123;
@@ -94,7 +94,7 @@ for (const tpl of catalogue) {
     }
   }
   const proofLocale = tpl.docLocales[0];
-  for (const chart of CHART_KINDS) {
+  for (const chart of REFERENCE_CHART_KINDS) {
     await checkKundli(tpl.slug, proofLocale, chart, 794, 1123, 'print');
   }
   await checkKundli(tpl.slug, proofLocale, 'dasha', 445, 630, 'screen');
@@ -105,5 +105,5 @@ if (over.length) {
   console.error(`\n${over.length} layout checks failed: ${over.join(', ')}`);
   process.exit(1);
 }
-console.log(`\nEvery template and ${CHART_KINDS.length}-chart print matrix fit (${catalogue.length * CHART_KINDS.length} chart cases).`);
+console.log(`\nEvery template and ${REFERENCE_CHART_KINDS.length}-chart print matrix fit (${catalogue.length * REFERENCE_CHART_KINDS.length} chart cases).`);
 process.exit(0);

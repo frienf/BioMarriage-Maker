@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Graha } from './types.ts';
 import { GRAHAS } from './types.ts';
 import { DIVISIONAL_CHART_KINDS } from './charts/types.ts';
-import { areDashaPeriodsValid } from './dasha-validation.ts';
+import { areDashaPeriodsValid, isValidDashaInstant } from './dasha-validation.ts';
 
 export const MAX_PLACE_NAME = 60;
 
@@ -36,16 +36,16 @@ const chartSchema = z.object({
 
 const dashaSubPeriodSchema = z.object({
   graha: z.enum(GRAHAS),
-  start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  start: z.string().refine(isValidDashaInstant),
+  end: z.string().refine(isValidDashaInstant),
   durationLabel: z.string().trim().min(1),
   current: z.boolean().optional()
 });
 
 const dashaPeriodSchema = z.object({
   graha: z.enum(GRAHAS),
-  start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  start: z.string().refine(isValidDashaInstant),
+  end: z.string().refine(isValidDashaInstant),
   durationLabel: z.string().trim().min(1),
   subPeriod: dashaSubPeriodSchema.optional(),
   current: z.boolean().optional()
@@ -56,6 +56,13 @@ const dashaPeriodsSchema = z.array(dashaPeriodSchema).superRefine((periods, ctx)
     ctx.addIssue({ code: 'custom', message: 'Dasha periods must contain valid, ordered, non-overlapping dates.' });
   }
 });
+
+const dashaMetadataSchema = z.object({
+  system: z.literal('vimshottari'),
+  yearLengthDays: z.literal(365.2425),
+  birthInstant: z.string().datetime({ offset: true }),
+  referenceInstant: z.string().datetime({ offset: true })
+}).strict();
 
 const provenanceSchema = z.object({
   authority: z.enum(['inhouse-ts-astronomy-engine', 'inhouse-vedastro-library', 'inhouse-swisseph', 'user-supplied']),
@@ -93,9 +100,18 @@ const reportSchema = z.object({
   settings: settingsSchema.optional(),
   charts: z.partialRecord(z.enum(DIVISIONAL_CHART_KINDS), chartSchema).optional(),
   dasha: dashaPeriodsSchema.optional(),
+  dashaMetadata: dashaMetadataSchema.optional(),
   provenance: provenanceSchema.optional(),
   availability: availabilitySchema.optional()
 }).strict();
+const computedReportSchema = reportSchema.extend({
+  provenance: provenanceSchema,
+  availability: availabilitySchema
+}).superRefine((report, ctx) => {
+  if (report.provenance.authority === 'user-supplied') {
+    ctx.addIssue({ code: 'custom', path: ['provenance', 'authority'], message: 'Computed reports require a production calculation authority.' });
+  }
+});
 
 const metaSchema = z.object({
   engine: z.string().min(1),
@@ -121,7 +137,7 @@ const commonSchema = {
 
 export const kundliSchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('manual'), ...commonSchema, birth: birthSchema.optional() }),
-  z.object({ mode: z.literal('computed'), ...commonSchema, birth: birthSchema })
+  z.object({ mode: z.literal('computed'), ...commonSchema, birth: birthSchema, report: computedReportSchema })
 ]);
 
 export type KundliSchema = z.infer<typeof kundliSchema>;

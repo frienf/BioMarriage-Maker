@@ -27,6 +27,12 @@ test('place search ranks prefix matches and caps the local result list', () => {
 function resultBundle(bundle: VedicBundle): ChartResult {
   return {
     ...bundle,
+    dasha: bundle.dasha ?? [{
+      graha: 'sun',
+      start: '2020-01-01',
+      end: '2026-01-01',
+      durationLabel: '6 years'
+    }],
     provenance: {
       authority: 'inhouse-ts-astronomy-engine',
       engineVersion: 'engine',
@@ -166,6 +172,7 @@ test('editor uses the server calculation boundary instead of the browser engine'
   const source = readFileSync(new URL('../src/components/editor/kundli-calculate.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /loadPlanAEngine|engine\.calculate/);
   assert.match(source, /calculateKundli/);
+  assert.match(source, /want: \['d1'\]/);
 });
 
 test('client calculation returns only an orchestrated result', async () => {

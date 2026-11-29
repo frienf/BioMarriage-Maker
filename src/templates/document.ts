@@ -1,5 +1,5 @@
 import type { Biodata } from '../lib/biodata.ts';
-import { CHART_KINDS, type ChartKind } from '../lib/kundli/charts/types.ts';
+import { REFERENCE_CHART_KINDS, type ChartKind } from '../lib/kundli/charts/types.ts';
 import type { TemplateDef } from './catalog.ts';
 
 export const KUNDLI_ADDON_PAISE = 2900;
@@ -14,7 +14,7 @@ export function documentPlan(def: TemplateDef, data: Biodata): PageSpec[] {
     index
   }));
   if (data.kundli !== undefined) {
-    pages.push(...CHART_KINDS.map((chartKind) => ({ kind: 'kundli' as const, chartKind })));
+    pages.push(...REFERENCE_CHART_KINDS.map((chartKind) => ({ kind: 'kundli' as const, chartKind })));
   }
   return pages;
 }

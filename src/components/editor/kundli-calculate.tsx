@@ -9,7 +9,6 @@ import { KUNDLI_PLACES, type KundliPlace } from '@/lib/kundli/client/places';
 import type { CalculationSettings, NormalizedBirth } from '@/lib/kundli/engine/contract';
 import { localToUtc } from '@/lib/kundli/engine/ts/tz';
 import type { Kundli } from '@/lib/kundli/types';
-import { DIVISIONAL_CHART_KINDS } from '@/lib/kundli/charts/types';
 import { PlacePicker } from './place-picker';
 
 const SETTINGS: CalculationSettings = {
@@ -62,7 +61,7 @@ export function KundliCalculate({
       const bundle = await calculateKundli({
         birth,
         settings: SETTINGS,
-        want: ['d1', ...DIVISIONAL_CHART_KINDS],
+        want: ['d1'],
         correlationId: 'kundli-editor'
       });
       onChange(toComputedKundli(bundle, {

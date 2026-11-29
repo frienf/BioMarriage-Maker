@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDashaTimelineModel } from '../src/lib/kundli/dasha.ts';
+import { buildVimshottariPeriods, NAKSHATRA_SPAN } from '../src/lib/kundli/engine/ts/vimshottari.ts';
+import { areDashaPeriodsValid, isValidDashaInstant } from '../src/lib/kundli/dasha-validation.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import type { DashaPeriod } from '../src/lib/kundli/types.ts';
 
@@ -23,13 +25,13 @@ const periods: DashaPeriod[] = [
   { graha: 'sun', start: '2038-04-12', end: '2044-04-12', durationLabel: '6 years' }
 ];
 
-test('Dasha periods are ordered by validated start labels', () => {
+test('Dasha periods reject out-of-order input before presentation sorting', () => {
   const model = buildDashaTimelineModel([periods[2], periods[0], periods[1]]);
-  assert.deepEqual(model.periods.map((period) => period.graha), ['venus', 'sun', 'moon']);
+  assert.equal(model.status, 'unavailable');
 });
 
 test('Dasha view model exposes only explicitly marked current periods', () => {
-  const model = buildDashaTimelineModel(periods);
+  const model = buildDashaTimelineModel([periods[1], periods[2], periods[0]]);
   assert.equal(model.status, 'available');
   assert.equal(model.currentPeriod?.graha, 'venus');
   assert.equal(model.currentSubPeriod?.graha, 'mercury');
@@ -78,4 +80,78 @@ test('Dasha labels are localized for English, Hindi, and Marathi', () => {
       ['विंशोत्तरी दशा', 'सध्याचा कालखंड', 'उप-कालखंड', 'पद्धत: विंशोत्तरी दशा', 'दशा डेटा उपलब्ध नाही.', 'विकास फिक्स्चर']
     ]
   );
+});
+
+test('Dasha validation preserves full ISO instants', () => {
+  assert.equal(areDashaPeriodsValid([{
+    graha: 'venus',
+    start: '2000-01-01T12:00:00.000Z',
+    end: '2001-01-01T12:00:00.000Z',
+    durationLabel: '1 year'
+  }]), true);
+});
+
+test('Dasha validation rejects impossible ISO calendar dates', () => {
+  assert.equal(isValidDashaInstant('2024-02-31T00:00:00.000Z'), false);
+  assert.equal(areDashaPeriodsValid([{
+    ...periods[0],
+    start: '2024-02-31T00:00:00.000Z',
+    end: '2025-02-28T00:00:00.000Z'
+  }]), false);
+});
+
+test('Dasha validation rejects unknown grahas and blank duration labels', () => {
+  assert.equal(areDashaPeriodsValid([{
+    ...periods[0],
+    graha: 'bogus' as DashaPeriod['graha']
+  }]), false);
+  assert.equal(areDashaPeriodsValid([{
+    ...periods[0],
+    durationLabel: ' '
+  }]), false);
+  assert.equal(areDashaPeriodsValid([{
+    ...periods[0],
+    subPeriod: {
+      graha: 'bogus' as DashaPeriod['graha'],
+      start: '2045-01-01',
+      end: '2046-01-01',
+      durationLabel: '1 year'
+    }
+  }]), false);
+});
+
+test('Vimshottari periods start from the Moon nakshatra and preserve nested bounds', () => {
+  const periods = buildVimshottariPeriods({
+    moonNakshatra: 0,
+    degreeIntoNakshatra: 0,
+    birthInstant: '2000-01-01T00:00:00.000Z',
+    referenceInstant: '2000-02-01T00:00:00.000Z'
+  });
+
+  assert.deepEqual(periods.slice(0, 3).map((period) => period.graha), ['ketu', 'venus', 'sun']);
+  assert.equal(periods[0].start, '2000-01-01T00:00:00.000Z');
+  assert.equal(periods[0].end, '2007-01-01T00:00:00.000Z');
+  assert.equal(periods[0].current, true);
+  assert.equal(periods[0].subPeriod?.graha, 'ketu');
+  assert.equal(periods[0].subPeriod?.current, true);
+  assert.ok(periods[0].subPeriod!.start >= periods[0].start);
+  assert.ok(periods[0].subPeriod!.end <= periods[0].end);
+});
+
+test('Vimshottari calculation refuses invalid Moon inputs', () => {
+  assert.deepEqual(buildVimshottariPeriods({
+    moonNakshatra: 27,
+    degreeIntoNakshatra: 0,
+    birthInstant: '2000-01-01T00:00:00.000Z'
+  }), []);
+});
+
+test('Vimshottari preserves ordering at sub-day precision', () => {
+  const periods = buildVimshottariPeriods({
+    moonNakshatra: 0,
+    degreeIntoNakshatra: NAKSHATRA_SPAN - 0.001,
+    birthInstant: '2000-01-01T00:00:00.000Z'
+  });
+  assert.ok(periods.length > 0);
+  assert.ok(periods[0].end > periods[0].start);
 });

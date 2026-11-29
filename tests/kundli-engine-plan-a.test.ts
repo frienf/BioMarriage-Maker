@@ -149,9 +149,9 @@ test('Plan A engine assembles a deterministic whole-sign D1 bundle', async () =>
   const capabilities = engine.capabilities();
   assert.equal(capabilities.features.d1.state, 'available');
   assert.equal(capabilities.features.nodes.state, 'gated');
-  assert.equal(capabilities.features.d9.state, 'available');
+  assert.equal(capabilities.features.d9.state, 'gated');
   for (const kind of ['d2', 'd3', 'd4', 'd7', 'd9', 'd10', 'd12', 'd16', 'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const) {
-    assert.equal(capabilities.features[kind].state, 'available');
+    assert.equal(capabilities.features[kind].state, 'gated');
   }
   const first = await engine.calculate(birth, settings, {
     want: ['d1'],
@@ -183,24 +183,25 @@ test('Plan A engine assembles a deterministic whole-sign D1 bundle', async () =>
   assert.deepEqual(first.flags, []);
 });
 
-test('Plan A derives only requested divisional placements from degree-aware D1', async () => {
+test('Plan A gates divisional placements until comparison evidence exists', async () => {
   const engine = createPlanAEngine();
-  const result = await engine.calculate(birth, settings, {
+  await assert.rejects(() => engine.calculate(birth, settings, {
     want: ['d1', 'd9', 'd30'],
     signal: new AbortController().signal,
     correlationId: 'divisional'
-  });
+  }), (error: unknown) => error instanceof Error &&
+    'code' in error && error.code === 'UNSUPPORTED_FEATURE');
+});
 
-  assert.deepEqual(Object.keys(result.divisional ?? {}).sort(), ['d30', 'd9']);
-  assert.equal(result.divisional?.d9?.grahas.sun.sign,
-    divisionalPlacement('d9', result.d1.grahas.sun.sign, result.d1.grahas.sun.degInSign!).sign);
-  assert.equal(result.divisional?.d30?.grahas.sun.sign,
-    divisionalPlacement('d30', result.d1.grahas.sun.sign, result.d1.grahas.sun.degInSign!).sign);
-  assert.equal(result.divisional?.d9?.grahas.sun.nakshatra, result.d1.grahas.sun.nakshatra);
-  assert.equal(result.divisional?.d9?.grahas.sun.pada, result.d1.grahas.sun.pada);
-  assert.equal(result.divisional?.d9?.grahas.sun.house, ((result.divisional.d9!.grahas.sun.sign -
-    result.divisional.d9!.lagna.sign + 12) % 12) + 1);
-  assert.equal(result.d9?.signs.sun, result.divisional?.d9?.grahas.sun.sign);
+test('Plan A gates Vimshottari periods until comparison evidence exists', async () => {
+  const result = await createKundliOrchestrator(createPlanAEngine()).calculate({
+    birth,
+    settings,
+    want: ['d1', 'dasha'],
+    correlationId: 'dasha'
+  });
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error.code, 'UNSUPPORTED_FEATURE');
 });
 
 test('Plan A rejects gated features instead of calculating unrequested output', async () => {
@@ -223,7 +224,8 @@ test('Plan A engine version hash matches its canonical rules files', () => {
     'src/lib/kundli/engine/ts/nakshatra.ts',
     'src/lib/kundli/engine/ts/nodes.ts',
     'src/lib/kundli/engine/ts/tz.ts',
-    'src/lib/kundli/engine/ts/vargas.ts'
+    'src/lib/kundli/engine/ts/vargas.ts',
+    'src/lib/kundli/engine/ts/vimshottari.ts'
   ];
   const canonical = files.map((file) => {
     const contents = readFileSync(file, 'utf8').replace(
@@ -294,12 +296,12 @@ test('Plan A varga self-check rejects a wrong engine output', async () => {
   const engine = createPlanAEngine();
   const [canary] = PLAN_A_CANARY_FIXTURES;
   const bundle = await engine.calculate(canary.birth, canary.settings, {
-    want: ['d1', 'd2', 'd3', 'd4', 'd7', 'd9', 'd10', 'd12', 'd16', 'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'],
+    want: ['d1'],
     signal: new AbortController().signal,
     correlationId: 'test'
   });
   assert.doesNotThrow(() => runVargaSelfCheck(bundle));
   const wrong = structuredClone(bundle);
-  wrong.divisional!.d9!.grahas.sun.sign = (wrong.divisional!.d9!.grahas.sun.sign + 1) % 12;
-  assert.throws(() => runVargaSelfCheck(wrong), /varga mismatch: d9/);
+  wrong.d1.grahas.sun.degInSign = (wrong.d1.grahas.sun.degInSign! + 1) % 30;
+  assert.throws(() => runVargaSelfCheck(wrong), /varga mismatch: d7/);
 });

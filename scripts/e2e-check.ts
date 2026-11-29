@@ -21,6 +21,9 @@ import path from 'node:path';
 import { emptyBiodata } from '../src/lib/biodata.ts';
 import { attachRazorpayOrder, createOrder, eraseOrder, orderByToken, setPdfStatus } from '../src/lib/orders.ts';
 import { pdfPathFor } from '../src/lib/pdf.ts';
+import { SAMPLE_DETAILED } from '../src/lib/kundli/samples.ts';
+import { documentPlan, priceFor } from '../src/templates/document.ts';
+import { templateBySlug } from '../src/templates/catalog.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
 const keySecret = process.env.RAZORPAY_KEY_SECRET ?? '';
@@ -53,6 +56,8 @@ const sample = {
   phone: '+91 98000 00010',
   address: 'Kothrud, Pune'
 };
+const sampleDef = templateBySlug(sample.templateSlug)!;
+const samplePages = documentPlan(sampleDef, sample).length;
 
 console.log('\nDatabase-backed paths\n');
 
@@ -65,7 +70,7 @@ const rzpPaymentId = `pay_test_${randomUUID().replace(/-/g, '').slice(0, 14)}`;
 
 await step('a new order starts unpaid and priced from the catalogue', async () => {
   assert.equal(order.status, 'awaiting_payment');
-  assert.equal(order.pricePaise, 4900);
+   assert.equal(order.pricePaise, priceFor(sampleDef, sample));
   assert.equal(order.downloadsUsed, 0);
   assert.equal(order.downloadLimit, 5);
   // Setup for the payment steps, inside a step so a failure here still erases
@@ -160,8 +165,28 @@ await step('the first download renders a real PDF', async () => {
   const bytes = Buffer.from(await res.arrayBuffer());
   assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-', 'that is not a PDF');
   const pages = bytes.toString('latin1').match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
-  assert.equal(pages, 1, `a one-page template should print one page, not ${pages}`);
-  assert.equal((await orderByToken(token))!.downloadsUsed, 1);
+   assert.equal(pages, samplePages, `the base template should print ${samplePages} page(s), not ${pages}`);
+   assert.equal((await orderByToken(token))!.downloadsUsed, 1);
+});
+
+await step('a Kundali order adds its price and chart pages', async () => {
+  const kundaliData = { ...sample, fullName: 'Kundali Integration Test', kundli: SAMPLE_DETAILED };
+  const kundali = await createOrder(kundaliData, null);
+  try {
+    assert.equal(kundali.pricePaise, priceFor(sampleDef, kundaliData));
+    const kundaliRzpOrderId = `order_test_${randomUUID().replace(/-/g, '').slice(0, 14)}`;
+    await attachRazorpayOrder(kundali.token, kundaliRzpOrderId);
+    const body = webhookBody('payment.captured').replace(rzpOrderId, kundaliRzpOrderId);
+    await postWebhook(body, sign(body, hookSecret), `evt_${randomUUID()}`);
+    const res = await fetch(`${origin}/api/download/${kundali.token}`);
+    assert.equal(res.status, 200);
+    const bytes = Buffer.from(await res.arrayBuffer());
+    const pages = bytes.toString('latin1').match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
+    const expectedPages = documentPlan(sampleDef, kundaliData).length;
+    assert.equal(pages, expectedPages, `a Kundali should print ${expectedPages} pages, not ${pages}`);
+  } finally {
+    await eraseOrder(kundali.token).catch(() => {});
+  }
 });
 
 await step('the allowance is spent exactly five times', async () => {
@@ -236,7 +261,7 @@ await step('erasure removes the details and closes every door', async () => {
   assert.equal((await orderByToken(token))!.pdfPath, null);
   assert.ok(row.deletedAt, 'the erasure must be recorded');
   assert.equal(row.orderNumber, order.orderNumber, 'the row stays, for accounts and refunds');
-  assert.equal(row.pricePaise, 4900);
+   assert.equal(row.pricePaise, priceFor(sampleDef, sample));
 
   assert.equal((await fetch(`${origin}/print/${token}`)).status, 404);
   assert.equal((await fetch(`${origin}/api/download/${token}`)).status, 410);

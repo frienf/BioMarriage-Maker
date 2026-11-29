@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { kundliSchema } from './kundli/schema.ts';
 
 /**
  * One field model for every template and every language.
@@ -100,7 +101,8 @@ export const biodataSchema = z.object({
   email: z.union([z.literal(''), z.string().email()]).optional().default(''),
   address: z.string().trim().max(LIMITS.long).optional().default(''),
 
-  photo: photo.optional().default({ src: '', position: '50% 30%' })
+  photo: photo.optional().default({ src: '', position: '50% 30%' }),
+  kundli: kundliSchema.optional()
 });
 
 export type Biodata = z.infer<typeof biodataSchema>;

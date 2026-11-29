@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { emptyBiodata } from '../src/lib/biodata.ts';
 import * as edits from '../src/lib/order-edits.ts';
+import { createPlanAEngine } from '../src/lib/kundli/engine/ts/engine.ts';
+import { createKundliOrchestrator } from '../src/lib/kundli/server/orchestrator.ts';
+import { toComputedKundli } from '../src/lib/kundli/client/chart.ts';
+import { localToUtc } from '../src/lib/kundli/engine/ts/tz.ts';
 const { editableOrder, prepareOrderEdit } = edits;
 
 const now = new Date('2026-01-01T00:00:00Z');
@@ -42,6 +46,54 @@ test('validates biodata, publication rules, glyphs, and template locale', async 
   for (const biodata of [null, { ...data, dob: '2020-01-01' }, { ...data, fullName: '😀' }, { ...data, templateSlug: 'unknown' }, { ...data, templateSlug: 'hindi-paramparik', docLocale: 'en' }]) {
     assert.equal((await prepareOrderEdit(order, { biodata, expectedRevision: 0 }, now)).kind, 'invalid');
   }
+});
+
+test('paid edits reject forged computed Kundli data', async () => {
+  const birth = {
+    date: '1990-06-15',
+    time: '12:00',
+    zone: 'Asia/Kolkata',
+    place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+  };
+  const utc = localToUtc(birth.date, birth.time, birth.zone);
+  const result = await createKundliOrchestrator(createPlanAEngine()).calculate({
+    birth: {
+      localDate: birth.date,
+      localTime: birth.time,
+      utcInstant: utc.utcInstant,
+      utcOffsetMinutes: utc.offsetMinutes,
+      latE4: 190760,
+      lonE4: 728777,
+      precision: { kind: 'exact' }
+    },
+    settings: {
+      ayanamsa: 'lahiri',
+      houseSystem: 'whole-sign',
+      nodeConvention: 'mean',
+      topocentric: false,
+      rulesetVersion: 'kundli-rules-1'
+    },
+    want: ['d1'],
+    correlationId: 'edit-test'
+  });
+  if (!result.ok) throw result.error;
+  const kundli = toComputedKundli(result.value, birth, 'north');
+  const forged = {
+    ...kundli,
+    chart: {
+      ...kundli.chart,
+      grahas: {
+        ...kundli.chart.grahas,
+        moon: { ...kundli.chart.grahas.moon, sign: (kundli.chart.grahas.moon.sign + 1) % 12 }
+      }
+    }
+  };
+  const existing = { ...order, biodata: { ...data, kundli } };
+  const decision = await prepareOrderEdit(existing, {
+    biodata: { ...existing.biodata, kundli: forged, fullName: 'Anita' },
+    expectedRevision: 0
+  }, now);
+  assert.equal(decision.kind, 'invalid');
 });
 
 test('permits current template despite price increases but rejects a costlier switch', async () => {

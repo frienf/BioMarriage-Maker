@@ -7,6 +7,15 @@ export const DIVISIONAL_CHART_KINDS = [
   'd7',
   'd9',
   'd10',
+  'd12',
+  'd16',
+  'd20',
+  'd24',
+  'd27',
+  'd30',
+  'd40',
+  'd45',
+  'd60',
 ] as const;
 
 export const CHART_KINDS = [
@@ -14,6 +23,27 @@ export const CHART_KINDS = [
   'chandra',
   'surya',
   ...DIVISIONAL_CHART_KINDS,
+  'dasha'
+] as const;
+
+export const REFERENCE_CHART_KINDS = [
+  'd1',
+  'chandra',
+  'surya',
+  'd2',
+  'd3',
+  'd7',
+  'd9',
+  'd10',
+  'd12',
+  'd16',
+  'd20',
+  'd24',
+  'd27',
+  'd30',
+  'd40',
+  'd45',
+  'd60',
   'dasha'
 ] as const;
 

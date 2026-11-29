@@ -58,13 +58,28 @@ const d10 = chart(9, {
   venus: 11, saturn: 10, rahu: 5, ketu: 11
 });
 
+const layoutOnlyChart = (seed: number): ChartFixture => chart(seed % 12, {
+  sun: (seed + 0) % 12, moon: (seed + 2) % 12, mars: (seed + 4) % 12,
+  mercury: (seed + 6) % 12, jupiter: (seed + 8) % 12, venus: (seed + 10) % 12,
+  saturn: (seed + 1) % 12, rahu: (seed + 3) % 12, ketu: (seed + 9) % 12
+});
+
 export const CHART_FIXTURES: Record<DivisionalChartKind, VisualChartFixture> = deepFreeze({
   d2: { kind: 'd2', status: 'fixture', chart: d2 },
   d3: { kind: 'd3', status: 'fixture', chart: d3 },
   d4: { kind: 'd4', status: 'fixture', chart: d4 },
   d7: { kind: 'd7', status: 'fixture', chart: d7 },
   d9: { kind: 'd9', status: 'fixture', chart: d9 },
-  d10: { kind: 'd10', status: 'fixture', chart: d10 }
+  d10: { kind: 'd10', status: 'fixture', chart: d10 },
+  d12: { kind: 'd12', status: 'fixture', chart: layoutOnlyChart(1) },
+  d16: { kind: 'd16', status: 'fixture', chart: layoutOnlyChart(3) },
+  d20: { kind: 'd20', status: 'fixture', chart: layoutOnlyChart(5) },
+  d24: { kind: 'd24', status: 'fixture', chart: layoutOnlyChart(7) },
+  d27: { kind: 'd27', status: 'fixture', chart: layoutOnlyChart(9) },
+  d30: { kind: 'd30', status: 'fixture', chart: layoutOnlyChart(2) },
+  d40: { kind: 'd40', status: 'fixture', chart: layoutOnlyChart(4) },
+  d45: { kind: 'd45', status: 'fixture', chart: layoutOnlyChart(6) },
+  d60: { kind: 'd60', status: 'fixture', chart: layoutOnlyChart(8) }
 });
 
 export const DASHA_FIXTURE: VisualDashaFixture = deepFreeze({

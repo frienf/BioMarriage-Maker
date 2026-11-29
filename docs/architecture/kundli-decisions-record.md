@@ -8,7 +8,7 @@
 | Phase | Scope | Status | Signed (owner) | Date |
 |---|---|---|---|---|
 | P0 | Audits, baseline scripts, decision packet. No production code, no new dependency | **AUTHORISED** by the 2026-11-14 OpenCode prompt | n/a | 2026-11-14 |
-| P1 | Manual Kundli page, no engine (`kundli-implementation-roadmap.md` P1-1 to P1-7), behind a flag that defaults off | `PENDING` | | |
+| P1 | Manual Kundli page, no engine (`kundli-implementation-roadmap.md` P1-1 to P1-7), behind a flag that defaults off | `APPROVED` | Owner approval recorded in OpenCode | 2026-11-22 |
 | P2 | Engine integration (Plan A or Plan B). Requires Q-1 commit, Q-2, Q-16, and Q-3 if Plan B | `PENDING` | | |
 | P3 | Validation and oracles. Requires Q-8 and Q-9 for full gates | `PENDING` | | |
 | P4 | Standalone Kundli Maker and paid report. Requires P3 gates G1 to G5 | `PENDING` | | |
@@ -26,10 +26,10 @@ If the owner writes `ACCEPT DEFAULTS` here, the agent may use the default for ev
 
 | # | Decision | Default (if accepted) | Evidence and recommendation (agent may fill) | Owner decision |
 |---|---|---|---|---|
-| Q-1 | Which code is the calculation code, and which commit is pinned | VedAstro/VedAstro (named 2026-11-13); **commit to be pinned by the P0-2 audit** | | |
-| Q-2 | Preview calculation runs in the browser (needs the TypeScript engine) or on the server (one-line privacy copy change) | none; must be decided | | |
+| Q-1 | Which code is the calculation code, and which commit is pinned | VedAstro/VedAstro; **audit identity pin:** `4d14da8ae07560d5a4d8ba95ea6f5f5cf997e298` (2026-10-04 tip inspected). The checkout is not build-certified because referenced core definitions are absent from the tracked tree. | Source audit complete; use this SHA only as the offline reference identity, not as a production artifact. | |
+| Q-2 | Preview calculation runs in the browser (needs the TypeScript engine) or on the server (one-line privacy copy change) | none; must be decided | Browser preview remains the recommendation: no birth-input request and no server CPU cost; Plan A is required. | |
 | Q-3 | If Swiss Ephemeris is used: AGPL for the covered project, or a Professional License | none; counsel first | | |
-| Q-4 | Default node convention | mean | | |
+| Q-4 | Default node convention | mean | VedAstro exposes a mean/true switch at `Library/Logic/Tools.cs:2404-2417`; Plan A should set mean explicitly rather than inherit its mutable global default. | |
 | Q-5 | Dasha year length | 365.25 days | | |
 | Q-6 | Default chart style | North | | |
 | Q-7 | Add-on price and standalone price | ₹29 add-on (placeholder), ₹29 standalone | | |
@@ -40,10 +40,10 @@ If the owner writes `ACCEPT DEFAULTS` here, the agent may use the default for ev
 | Q-12 | Standalone v1 report sections | D1, D9, Panchang, Dasha (matching and dosha excluded) | | |
 | Q-13 | Counsel: privacy wording, DPDP obligations, AGPL boundary for a sidecar | none; counsel | | |
 | Q-14 | Who performs native review of Hindi and Marathi | none; owner | | |
-| Q-15 | Place list | hand-checked seed only | | |
-| Q-16 | Plan A (TypeScript engine in production, VedAstro as offline reference) or Plan B (VedAstro in production) | Plan A | | |
-| Q-17 | Counsel: internal, non-distributed CI use of Swiss Ephemeris through the reference runner | none; counsel | | |
-| Q-18 | Supported birth-year range | 1900 to present; others manual-only | | |
+| Q-15 | Place list | hand-checked seed only | The larger GeoNames list is acceptable in Plan A if bundled with attribution; it avoids VedAstro's network-backed location manager. | |
+| Q-16 | Plan A (TypeScript engine in production, VedAstro as offline reference) or Plan B (VedAstro in production) | Plan A | Recommended. VedAstro uses SwissEphNet, has network-capable location/data surfaces, mutable global settings, and a Placidus house path that conflicts with the product's whole-sign rule. | |
+| Q-17 | Counsel: internal, non-distributed CI use of Swiss Ephemeris through the reference runner | none; counsel | Still required. The source is MIT, but the Swiss Ephemeris dependency has a separate licensing boundary. | |
+| Q-18 | Supported birth-year range | 1900 to present; others manual-only | Keep the proposed range; this is a product input policy independent of VedAstro's broader historical capabilities. | |
 | Q-19 | Paid report extras computed on first download or at payment confirmation | first download | | |
 | Q-20 | Plan B only: .NET runtime, who maintains the wrapper, hosting | none; only if Plan B | | |
 

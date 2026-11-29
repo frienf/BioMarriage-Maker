@@ -1,6 +1,7 @@
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
 import type { DivisionalChartKind } from '../charts/types.ts';
+import type { DashaPeriod } from '../types.ts';
 
 export type FeatureId = 'd1' | 'moon-details' | 'nodes' | 'retrograde' |
   DivisionalChartKind | 'panchang' | 'dasha';
@@ -101,6 +102,13 @@ export interface DivisionalChart {
   grahas: Record<Graha, GrahaPlacement>;
 }
 
+export interface DashaMetadata {
+  system: 'vimshottari';
+  yearLengthDays: 365.2425;
+  birthInstant: string;
+  referenceInstant: string;
+}
+
 // Engine output stays provenance-free; the orchestrator is the only authority that adds it.
 export interface VedicBundle {
   schema: 'kundli.chart.v1';
@@ -111,6 +119,8 @@ export interface VedicBundle {
   };
   d9?: { signs: Record<Graha, number> };
   divisional?: Partial<Record<DivisionalChartKind, DivisionalChart>>;
+  dasha?: DashaPeriod[];
+  dashaMetadata?: DashaMetadata;
   panchang?: { tithi: number; yoga: number; karana: number };
   flags: ChartFlag[];
 }
@@ -164,7 +174,7 @@ export interface VedicEngine {
   calculate(
     birth: NormalizedBirth,
     settings: CalculationSettings,
-    opts: { want: FeatureId[]; signal: AbortSignal; correlationId: string }
+    opts: { want: FeatureId[]; signal: AbortSignal; correlationId: string; referenceInstant?: string }
   ): Promise<VedicBundle>;
 }
 
@@ -172,6 +182,7 @@ export interface CalculateRequest {
   birth: NormalizedBirth;
   settings: CalculationSettings;
   want: FeatureId[];
+  referenceInstant?: string;
   signal?: AbortSignal;
   correlationId?: string;
 }
@@ -182,6 +193,7 @@ export interface KundliBlock {
   style: 'north' | 'south';
   report?: {
     dasha?: Array<{ lord: Graha; level: 1 | 2 | 3; startUtc: string; endUtc: string }>;
+    dashaMetadata?: DashaMetadata;
     panchang?: { tithi: number; yoga: number; karana: number };
     d9?: { signs: Record<Graha, number> };
     computedAt: string;
@@ -290,7 +302,11 @@ function canonicalJson(value: unknown): string {
   return `{${entries.join(',')}}`;
 }
 
-export function inputHash(birth: NormalizedBirth | BirthInput, settings: CalculationSettings): string {
+export function inputHash(
+  birth: NormalizedBirth | BirthInput,
+  settings: CalculationSettings,
+  referenceInstant?: string
+): string {
   const normalized = 'exact' in birth
     ? {
         utcInstant: birth.inferred.utcInstant,
@@ -305,7 +321,8 @@ export function inputHash(birth: NormalizedBirth | BirthInput, settings: Calcula
     lonE4: Math.round(normalized.lonE4),
     precision: normalized.precision,
     settings,
-    rulesetVersion: settings.rulesetVersion
+    rulesetVersion: settings.rulesetVersion,
+    ...(referenceInstant === undefined ? {} : { referenceInstant })
   }));
 }
 

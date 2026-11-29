@@ -15,14 +15,16 @@ import { sampleFor } from '@/templates/sample';
 import { formatINR } from '@/lib/money';
 import { AlertIcon, LockIcon, Tick } from '@/components/toran';
 import { StepAbout, StepContact, StepFamily, StepHoroscope, StepPersonal, StepWork, PhotoStep } from './steps';
+import { KundliStep } from './kundli-step';
 import { allowedTemplate, overflowingPages } from '@/lib/paid-editor';
 import type { PaidEdit } from './paid-editor-loader';
 import { createEditHistoryGuard } from '@/lib/edit-history';
 import { PreviewZoom } from '@/components/preview-zoom';
 import { useToast } from '@/components/toast-provider';
 import { detectDocumentLocale, resolveDetectedLocale } from '@/lib/language-detection';
+import { documentPlan } from '@/templates/document';
 
-const STEP_KEYS = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7'] as const;
+const STEP_KEYS = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7', 'step8'] as const;
 const DOC_LANGUAGE_NAMES: Record<DocLocale, string> = { en: 'English', hi: 'हिन्दी', mr: 'मराठी' };
 
 /** A short slide in the direction of travel. `custom` carries +1 forward,
@@ -133,8 +135,8 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
 
   const measurePages = useCallback(() => {
     if (!sheetRef.current || document.fonts.status !== 'loaded') return null;
-    return overflowingPages(sheetRef.current.querySelectorAll('article'), def.pages, A4.h);
-  }, [def.pages]);
+    return overflowingPages(sheetRef.current.querySelectorAll('article'), documentPlan(def, data).length, A4.h);
+  }, [data, def]);
 
   useEffect(() => {
     const measure = () => setOverflowPages(measurePages());
@@ -271,8 +273,10 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
     <StepHoroscope key="h" data={data} set={set} />,
     <StepAbout key="a" data={data} set={set} />,
     <StepContact key="c" data={data} set={set} errors={errorMap} />,
-    <PhotoStep key="ph" data={data} set={setPhoto} paid={!!paid} pending={photoPending} onPending={setPhotoPending} />
+    <PhotoStep key="ph" data={data} set={setPhoto} paid={!!paid} pending={photoPending} onPending={setPhotoPending} />,
+    <KundliStep key="k" data={data} locale={locale as DocLocale} value={data.kundli} onChange={(kundli) => set({ kundli })} />
   ];
+  const plan = documentPlan(def, data);
 
   return (
     <div style={{ background: 'var(--canvas)', minHeight: '100vh' }}>
@@ -327,7 +331,7 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
       </header>
 
       <div className="shell" style={{ maxWidth: 1280, paddingTop: 28, paddingBottom: 48, display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'flex-start' }}>
-        <main id="main" className="panel" style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <main id="main" data-editor-hydrated={hydrated ? 'true' : undefined} className="panel" style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <h1 className="display" style={{ fontSize: 34 }}>
               {t(STEP_KEYS[step])}
@@ -464,11 +468,17 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
           <p role="status" aria-live="polite" aria-atomic="true" className="xsmall muted">{languageNotice}</p>
 
           <div ref={sheetRef} onLoadCapture={() => setOverflowPages(measurePages())} style={{ alignSelf: 'center', width: '100%', maxWidth: 445, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {([1, 2] as const).slice(0, def.pages).map((page) => (
-              <div key={page} style={{ maxWidth: '100%' }}>
-                {def.pages > 1 && <p className="small muted">{t('previewPage', { page, total: def.pages })}</p>}
+            {plan.map((pageSpec, index) => (
+              <div key={`${pageSpec.kind}-${index}`} style={{ maxWidth: '100%' }}>
+                <p className="small muted">{t('previewPage', { page: index + 1, total: plan.length })}</p>
                 <PreviewZoom><ScaledSheet width={445} responsive shadow watermark={tc('previewStamp')}>
-                  <TemplateSheet data={data} accent={def.accent} page={page} instanceId={`editor-${page}`} />
+                  <TemplateSheet
+                    data={data}
+                    accent={def.accent}
+                    page={pageSpec.kind === 'biodata' ? pageSpec.index + 1 as 1 | 2 : 1}
+                    pageSpec={pageSpec}
+                    instanceId={`editor-${index}`}
+                  />
                 </ScaledSheet></PreviewZoom>
               </div>
             ))}
@@ -476,10 +486,10 @@ export function Editor({ initialSlug, useSample, paid }: { initialSlug: string; 
 
           <div aria-live="polite" aria-atomic="true">
             {overflowPages === null ? <p className="xsmall muted">{t('measuringPages')}</p> :
-              ([1, 2] as const).slice(0, def.pages).map((page) => (
-                <p key={page} className="xsmall" style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', color: overflowPages.includes(page) ? 'var(--danger)' : 'var(--teal-note)' }}>
-                  {overflowPages.includes(page) ? <AlertIcon /> : <Tick size={18} />}
-                  {t(overflowPages.includes(page) ? 'pageOverflow' : 'pageFits', { page })}
+              plan.map((pageSpec, index) => (
+                <p key={`${pageSpec.kind}-${index}`} className="xsmall" style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', color: overflowPages.includes(index + 1) ? 'var(--danger)' : 'var(--teal-note)' }}>
+                  {overflowPages.includes(index + 1) ? <AlertIcon /> : <Tick size={18} />}
+                  {t(overflowPages.includes(index + 1) ? 'pageOverflow' : 'pageFits', { page: index + 1 })}
                 </p>
               ))}
           </div>

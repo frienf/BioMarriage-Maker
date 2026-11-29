@@ -136,6 +136,18 @@ test('artwork pages reuse the biodata scaling and decorative accessibility polic
   assert.deepEqual(DECORATIVE_ARTWORK_PROPS, { alt: '', 'aria-hidden': true, draggable: false });
 });
 
+test('the browser audit marks artwork policy and checks customer-route isolation', () => {
+  const audit = readFileSync(new URL('../scripts/kundli-template-audit.ts', import.meta.url), 'utf8');
+  const chartPage = readFileSync(new URL('../src/templates/kundli/chart-page.tsx', import.meta.url), 'utf8');
+  const devotionalChrome = readFileSync(new URL('../src/templates/devotional-chrome.tsx', import.meta.url), 'utf8');
+  assert.match(audit, /data-chart-artwork/);
+  assert.match(audit, /artworkOverlapPolicy/);
+  assert.match(audit, /detailWithinFrame:\s*!detail/);
+  assert.match(audit, /customerRoute/);
+  assert.match(chartPage, /data-chart-artwork/);
+  assert.match(devotionalChrome, /data-chart-artwork/);
+});
+
 test('A4 padding parsing follows CSS shorthand', () => {
   assert.deepEqual(parsePagePadding('10px 20px 30px 40px'), { top: 10, right: 20, bottom: 30, left: 40 });
   assert.deepEqual(parsePagePadding('10px 20px'), { top: 10, right: 20, bottom: 10, left: 20 });

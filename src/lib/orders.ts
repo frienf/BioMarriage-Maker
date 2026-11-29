@@ -6,6 +6,7 @@ import { orderNumber, purchaseToken } from './ids.ts';
 import { removeOrderPdfs } from './pdf-store.ts';
 import type { Biodata } from './biodata.ts';
 import { templateBySlug } from '../templates/catalog.ts';
+import { priceFor } from '../templates/document.ts';
 
 /** How long a purchase stays usable. Matches what the privacy page promises. */
 export const RETENTION_DAYS = 14;
@@ -27,7 +28,7 @@ export async function createOrder(data: Biodata, accent: string | null) {
       accent,
       // Priced from the catalogue here and then never again: whatever the
       // catalogue says later, this order was sold at this price.
-      pricePaise: def.pricePaise,
+      pricePaise: priceFor(def, data),
       status: 'awaiting_payment',
       biodata: data
     })

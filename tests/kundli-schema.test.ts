@@ -83,6 +83,51 @@ test('accepts computed report provenance and availability metadata', () => {
   assert.equal(kundliSchema.safeParse(computed).success, true);
 });
 
+test('rejects computed reports without provenance and availability metadata', () => {
+  const computed = {
+    ...structuredClone(SAMPLE_MANUAL),
+    mode: 'computed' as const,
+    birth: {
+      date: '1990-06-15',
+      time: '12:00',
+      zone: 'Asia/Kolkata',
+      place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+    },
+    report: { charts: { d9: structuredClone(SAMPLE_MANUAL.chart) } }
+  };
+
+  assert.equal(kundliSchema.safeParse(computed).success, false);
+});
+
+test('rejects user-supplied provenance on computed reports', () => {
+  const computed = {
+    ...structuredClone(SAMPLE_MANUAL),
+    mode: 'computed' as const,
+    birth: {
+      date: '1990-06-15',
+      time: '12:00',
+      zone: 'Asia/Kolkata',
+      place: { name: 'Mumbai', lat: 19.076, lon: 72.8777 }
+    },
+    report: {
+      provenance: {
+        authority: 'user-supplied' as const,
+        engineVersion: 'external',
+        ephemeris: { source: 'other' as const, version: 'external' },
+        settingsApplied: { ayanamsa: 'lahiri', nodeConvention: 'mean' },
+        inputHash: 'a'.repeat(64),
+        bundleId: 'bundle',
+        correlationId: 'correlation',
+        calculatedAt: '2026-11-29T00:00:00.000Z',
+        singleAuthority: true as const
+      },
+      availability: { d1: { state: 'available' as const } }
+    }
+  };
+
+  assert.equal(kundliSchema.safeParse(computed).success, false);
+});
+
 test('rejects impossible, reversed, overlapping, and out-of-parent Dasha dates', () => {
   const cases = [
     { start: '2024-02-31', end: '2030-01-01' },

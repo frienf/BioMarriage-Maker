@@ -3,7 +3,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { isVisibleLocalizedSubPeriod } from '../src/lib/kundli/dasha-render-check.ts';
-import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
+import { REFERENCE_CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 import { templateBySlug } from '../src/templates/catalog.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
@@ -26,7 +26,7 @@ const viewports = [
   { name: 'editor', width: 445, height: 630, media: 'screen' as const }
 ];
 const cases = [
-  ...themes.flatMap((theme) => locales.flatMap((lang) => CHART_KINDS.map((chart) => ({
+  ...themes.flatMap((theme) => locales.flatMap((lang) => REFERENCE_CHART_KINDS.map((chart) => ({
     theme,
     variant: chart === 'dasha' ? 'dasha' as const : 'north' as const,
     lang,
@@ -44,7 +44,6 @@ const failures: string[] = [];
 
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage();
 
 for (const item of cases) {
   const { theme, variant, lang } = item;
@@ -52,6 +51,7 @@ for (const item of cases) {
   const template = templateBySlug(theme);
   const locale = template?.docLocales.includes(lang) ? lang : template?.docLocales[0] ?? lang;
   for (const viewport of viewports) {
+    const page = await browser.newPage();
     const id = `${theme}.${variant}.${lang}.${chart ?? 'd1'}.${viewport.name}`;
     const titleKind = chart ?? (variant === 'dasha' ? 'dasha' : 'd1');
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -59,19 +59,30 @@ for (const item of cases) {
     let response;
     try {
       response = await page.goto(`${origin}/print/sample-kundli/${variant}?lang=${lang}&theme=${theme}${chart ? `&chart=${chart}` : ''}`, {
-        waitUntil: 'domcontentloaded',
-        timeout: 30_000
+        waitUntil: 'commit',
+        timeout: 60_000
       });
     } catch (error) {
       failures.push(`${id}: navigation failed: ${error instanceof Error ? error.message : String(error)}`);
       console.log(`FAIL ${id}`);
+      await page.close();
       continue;
     }
     if (!response?.ok()) {
       failures.push(`${id}: route returned ${response?.status() ?? 'no response'}`);
+      await page.close();
       continue;
     }
-    await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 15_000 });
+    try {
+      // Cold dev compilation can exceed the navigation timeout for the first
+      // locale/chart combination; readiness is still bounded independently.
+      await page.waitForSelector('[data-print-ready="true"]', { state: 'attached', timeout: 60_000 });
+    } catch (error) {
+      failures.push(`${id}: readiness failed: ${error instanceof Error ? error.message : String(error)}`);
+      console.log(`FAIL ${id}`);
+      await page.close();
+      continue;
+    }
        const result = await page.evaluate(({ locale, variant, chart, chartTitle, chartUnavailable, subPeriodLabel, fixtureLabel, print }) => {
        const article = document.querySelector('article');
        const sheet = document.querySelector<HTMLElement>('.print-sheet');
@@ -197,7 +208,8 @@ for (const item of cases) {
          const rect = node.getBoundingClientRect();
          return { name: contentSelectors[index][0], top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left };
        });
-       const inA4 = Boolean(sheetRect) && contentNodes.length === 4 && contentBounds.every((rect) =>
+        const expectedContentRegions = variant === 'dasha' ? 3 : 4;
+        const inA4 = Boolean(sheetRect) && contentNodes.length === expectedContentRegions && contentBounds.every((rect) =>
          rect.top >= sheetRect!.top - 1 &&
          rect.left >= sheetRect!.left - 1 &&
          rect.right <= sheetRect!.right + 1 &&
@@ -281,17 +293,24 @@ for (const item of cases) {
          second!.left < first!.right - 1 &&
          first!.top < second!.bottom - 1 &&
          second!.top < first!.bottom - 1;
+        const detailFit = variant === 'dasha'
+          ? !detail
+          : Boolean(
+            detail &&
+            inside(regionMetrics.detail, regionMetrics.shell) &&
+            noScrollOverflow(regionMetrics.detail)
+          );
         const nestedFit = Boolean(
-         shell && body && detail && footer &&
-         inside(regionMetrics.body, regionMetrics.shell) &&
-         inside(regionMetrics.detail, regionMetrics.shell) &&
-         inside(regionMetrics.footer, regionMetrics.shell) &&
-         (!planetTable || inside(regionMetrics.planetTable, regionMetrics.detail)) &&
+          shell && body && footer &&
+          inside(regionMetrics.body, regionMetrics.shell) &&
+          detailFit &&
+          inside(regionMetrics.footer, regionMetrics.shell) &&
+          (!planetTable || inside(regionMetrics.planetTable, regionMetrics.detail)) &&
           planetTables.every((node) => noHorizontalOverflow(metrics(node))) &&
            (!table || inside(regionMetrics.table, tableParentMetrics)) &&
-         noScrollOverflow(regionMetrics.shell) &&
-         noScrollOverflow(regionMetrics.body) &&
-         noScrollOverflow(regionMetrics.detail) &&
+          noScrollOverflow(regionMetrics.shell) &&
+          noScrollOverflow(regionMetrics.body) &&
+          detailFit &&
           (!table || noHorizontalOverflow(regionMetrics.table)) &&
          noScrollOverflow(regionMetrics.footer) &&
          !overlapsRegions(regionMetrics.body, regionMetrics.detail) &&
@@ -425,8 +444,7 @@ for (const item of cases) {
           failures.push(`${id}: chart has no localized accessible name`);
         }
         if (result.forbidden) failures.push(`${id}: forbidden SVG elements: ${result.forbidden}`);
-        const designOnly = chart === 'd2' || chart === 'd3' || chart === 'd4' || chart === 'd7' ||
-          chart === 'd9' || chart === 'd10' || chart === 'dasha';
+         const designOnly = chart !== 'd1' && chart !== 'chandra' && chart !== 'surya';
         if (result.fixtureVisible !== designOnly) {
           failures.push(`${id}: fixture marker provenance is incorrect`);
         }
@@ -451,7 +469,8 @@ for (const item of cases) {
        if (process.env.KUNDLI_SCREENSHOTS === '1') {
          await page.screenshot({ path: path.join(outDir, `${id}.png`), fullPage: true });
        }
-        console.log(`${failures.some((failure) => failure.startsWith(`${id}:`)) ? 'FAIL' : 'ok  '} ${id}`);
+         console.log(`${failures.some((failure) => failure.startsWith(`${id}:`)) ? 'FAIL' : 'ok  '} ${id}`);
+      await page.close();
     }
   }
 

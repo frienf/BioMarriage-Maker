@@ -12,11 +12,12 @@ import { lahiriAyanamsaDeg } from './ayanamsa.ts';
 import { ketuFromRahu, meanLunarNodeLonDeg } from './nodes.ts';
 import { nakshatraOf, norm360, signOf } from './nakshatra.ts';
 import { divisionalPlacement } from './vargas.ts';
+import { buildVimshottariPeriods, NAKSHATRA_SPAN } from './vimshottari.ts';
 import { runSelfCheck } from '../self-check.ts';
 
 // Refresh this content hash whenever the in-house Plan A rules modules change.
 export const PLAN_A_ENGINE_VERSION =
-  'astronomy-engine@2.1.19+kundli-rules-sha256:d7b72f51398e70b13fe43629bdedbae4a764aeba66422ada4623b684bc9a5509';
+  'astronomy-engine@2.1.19+kundli-rules-sha256:3857b483e433a65fb1555eb193deb6f439f6c4bf1c534e9e3c18a35a4bc60d36';
 
 const PLANETS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'] as const;
 const FEATURES: EngineCapabilities['features'] = {
@@ -24,23 +25,23 @@ const FEATURES: EngineCapabilities['features'] = {
   'moon-details': { state: 'gated', reason: 'P2-2 does not expose moon detail fields.' },
   nodes: { state: 'gated', reason: 'Pending independent node validation gate G10.' },
   retrograde: { state: 'gated', reason: 'Retrograde fields are not implemented in P2-2.' },
-  d2: { state: 'available' },
-  d3: { state: 'available' },
-  d4: { state: 'available' },
-  d7: { state: 'available' },
-  d9: { state: 'available' },
-  d10: { state: 'available' },
-  d12: { state: 'available' },
-  d16: { state: 'available' },
-  d20: { state: 'available' },
-  d24: { state: 'available' },
-  d27: { state: 'available' },
-  d30: { state: 'available' },
-  d40: { state: 'available' },
-  d45: { state: 'available' },
-  d60: { state: 'available' },
+  d2: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d3: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d4: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d7: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d9: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d10: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d12: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d16: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d20: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d24: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d27: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d30: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d40: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d45: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
+  d60: { state: 'gated', reason: 'Pending independent divisional comparison evidence.' },
   panchang: { state: 'gated', reason: 'Panchang is not implemented in P2-2.' },
-  dasha: { state: 'gated', reason: 'Dasha is server-only and not implemented in P2-2.' }
+  dasha: { state: 'gated', reason: 'Pending independent Vimshottari comparison evidence.' }
 };
 
 function engineError(code: 'INPUT_INVALID' | 'UNSUPPORTED_FEATURE' | 'ENGINE_TIMEOUT' | 'ENGINE_SELF_CHECK_FAILED', correlationId: string): EngineError {
@@ -81,10 +82,10 @@ function divisionalChart(kind: DivisionalChartKind, d1: VedicBundle['d1']) {
     Object.entries(d1.grahas).map(([graha, source]) => {
       const derived = divisionalPlacement(kind, source.sign, source.degInSign!);
       return [graha, {
-        ...source,
         sign: derived.sign,
         degInSign: derived.degInSign,
-        house: ((derived.sign - derivedLagna.sign + 12) % 12) + 1
+        house: ((derived.sign - derivedLagna.sign + 12) % 12) + 1,
+        ...(source.retrograde === undefined ? {} : { retrograde: source.retrograde })
       }];
     })
   ) as VedicBundle['d1']['grahas'];
@@ -143,6 +144,21 @@ export function createPlanAEngine(): VedicEngine {
             grahas: { ...grahas, rahu, ketu }
           })])
       ) as NonNullable<VedicBundle['divisional']>;
+      const moon = grahas.moon;
+      const dasha = opts.want.includes('dasha') && moon.degInSign !== undefined && moon.nakshatra !== undefined
+        ? buildVimshottariPeriods({
+          moonNakshatra: moon.nakshatra,
+          degreeIntoNakshatra: moon.sign * 30 + moon.degInSign - moon.nakshatra * NAKSHATRA_SPAN,
+          birthInstant: birth.utcInstant!,
+          referenceInstant: opts.referenceInstant ?? birth.utcInstant!
+        })
+        : undefined;
+      const dashaMetadata = dasha?.length ? {
+        system: 'vimshottari' as const,
+        yearLengthDays: 365.2425 as const,
+        birthInstant: birth.utcInstant!,
+        referenceInstant: opts.referenceInstant ?? birth.utcInstant!
+      } : undefined;
 
       return {
         schema: 'kundli.chart.v1',
@@ -155,6 +171,8 @@ export function createPlanAEngine(): VedicEngine {
           grahas: { ...grahas, rahu, ketu }
         },
         ...(Object.keys(divisional).length ? { divisional } : {}),
+        ...(dasha?.length ? { dasha } : {}),
+        ...(dashaMetadata ? { dashaMetadata } : {}),
         ...(divisional.d9 ? {
           d9: { signs: Object.fromEntries(
             Object.entries(divisional.d9.grahas).map(([graha, value]) => [graha, value.sign])

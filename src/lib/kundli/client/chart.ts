@@ -1,7 +1,5 @@
 import type { ChartResult } from '../engine/contract.ts';
 import { GRAHAS, type BirthInput, type ChartStyle, type Kundli, type KundliFlag } from '../types.ts';
-import { localToUtc } from '../engine/ts/tz.ts';
-import { buildVimshottariPeriods, NAKSHATRA_SPAN } from '../engine/ts/vimshottari.ts';
 
 export function toComputedKundli(
   bundle: ChartResult,
@@ -41,25 +39,6 @@ export function toComputedKundli(
       ) as Kundli['chart']['grahas']
     }])
   ) as NonNullable<Kundli['report']>['charts'];
-  const moon = bundle.d1.grahas.moon;
-  const dasha = bundle.availability.dasha?.state === 'available' &&
-    birth.time !== null && moon.degInSign !== undefined && moon.nakshatra !== undefined
-    ? (() => {
-      try {
-        const utcInstant = localToUtc(birth.date, birth.time, birth.zone).utcInstant;
-        const moonLongitude = moon.sign * 30 + moon.degInSign;
-        const degreeIntoNakshatra = moonLongitude - moon.nakshatra * NAKSHATRA_SPAN;
-        return buildVimshottariPeriods({
-          moonNakshatra: moon.nakshatra,
-          degreeIntoNakshatra,
-          birthInstant: utcInstant
-        });
-      } catch {
-        return [];
-      }
-    })()
-    : [];
-
   return {
     mode: 'computed',
     birth,
@@ -74,7 +53,8 @@ export function toComputedKundli(
       provenance: bundle.provenance,
       availability: bundle.availability,
       ...(charts ? { charts } : {}),
-      ...(dasha.length ? { dasha } : {})
+      ...(bundle.dashaMetadata ? { dashaMetadata: bundle.dashaMetadata } : {}),
+      ...(bundle.availability.dasha?.state === 'available' && bundle.dasha?.length ? { dasha: bundle.dasha } : {})
     },
     meta: {
       engine: bundle.provenance.engineVersion,

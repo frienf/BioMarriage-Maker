@@ -30,7 +30,7 @@ function startOffset(kind: DivisionalChartKind, sign: number): number {
     case 'd7': return sign % 2 === 0 ? 0 : 6;
     case 'd9': return [0, 8, 4][sign % 3];
     case 'd10': return sign % 2 === 0 ? 0 : 8;
-    case 'd16': return [0, 3, 8][sign % 3];
+    case 'd16': return [0, 4, 8][sign % 3];
     case 'd20': return [0, 8, 4][sign % 3];
     case 'd24': return sign % 2 === 0 ? 4 : 2;
     case 'd27': return [0, 2, 4, 6][sign % 4];
@@ -49,7 +49,8 @@ function standardPlacement(kind: DivisionalChartKind, sign: number, degree: numb
     return { sign: sign % 2 === 0 ? (segment === 0 ? 4 : 3) : (segment === 0 ? 3 : 4), degInSign: localDegree };
   }
   const step = kind === 'd3' ? 4 : kind === 'd4' ? 3 : 1;
-  return { sign: (sign + startOffset(kind, sign) + segment * step) % 12, degInSign: localDegree };
+  const anchor = kind === 'd16' || kind === 'd20' ? startOffset(kind, sign) : sign + startOffset(kind, sign);
+  return { sign: (anchor + segment * step) % 12, degInSign: localDegree };
 }
 
 function trimshamsha(sign: number, degree: number): Placement {

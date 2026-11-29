@@ -12,7 +12,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { TEMPLATES, templateBySlug } from '../src/templates/catalog.ts';
-import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
+import { REFERENCE_CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 
 const origin = process.env.APP_ORIGIN ?? 'http://localhost:3000';
 const outDir = path.resolve('proofs');
@@ -79,7 +79,7 @@ for (const tpl of catalogue) {
   // Not Paramparik: its jhalar strip is still a <pattern> (known).
   await checkRaster(tpl, pdf, tpl.slug);
 
-  for (const chart of CHART_KINDS) {
+  for (const chart of REFERENCE_CHART_KINDS) {
     const variant = chart === 'dasha' ? 'dasha' : 'north';
     const label = `${tpl.slug}.kundli.${chart}`;
     const kundliUrl = `${origin}/print/sample-kundli/${variant}?lang=${lang}&theme=${tpl.slug}&chart=${chart}`;
@@ -90,8 +90,7 @@ for (const tpl of catalogue) {
     }
     kundliCases += 1;
     const fixtureMarker = await page.evaluate(() => Boolean(document.querySelector('[data-fixture-marker]')));
-    const designOnly = chart === 'd2' || chart === 'd3' || chart === 'd4' || chart === 'd7' ||
-      chart === 'd9' || chart === 'd10' || chart === 'dasha';
+    const designOnly = chart !== 'd1' && chart !== 'chandra' && chart !== 'surya';
     if (fixtureMarker !== designOnly) {
       console.error(`${label}: fixture marker provenance mismatch`);
       continue;
@@ -109,4 +108,4 @@ for (const tpl of catalogue) {
 await browser.close();
 console.log(`\n${made} normal and ${kundliMade}/${kundliCases} Kundli cases of ${catalogue.length} templates printed into ${outDir}`);
 if (rasterised.length) console.error(`Rasterised ornaments in: ${rasterised.join(', ')}`);
-process.exit(made === catalogue.length && kundliMade === catalogue.length * CHART_KINDS.length && !rasterised.length ? 0 : 1);
+process.exit(made === catalogue.length && kundliMade === catalogue.length * REFERENCE_CHART_KINDS.length && !rasterised.length ? 0 : 1);

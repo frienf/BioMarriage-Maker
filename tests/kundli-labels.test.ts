@@ -73,9 +73,9 @@ test('all chart titles and the divisional pill are localized', () => {
       ui.divisionalPill
     ]),
     [
-      [['Kundali', 'Chandra Kundali', 'Surya Kundali', 'D2 Hora', 'D3 Drekkana', 'D4 Chaturthamsha', 'D7 Saptamsha', 'D9 Navamsha', 'D10 Dashamsha', 'Vimshottari Dasha'], 'Divisional chart'],
-      [['कुंडली', 'चंद्र कुंडली', 'सूर्य कुंडली', 'D2 होरा', 'D3 द्रेष्काण', 'D4 चतुर्थांश', 'D7 सप्तमांश', 'D9 नवांश', 'D10 दशांश', 'विंशोत्तरी दशा'], 'विभाजित कुंडली'],
-      [['कुंडली', 'चंद्र कुंडली', 'सूर्य कुंडली', 'D2 होरा', 'D3 द्रेष्काण', 'D4 चतुर्थांश', 'D7 सप्तमांश', 'D9 नवांश', 'D10 दशांश', 'विंशोत्तरी दशा'], 'विभाजित कुंडली']
+       [['Kundali', 'Chandra Kundali', 'Surya Kundali', 'D2 Hora', 'D3 Drekkana', 'D4 Chaturthamsha', 'D7 Saptamsha', 'D9 Navamsha', 'D10 Dashamsha', 'D12 Dwadashamsha', 'D16 Shodashamsha', 'D20 Vimshamsha', 'D24 Chaturvimshamsha', 'D27 Bhamsha', 'D30 Trimshamsha', 'D40 Khavedamsha', 'D45 Akshavedamsha', 'D60 Shashtyamsha', 'Vimshottari Dasha'], 'Divisional chart'],
+       [['कुंडली', 'चंद्र कुंडली', 'सूर्य कुंडली', 'D2 होरा', 'D3 द्रेष्काण', 'D4 चतुर्थांश', 'D7 सप्तमांश', 'D9 नवांश', 'D10 दशांश', 'D12 द्वादशांश', 'D16 षोडशांश', 'D20 विंशांश', 'D24 चतुर्विंशांश', 'D27 भांश', 'D30 त्रिंशांश', 'D40 खवेदांश', 'D45 अक्षवेदांश', 'D60 षष्ट्यंश', 'विंशोत्तरी दशा'], 'विभाजित कुंडली'],
+       [['कुंडली', 'चंद्र कुंडली', 'सूर्य कुंडली', 'D2 होरा', 'D3 द्रेष्काण', 'D4 चतुर्थांश', 'D7 सप्तमांश', 'D9 नवांश', 'D10 दशांश', 'D12 द्वादशांश', 'D16 षोडशांश', 'D20 विंशांश', 'D24 चतुर्विंशांश', 'D27 भांश', 'D30 त्रिंशांश', 'D40 खवेदांश', 'D45 अक्षवेदांश', 'D60 षष्ट्यंश', 'विंशोत्तरी दशा'], 'विभाजित कुंडली']
     ]
   );
 });

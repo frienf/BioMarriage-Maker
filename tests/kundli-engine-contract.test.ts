@@ -146,6 +146,53 @@ test('orchestrator adds provenance and availability without logging birth detail
   assert.equal(received.length, 1);
 });
 
+test('orchestrator forwards an explicit trusted Dasha reference instant', async () => {
+  const received: unknown[] = [];
+  const engine = fakeEngine();
+  const originalCalculate = engine.calculate;
+  engine.calculate = async (...args) => {
+    received.push(args);
+    return originalCalculate(...args);
+  };
+
+  const referenceInstant = '2026-01-01T00:00:00.000Z';
+  const result = await createKundliOrchestrator(engine).calculate({
+    birth,
+    settings,
+    want: ['d1'],
+    referenceInstant
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal((received[0] as unknown[])[2] &&
+    ((received[0] as unknown[])[2] as { referenceInstant?: string }).referenceInstant,
+  referenceInstant);
+});
+
+test('orchestrator gates requested features when the engine returns no payload', async () => {
+  const engine = fakeEngine();
+  const originalCapabilities = engine.capabilities;
+  engine.capabilities = () => ({
+    ...originalCapabilities(),
+    features: {
+      ...originalCapabilities().features,
+      d9: { state: 'available' }
+    }
+  });
+
+  const result = await createKundliOrchestrator(engine).calculate({
+    birth,
+    settings,
+    want: ['d1', 'd9']
+  });
+
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.deepEqual(result.value.availability.d1, { state: 'available' });
+    assert.deepEqual(result.value.availability.d9, { state: 'gated', reason: 'ENGINE_BAD_OUTPUT' });
+  }
+});
+
 test('orchestrator converts unexpected engine failures to a safe EngineError', async () => {
   const engine = fakeEngine();
   engine.calculate = async () => {

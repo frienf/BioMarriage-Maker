@@ -1,5 +1,5 @@
 import type { DivisionalChartKind } from './charts/types.ts';
-import type { CalculationSettings, Provenance } from './engine/contract.ts';
+import type { CalculationSettings, DashaMetadata, Provenance } from './engine/contract.ts';
 
 export const GRAHAS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'] as const;
 export type Graha = (typeof GRAHAS)[number];
@@ -70,11 +70,17 @@ export type KundliReport = {
   settings?: CalculationSettings;
   charts?: Partial<Record<DivisionalChartKind, KundliChart>>;
   dasha?: DashaPeriod[];
+  dashaMetadata?: DashaMetadata;
   provenance?: Provenance;
   availability?: Record<string, {
     state: 'available' | 'degraded' | 'unavailable' | 'gated';
     reason?: string;
   }>;
+};
+
+export type ComputedKundliReport = Omit<KundliReport, 'provenance' | 'availability'> & {
+  provenance: Provenance;
+  availability: NonNullable<KundliReport['availability']>;
 };
 
 type KundliCommon = {
@@ -88,7 +94,11 @@ type KundliCommon = {
 
 export type Kundli =
   | (Omit<KundliCommon, 'mode'> & { mode: 'manual'; birth?: BirthInput })
-  | (Omit<KundliCommon, 'mode'> & { mode: 'computed'; birth: BirthInput });
+  | (Omit<KundliCommon, 'mode' | 'report'> & {
+      mode: 'computed';
+      birth: BirthInput;
+      report: ComputedKundliReport;
+    });
 
 export type KundliErrorCode = 'invalid-date' | 'invalid-time' | 'invalid-zone' | 'invalid-place' | 'out-of-range';
 

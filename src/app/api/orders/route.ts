@@ -5,6 +5,7 @@ import { createOrder, attachRazorpayOrder } from '@/lib/orders';
 import { createRazorpayOrder, publicKeyId } from '@/lib/razorpay';
 import { validPhoto } from '@/lib/photo-validation';
 import { readEditBody } from '@/lib/order-edits';
+import { verifyKundaliForOrder } from '@/lib/kundli/order-check';
 
 export const runtime = 'nodejs';
 
@@ -38,6 +39,12 @@ export async function POST(request: Request) {
   // on the visitor's machine, so it is a convenience, not a control.
   const issues = checkBiodata(data);
   if (issues.length) return NextResponse.json({ error: 'Those details cannot be published yet.', issues }, { status: 400 });
+  if (data.kundli) {
+    const kundliIssues = await verifyKundaliForOrder(data.kundli);
+    if (kundliIssues.length) {
+      return NextResponse.json({ error: 'Check the Kundali details before continuing.', issues: kundliIssues }, { status: 400 });
+    }
+  }
 
   const { photo: _photo, ...text } = data;
   const bad = unsupportedIn(text);

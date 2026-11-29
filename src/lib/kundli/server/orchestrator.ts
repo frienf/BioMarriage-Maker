@@ -15,6 +15,7 @@ import {
   type VedicBundle,
   type VedicEngine
 } from '../engine/contract.ts';
+import { areDashaPeriodsValid } from '../dasha-validation.ts';
 
 type OrchestratorOptions = {
   now?: () => Date;
@@ -154,6 +155,16 @@ function isD9(value: unknown): boolean {
   return hasExactKeys(d9Signs, GRAHAS) && GRAHAS.every((graha) => isSign(d9Signs[graha]));
 }
 
+function isDashaMetadata(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const metadata = value as Record<string, unknown>;
+  return hasExactKeys(metadata, ['birthInstant', 'referenceInstant', 'system', 'yearLengthDays']) &&
+    metadata.system === 'vimshottari' &&
+    metadata.yearLengthDays === 365.2425 &&
+    isIsoTimestamp(metadata.birthInstant) &&
+    isIsoTimestamp(metadata.referenceInstant);
+}
+
 function isDivisional(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
   const charts = value as Record<string, unknown>;
@@ -200,6 +211,8 @@ function isBundle(value: unknown): value is VedicBundle {
   if (!hasExactKeys(grahas, GRAHAS) || !GRAHAS.every((graha) => isPlacement(grahas[graha]))) return false;
   if (bundle.d9 !== undefined && !isD9(bundle.d9)) return false;
   if (bundle.divisional !== undefined && !isDivisional(bundle.divisional)) return false;
+  if (bundle.dasha !== undefined && (!Array.isArray(bundle.dasha) || !areDashaPeriodsValid(bundle.dasha))) return false;
+  if (bundle.dashaMetadata !== undefined && !isDashaMetadata(bundle.dashaMetadata)) return false;
   if (bundle.panchang !== undefined && !isPanchang(bundle.panchang)) return false;
   return true;
 }
@@ -273,15 +286,16 @@ function isAvailability(value: unknown): value is ChartResult['availability'] {
 function isChartResult(value: unknown): value is ChartResult {
   if (!isBundle(value)) return false;
   const chart = value as unknown as Record<string, unknown>;
-  return hasOnlyKeys(chart, ['schema', 'settings', 'd1', 'flags', 'provenance', 'availability'], ['d9', 'divisional', 'panchang']) &&
+  return hasOnlyKeys(chart, ['schema', 'settings', 'd1', 'flags', 'provenance', 'availability'], ['d9', 'divisional', 'dasha', 'dashaMetadata', 'panchang']) &&
     isProvenance(chart.provenance) &&
-    isAvailability(chart.availability);
+    isAvailability(chart.availability) &&
+    (chart.dashaMetadata === undefined || isDashaMetadata(chart.dashaMetadata));
 }
 
 function isReport(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
   const report = value as Record<string, unknown>;
-  if (!hasOnlyKeys(report, ['computedAt', 'engineVersion'], ['dasha', 'panchang', 'd9']) ||
+  if (!hasOnlyKeys(report, ['computedAt', 'engineVersion'], ['dasha', 'dashaMetadata', 'panchang', 'd9']) ||
       typeof report.computedAt !== 'string' ||
       !isIsoTimestamp(report.computedAt) ||
       typeof report.engineVersion !== 'string') {
@@ -289,6 +303,7 @@ function isReport(value: unknown): boolean {
   }
   if (report.panchang !== undefined && !isPanchang(report.panchang)) return false;
   if (report.d9 !== undefined && !isD9(report.d9)) return false;
+  if (report.dashaMetadata !== undefined && !isDashaMetadata(report.dashaMetadata)) return false;
   if (report.dasha !== undefined) {
     if (!Array.isArray(report.dasha)) return false;
     if (!report.dasha.every((period) => {
@@ -393,16 +408,37 @@ function invalidRequest(req: CalculateRequest): string | null {
       req.settings.nodeConvention !== 'mean' || req.settings.topocentric !== false) {
     return 'Calculation settings are unsupported.';
   }
+  if (req.referenceInstant !== undefined && !isIsoTimestamp(req.referenceInstant)) {
+    return 'Calculation reference instant is invalid.';
+  }
   return null;
 }
 
-function availability(capabilities: EngineCapabilities, want: FeatureId[]): ChartResult['availability'] {
+function hasPayload(bundle: VedicBundle, feature: FeatureId): boolean {
+  if (feature === 'd1') return true;
+  if (feature === 'moon-details') {
+    return bundle.d1.grahas.moon.nakshatra !== undefined && bundle.d1.grahas.moon.pada !== undefined;
+  }
+  if (feature === 'nodes') {
+    return bundle.d1.grahas.rahu !== undefined && bundle.d1.grahas.ketu !== undefined;
+  }
+  if (feature === 'retrograde') {
+    return Object.values(bundle.d1.grahas).every((placement) => placement.retrograde !== undefined);
+  }
+  if (feature === 'panchang') return bundle.panchang !== undefined;
+  if (feature === 'dasha') return Boolean(bundle.dasha?.length && bundle.dashaMetadata);
+  return Boolean(bundle.divisional?.[feature]);
+}
+
+function availability(bundle: VedicBundle, capabilities: EngineCapabilities, want: FeatureId[]): ChartResult['availability'] {
   return Object.fromEntries(
     Object.entries(capabilities.features).map(([feature, capability]) => [
       feature,
-      want.includes(feature as FeatureId) && capability.state === 'available'
-        ? { state: 'available' as const }
-        : { state: 'gated' as const, reason: 'UNSUPPORTED_FEATURE' as const }
+      !want.includes(feature as FeatureId) || capability.state !== 'available'
+        ? { state: 'gated' as const, reason: 'UNSUPPORTED_FEATURE' as const }
+        : hasPayload(bundle, feature as FeatureId)
+          ? { state: 'available' as const }
+          : { state: 'gated' as const, reason: 'ENGINE_BAD_OUTPUT' as const }
     ])
   );
 }
@@ -429,12 +465,15 @@ export function createKundliOrchestrator(engine: VedicEngine, options: Orchestra
         };
       }
 
+      const referenceInstant = req.referenceInstant ??
+        (req.want.includes('dasha') ? now().toISOString() : undefined);
       let bundle: VedicBundle;
       try {
         bundle = await engine.calculate(req.birth, req.settings, {
           want: req.want,
           signal: req.signal ?? new AbortController().signal,
-          correlationId
+          correlationId,
+          referenceInstant
         });
       } catch (error) {
         if (req.signal?.aborted || isAbortError(error)) {
@@ -486,13 +525,15 @@ export function createKundliOrchestrator(engine: VedicEngine, options: Orchestra
           error: new EngineError('ENGINE_BAD_OUTPUT', false, correlationId, SAFE_ERROR_MESSAGES.ENGINE_BAD_OUTPUT)
         };
       }
-       const { schema, settings, d1, d9, divisional, panchang, flags } = bundle;
+       const { schema, settings, d1, d9, divisional, dasha, dashaMetadata, panchang, flags } = bundle;
       const result: ChartResult = {
         schema,
         settings,
         d1,
          ...(d9 === undefined ? {} : { d9 }),
-         ...(divisional === undefined ? {} : { divisional }),
+          ...(divisional === undefined ? {} : { divisional }),
+          ...(dasha === undefined ? {} : { dasha }),
+          ...(dashaMetadata === undefined ? {} : { dashaMetadata }),
         ...(panchang === undefined ? {} : { panchang }),
         flags,
         provenance: {
@@ -503,13 +544,13 @@ export function createKundliOrchestrator(engine: VedicEngine, options: Orchestra
             ayanamsa: req.settings.ayanamsa,
             nodeConvention: req.settings.nodeConvention
           },
-          inputHash: inputHash(req.birth, req.settings),
+          inputHash: inputHash(req.birth, req.settings, referenceInstant),
           bundleId: id(),
           correlationId,
           calculatedAt: now().toISOString(),
           singleAuthority: true
         },
-        availability: availability(capabilities, req.want)
+         availability: availability(bundle, capabilities, req.want)
       };
       return { ok: true, value: result };
     },

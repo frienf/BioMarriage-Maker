@@ -182,6 +182,13 @@ export interface ErrorEnvelopeV1 {
 - **Logging:** only correlation id, status and duration. Never a request body.
 - **Compatibility:** additive changes only inside v1; a breaking change is v2 with both versions accepted for one release.
 
+The current TypeScript calculation route applies the 4 KiB limit while streaming the
+request body and starts its 10-second deadline before body parsing and engine loading.
+Its global in-flight cap is two. Per-client admission is enabled only when the
+deployment sets `TRUST_PROXY=true` behind a proxy that overwrites forwarding headers;
+otherwise forwarding headers are ignored and the global cap remains the only
+anonymous-client guard.
+
 ### 3.4 Wrapper responsibilities (Plan B, design level only)
 
 The wrapper is our code, not VedAstro's. It: validates the request; builds VedAstro's time and location values from `NormalizedBirth` (VedAstro takes a fixed UTC-offset string, so we pass the offset we computed); **sets the ayanamsa explicitly on every call**; calls only methods listed in the manifest; maps results to `VedicBundle`; refuses any method that would need the network; runs canary fixtures at start and reports the result on `/v1/health`.

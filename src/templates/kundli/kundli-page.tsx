@@ -62,7 +62,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
         {fixtureMarker ? <div data-fixture-marker style={{ marginTop: 4, fontSize: 11, color: theme.rule }}>{labels.ui.fixture}</div> : null}
       </>}
       chartBody={chartBody}
-      detail={<>
+      detail={chartKind === 'dasha' ? undefined : <>
         {hasRetrograde && <p style={{ margin: '-8px 0 12px', textAlign: 'center', fontSize: 11 }}>{labels.ui.retroNote}</p>}
         {model.grahas ? <PlanetTable model={model} labels={labels} theme={theme} locale={lang} /> : null}
       </>}

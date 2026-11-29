@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyBiodata } from '../src/lib/biodata.ts';
 import { SAMPLE_MANUAL } from '../src/lib/kundli/samples.ts';
 import { TEMPLATES, templateBySlug } from '../src/templates/catalog.ts';
-import { CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
+import { REFERENCE_CHART_KINDS } from '../src/lib/kundli/charts/types.ts';
 import { KUNDLI_ADDON_PAISE, documentPlan, priceFor } from '../src/templates/document.ts';
 
 const biodata = (slug: string) => emptyBiodata(slug, 'en');
@@ -33,15 +33,15 @@ test('Ganesh Mangal without a kundli is two biodata pages', () => {
   ]);
 });
 
-test('a kundli adds all chart pages in stable order', () => {
+test('a kundli adds reference chart pages in stable order', () => {
   const onePage = templateBySlug('kumkum')!;
   const twoPages = templateBySlug('ganesh-mangal')!;
   assert.deepEqual(documentPlan(onePage, withKundli(onePage.slug)), [
     { kind: 'biodata', index: 0 },
-    ...CHART_KINDS.map((chartKind) => ({ kind: 'kundli' as const, chartKind }))
+    ...REFERENCE_CHART_KINDS.map((chartKind) => ({ kind: 'kundli' as const, chartKind }))
   ]);
   assert.equal(documentPlan(twoPages, withKundli(twoPages.slug)).at(-1)?.kind, 'kundli');
-  assert.equal(documentPlan(twoPages, withKundli(twoPages.slug)).length, 2 + CHART_KINDS.length);
+  assert.equal(documentPlan(twoPages, withKundli(twoPages.slug)).length, 2 + REFERENCE_CHART_KINDS.length);
 });
 
 test('every template without a kundli has its base biodata pages only', () => {
