@@ -37,10 +37,10 @@ export function DashaTimeline({ periods, labels, theme, compact }: DashaTimeline
       data-dasha-timeline
       role="group"
       aria-label={summary}
-      className="kundli-dasha-timeline"
+      className={`kundli-dasha-timeline${compact ? ' is-compact' : ''}`}
       style={{ color: theme.ink, fontFamily: theme.body, fontSize: compact ? 11 : 13, height: '100%', overflow: 'hidden', '--dasha-rule': theme.rule } as CSSProperties}
     >
-      <style>{'.kundli-dasha-timeline [data-chart-timeline]{min-width:0}.kundli-dasha-timeline [data-chart-timeline]>li>div:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;text-overflow:ellipsis}.kundli-dasha-timeline [data-current-pattern]{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;border:1px solid currentColor}@media(max-width:640px){.kundli-dasha-timeline [data-chart-timeline]{grid-template-columns:1fr!important}.kundli-dasha-timeline [data-chart-timeline]>li{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}}'}</style>
+      <style>{'.kundli-dasha-timeline [data-chart-timeline]{min-width:0}.kundli-dasha-timeline [data-chart-timeline]>li>div:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;text-overflow:ellipsis}.kundli-dasha-timeline [data-current-pattern]{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;border:1px solid currentColor}@media(max-width:640px){.kundli-dasha-timeline [data-chart-timeline]{grid-template-columns:1fr!important}.kundli-dasha-timeline [data-chart-timeline]>li{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.kundli-dasha-timeline.is-compact [data-chart-timeline]>li{padding:2px!important;font-size:10px;line-height:1.05}.kundli-dasha-timeline.is-compact [data-current-pattern]{width:10px;height:10px}.kundli-dasha-timeline.is-compact [data-current-period]{font-size:9px}.kundli-dasha-timeline.is-compact [data-current-sub-period]{font-size:9px;line-height:1;margin-top:2px}.kundli-dasha-timeline.is-compact table{font-size:10px}.kundli-dasha-timeline.is-compact table th,.kundli-dasha-timeline.is-compact table td{padding:1px 2px!important}}'}</style>
       <div data-dasha-method style={{ marginBottom: compact ? 5 : 8, textAlign: 'center', color: theme.accent, fontWeight: 600 }}>{labels.ui.dashaMethod}</div>
       <ol data-chart-timeline style={timelineStyle(model.periods.length)}>
         {model.periods.map((period, index) => {

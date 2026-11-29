@@ -19,6 +19,7 @@ export type ChartPageProps = {
   method: ReactNode;
   disclaimer: ReactNode;
   bodyHeight?: number;
+  detailHeight?: number;
   compact?: boolean;
   scaleBody?: boolean;
 };
@@ -36,10 +37,11 @@ export function ChartPage({
   method,
   disclaimer,
   bodyHeight,
+  detailHeight,
   compact,
   scaleBody = false
 }: ChartPageProps) {
-  const layout = chartPageLayout(theme.frame);
+  const layout = chartPageLayout(theme.frame, bodyHeight, detailHeight);
   const dense = compact ?? layout.compact;
   const visualHeight = bodyHeight ?? layout.chartSize;
   const content = (

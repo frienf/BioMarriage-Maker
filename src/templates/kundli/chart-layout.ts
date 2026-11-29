@@ -34,20 +34,20 @@ export function parsePagePadding(value: string): { top: number; right: number; b
   return { top, right, bottom, left };
 }
 
-export function chartPageLayout(frame: ChartFrame): ChartPageLayout {
+export function chartPageLayout(frame: ChartFrame, bodyHeight?: number, detailHeight?: number): ChartPageLayout {
   const padding = parsePagePadding(frame.padding);
   const compact = frame.kind === 'artwork' || frame.kind === 'devotional';
   const availableHeight = frame.kind === 'devotional'
     ? A4_HEIGHT - FRAME.figure.top - FRAME.figure.h - DEVOTIONAL_INVOCATION_HEIGHT - DEVOTIONAL_GAP - DEVOTIONAL_BOTTOM
     : A4_HEIGHT - padding.top - padding.bottom;
   const headerHeight = compact ? COMPACT_HEADER_HEIGHT : 90;
-  const detailHeight = compact ? COMPACT_DETAIL_HEIGHT : 250;
+  const defaultDetailHeight = compact ? COMPACT_DETAIL_HEIGHT : 250;
   const footerHeight = FOOTER_HEIGHT;
-  const compactBodyHeight = availableHeight - headerHeight - detailHeight - footerHeight - COMPACT_SAFETY_GAP;
+  const compactBodyHeight = availableHeight - headerHeight - defaultDetailHeight - footerHeight - COMPACT_SAFETY_GAP;
   const chartSize = compact
     ? Math.min(400, Math.max(240, compactBodyHeight))
     : 440;
-  const requiredHeight = headerHeight + chartSize + detailHeight + footerHeight;
+  const requiredHeight = headerHeight + (bodyHeight ?? chartSize) + (detailHeight ?? defaultDetailHeight) + footerHeight;
   return {
     chartSize,
     dashaHeight: compact ? Math.min(360, Math.max(220, compactBodyHeight)) : 450,

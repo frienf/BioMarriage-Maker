@@ -125,6 +125,12 @@ test('every artwork theme has deterministic A4 chart fit', () => {
   }
 });
 
+test('Dasha body overrides participate in the frame-aware fit calculation', () => {
+  const frame = LAYOUT_THEMES.t4?.frame;
+  assert.ok(frame);
+  assert.ok(chartPageLayout(frame, 410, 0).overflow <= 0);
+});
+
 test('artwork pages reuse the biodata scaling and decorative accessibility policy', () => {
   assert.equal(ARTWORK_OBJECT_FIT, 'fill');
   assert.deepEqual(DECORATIVE_ARTWORK_PROPS, { alt: '', 'aria-hidden': true, draggable: false });

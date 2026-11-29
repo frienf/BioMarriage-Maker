@@ -68,7 +68,8 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       </>}
       method={kundli.mode === 'computed' ? labels.ui.footerComputed : labels.ui.footerManual}
       disclaimer={lang === 'en' ? 'For reference only.' : lang === 'hi' ? 'केवल संदर्भ के लिए।' : 'फक्त संदर्भासाठी.'}
-      bodyHeight={chartKind === 'dasha' ? layout.dashaHeight : layout.chartSize}
+      bodyHeight={chartKind === 'dasha' ? Math.max(layout.dashaHeight, layout.compact ? 410 : 600) : layout.chartSize}
+      detailHeight={chartKind === 'dasha' ? 0 : undefined}
       compact={layout.compact}
       scaleBody={chartKind !== 'dasha'}
     />

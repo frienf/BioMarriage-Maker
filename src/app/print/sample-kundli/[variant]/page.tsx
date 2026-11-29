@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 import type { DocLocale } from '@/lib/biodata';
-import type { ChartKind } from '@/lib/kundli/charts/types';
+import { CHART_FIXTURES, DASHA_FIXTURE } from '@/lib/kundli/charts/fixtures';
+import { CHART_KINDS, type ChartKind, type DivisionalChartKind } from '@/lib/kundli/charts/types';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '@/lib/kundli/samples';
-import { DASHA_FIXTURE } from '@/lib/kundli/charts/fixtures';
 import { pageThemeFor } from '@/templates/kundli/page-theme';
 import { KundliPage } from '@/templates/kundli/kundli-page';
 import { templateBySlug } from '@/templates/catalog';
@@ -40,9 +40,14 @@ export default async function SampleKundliPage({
   const data = { ...sampleFor(def.slug, locale), fullName: 'Aarav Deshmukh', kundli };
   const frameSrc = def.layout === 'chitra' ? await frameDataUri(def.slug) : undefined;
   const chartKind: ChartKind = chart === 'd2' ? 'd2' : variant === 'dasha' ? 'dasha' : 'd1';
-  const fixtureProps = chartKind === 'dasha'
+  const selectedChartKind: ChartKind = chart && CHART_KINDS.includes(chart as ChartKind)
+    ? chart as ChartKind
+    : chartKind;
+  const fixtureProps = selectedChartKind === 'dasha'
     ? { dashaFixture: DASHA_FIXTURE.dasha, fixture: true as const }
-    : { fixture: false as const };
+    : CHART_FIXTURES[selectedChartKind as DivisionalChartKind]
+      ? { chartFixture: CHART_FIXTURES[selectedChartKind as DivisionalChartKind].chart, fixture: true as const }
+      : { fixture: false as const };
 
   return (
     <>
@@ -51,7 +56,7 @@ export default async function SampleKundliPage({
           data={data}
           theme={pageThemeFor(def)}
           lang={locale}
-          chartKind={chartKind}
+          chartKind={selectedChartKind}
           instanceId={`${def.slug}-${variant}`}
           frameSrc={frameSrc}
           {...fixtureProps}
