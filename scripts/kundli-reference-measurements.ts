@@ -32,6 +32,9 @@ export type KundliReferenceMeasurement = {
 };
 
 export type KundliReferenceAssignment = Readonly<{ filename: string; sourceHash: string; dimensions: Readonly<{ width: 896; height: 1200 }> }>;
+export type Batch2ChartId =
+  | 'chandra' | 'surya' | 'd2' | 'd3' | 'd7' | 'd10' | 'd12'
+  | 'd16' | 'd20' | 'd24' | 'd27' | 'd30' | 'd40' | 'd45' | 'd60';
 export type PixelProbe = Readonly<{ name: string; x: number; y: number; rgba: readonly [number, number, number, number] }>;
 export type KundliReferenceEvidence = Readonly<{
   sourceHash: string;
@@ -58,7 +61,7 @@ export const KUNDLI_REFERENCE_ASSIGNMENTS = {
   d20: { filename: 'image_bdc6b9d0.jpg', sourceHash: '6ACB2FDF2A850753B473227583330F0FC125BF7AC1A94784F7E706C1AAD62588', dimensions: { width: 896, height: 1200 } },
   d27: { filename: 'image_c0e37576.jpg', sourceHash: '5F197CCB7741DE501E8F2128CE0068AA7556DAA98F2B51D936739825D81A63D3', dimensions: { width: 896, height: 1200 } },
   d30: { filename: 'image_e9be692c.jpg', sourceHash: '105AB4D76AB4517E3DF384913445E5EF09D3FA5D404A78BF4138FDFC909B7DC8', dimensions: { width: 896, height: 1200 } }
-} as const satisfies Readonly<Record<string, KundliReferenceAssignment>>;
+} as const satisfies Readonly<Record<Batch2ChartId, KundliReferenceAssignment>>;
 
 export const KUNDLI_REFERENCE_GEOMETRY =
 [
