@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import { EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS } from './fixtures/kundli-reference-assignments.ts';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs/promises';
+import { EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS } from './fixtures/kundli-reference-layout-snapshots.ts';
 import {
   KUNDLI_REFERENCE_ASSIGNMENTS,
   measureKundliReferences,
@@ -56,10 +59,14 @@ test('measures every batch-2 source with the literal chart geometry', async () =
   const batch = records.slice(3);
   assert.equal(batch.length, 15);
   for (const record of batch) {
-    const assignment = Object.values(KUNDLI_REFERENCE_ASSIGNMENTS)
-      .find(({ filename }) => filename === record.filename);
-    assert.equal(record.sourceHash, assignment?.sourceHash);
-    assert.deepEqual(record.dimensions, { width: 896, height: 1200 });
+    const snapshot = EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS[record.chartId as keyof typeof EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS];
+    const bytes = await fs.readFile(`reference/Kundli/${record.filename}`);
+    const actualDimensions = jpegDimensions(bytes);
+    assert.equal(record.filename, snapshot.referenceFilename);
+    assert.equal(record.sourceHash, snapshot.sourceHash);
+    assert.equal(record.sourceHash, createHash('sha256').update(bytes).digest('hex').toUpperCase());
+    assert.deepEqual(record.dimensions, { width: actualDimensions.width, height: actualDimensions.height });
+    assert.deepEqual(record.dimensions, { width: snapshot.viewBox.width, height: snapshot.viewBox.height });
     assert.deepEqual(record.chartFrame, { x: 168, y: 386, w: 560, h: 461 });
     assert.deepEqual(record.tableBounds, { x: 106, y: 875, w: 684, h: 164 });
     assert.match(record.sourceHash, /^[0-9A-F]{64}$/);
@@ -73,4 +80,20 @@ function normalize(bounds: Bounds): Bounds {
     w: bounds.w / 896,
     h: bounds.h / 1200
   };
+}
+
+function jpegDimensions(bytes: Buffer) {
+  let offset = 2;
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) { offset++; continue; }
+    const marker = bytes[offset + 1];
+    offset += 2;
+    if (marker === 0xd8 || marker === 0xd9) continue;
+    const length = bytes.readUInt16BE(offset);
+    if (marker >= 0xc0 && marker <= 0xc3) {
+      return { height: bytes.readUInt16BE(offset + 3), width: bytes.readUInt16BE(offset + 5) };
+    }
+    offset += length;
+  }
+  throw new Error('JPEG dimensions not found');
 }
