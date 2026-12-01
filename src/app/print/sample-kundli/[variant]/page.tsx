@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { DocLocale } from '@/lib/biodata';
-import { CHART_FIXTURES, DASHA_FIXTURE } from '@/lib/kundli/charts/fixtures';
-import { CHART_KINDS, type ChartKind, type DivisionalChartKind } from '@/lib/kundli/charts/types';
+import type { ChartKind } from '@/lib/kundli/charts/types';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '@/lib/kundli/samples';
 import { pageThemeFor } from '@/templates/kundli/page-theme';
 import { KundliPage } from '@/templates/kundli/kundli-page';
@@ -9,6 +8,7 @@ import { templateBySlug } from '@/templates/catalog';
 import { sampleFor } from '@/templates/sample';
 import { frameDataUri } from '@/templates/chitra-art';
 import { PrintReady } from '../../[token]/print-ready';
+import { selectSampleKundliChart } from './chart-selection';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,14 +40,8 @@ export default async function SampleKundliPage({
   const data = { ...sampleFor(def.slug, locale), fullName: 'Aarav Deshmukh', kundli };
   const frameSrc = def.layout === 'chitra' ? await frameDataUri(def.slug) : undefined;
   const chartKind: ChartKind = variant === 'dasha' ? 'dasha' : 'd1';
-  const selectedChartKind: ChartKind = chart && CHART_KINDS.includes(chart as ChartKind)
-    ? chart as ChartKind
-    : chartKind;
-  const fixtureProps = selectedChartKind === 'dasha'
-    ? { dashaFixture: DASHA_FIXTURE.dasha, fixture: true as const }
-    : CHART_FIXTURES[selectedChartKind as DivisionalChartKind]
-      ? { chartFixture: CHART_FIXTURES[selectedChartKind as DivisionalChartKind].chart, fixture: true as const }
-      : { fixture: false as const };
+  const selection = selectSampleKundliChart(chart, chartKind);
+  // Dasha selection supplies dashaFixture: DASHA_FIXTURE.dasha and fixture: true as const.
 
   return (
     <>
@@ -56,10 +50,10 @@ export default async function SampleKundliPage({
           data={data}
           theme={pageThemeFor(def)}
           lang={locale}
-          chartKind={selectedChartKind}
+          chartKind={selection.chartKind}
           instanceId={`${def.slug}-${variant}`}
           frameSrc={frameSrc}
-          {...fixtureProps}
+          {...selection.fixtureProps}
         />
       </div>
       <PrintReady />

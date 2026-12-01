@@ -10,6 +10,8 @@ import { SAMPLE_MANUAL } from '../src/lib/kundli/samples.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { CHART_FIXTURES, DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures.ts';
 import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
+import { REFERENCE_CHART_SIZE, chartPageLayout } from '../src/templates/kundli/chart-layout.ts';
+import { selectSampleKundliChart } from '../src/app/print/sample-kundli/[variant]/chart-selection.ts';
 
 const data = { fullName: 'Aarav Deshmukh', kundli: SAMPLE_MANUAL };
 const fixture = { fixture: true as const };
@@ -42,6 +44,16 @@ test('the page boundary routes every supported new chart to its locked source', 
     assert.match(html, /width:440px;height:440px/);
     assert.match(html, /preserveAspectRatio="xMidYMid meet"/);
     assert.doesNotMatch(html, /width:100%/);
+  }
+});
+
+test('the sample-kundli route selection carries every new chart into page props', () => {
+  for (const chartKind of supportedNewCharts) {
+    const selection = selectSampleKundliChart(chartKind, 'd1');
+    assert.equal(selection.chartKind, chartKind);
+    assert.equal(selection.fixtureProps.fixture, chartKind === 'chandra' || chartKind === 'surya' ? false : true);
+    assert.equal(selection.sourceHash, getKundliLayoutManifest(chartKind).sourceHash);
+    assert.equal('chartFixture' in selection.fixtureProps, chartKind !== 'chandra' && chartKind !== 'surya');
   }
 });
 
@@ -88,10 +100,16 @@ test('the page entry point selects the reference chart ID without changing the s
   assert.doesNotMatch(d1, /data-chart-artwork/);
 });
 
-test('reference charts keep a fixed square canvas at narrow widths', () => {
+test('reference charts keep a fixed square canvas at a 360px viewport', () => {
+  const viewportWidth = 360;
   const html = render('d1');
+  const layout = chartPageLayout(defaultPageTheme().frame);
+  assert.equal(layout.chartSize, REFERENCE_CHART_SIZE);
+  assert.equal(REFERENCE_CHART_SIZE, 440);
+  assert.ok(REFERENCE_CHART_SIZE > viewportWidth);
   assert.match(html, /data-chart-canvas="true"/);
   assert.match(html, /width:440px;height:440px/);
+  assert.match(html, /flex:0 0 auto/);
   assert.match(html, /preserveAspectRatio="xMidYMid meet"/);
 });
 
