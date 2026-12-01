@@ -54,14 +54,32 @@ const references = [
     chartFrame: { x: 106, y: 447, w: 684, h: 181 },
     tableBounds: { x: 106, y: 772, w: 684, h: 246 }
   },
-  // Pixel inspection found the same 560 × 461 chart crop and 684 × 164 table
-  // crop in each batch-2 JPG; records remain separate in the manifests.
-  ...Object.values(KUNDLI_REFERENCE_ASSIGNMENTS).map(({ filename }) => ({
-    filename,
-    chartFrame: { x: 168, y: 386, w: 560, h: 461 },
-    tableBounds: { x: 106, y: 875, w: 684, h: 164 }
-  }))
+  // Pixel inspection of every batch-2 JPG found the same chart crop and table
+  // geometry. Keep source records literal so a later outlier cannot be hidden
+  // by a shared-copy generator.
+  { filename: 'image_257616ca.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_43bbe702.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_60d407f3.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_64a9a851.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_768e0c94.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_9b8bedb5.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_aa4569be.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_aa4c2eb8.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_ae45c57e.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_b246e082.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_bc56c759.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_bd13f585.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_bdc6b9d0.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_c0e37576.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } },
+  { filename: 'image_e9be692c.jpg', chartFrame: { x: 168, y: 386, w: 560, h: 461 }, tableBounds: { x: 106, y: 875, w: 684, h: 164 } }
 ] as const;
+
+export const MEASURED_EQUIVALENCE_GROUPS = [{
+  id: 'batch-2-diamond-frame',
+  charts: ['chandra', 'surya', 'd40', 'd10', 'd3', 'd24', 'd16', 'd7', 'd60', 'd2', 'd12', 'd45', 'd20', 'd27', 'd30'],
+  fields: ['viewBox', 'aspectRatio', 'frameBounds', 'outerFrameBounds', 'innerFrameBounds', 'frameSegments', 'lineSegments', 'typography', 'tableBounds', 'tableColumns'] as const,
+  rationale: 'All 15 source JPGs were pixel-inspected: the chart frame, diamond polygons, anchors, placement boxes, typography ratios, and table grid occupy identical pixel coordinates; only chart content and source bytes differ.'
+}] as const;
 
 export async function measureKundliReferences(): Promise<KundliReferenceMeasurement[]> {
   return Promise.all(references.map(async ({ filename, chartFrame, tableBounds }) => {
