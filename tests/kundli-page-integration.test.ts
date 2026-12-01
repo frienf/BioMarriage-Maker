@@ -57,6 +57,26 @@ test('the sample-kundli route selection carries every new chart into page props'
   }
 });
 
+test('the sample-kundli route sends D4 to the existing unavailable renderer', () => {
+  const selection = selectSampleKundliChart('d4', 'd1');
+  assert.deepEqual(selection, {
+    chartKind: 'd4',
+    fixtureProps: { fixture: false }
+  });
+
+  const html = renderToStaticMarkup(createElement(KundliPage, {
+    data,
+    theme: defaultPageTheme(),
+    lang: 'en',
+    instanceId: 'integration-d4-route',
+    chartKind: selection.chartKind,
+    ...selection.fixtureProps
+  }));
+  assert.match(html, /data-chart-id="d4"/);
+  assert.match(html, /data-chart-unavailable/);
+  assert.doesNotMatch(html, /data-reference-source-hash/);
+});
+
 test('D4 remains unavailable at the page boundary', () => {
   const html = renderToStaticMarkup(createElement(KundliPage, {
     data,

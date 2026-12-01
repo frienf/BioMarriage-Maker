@@ -26,6 +26,10 @@ export function selectSampleKundliChart(
     };
   }
 
+  if (chartKind === 'd4') {
+    return { chartKind, fixtureProps: { fixture: false } };
+  }
+
   const fixture = CHART_FIXTURES[chartKind as DivisionalChartKind];
   return {
     chartKind,
