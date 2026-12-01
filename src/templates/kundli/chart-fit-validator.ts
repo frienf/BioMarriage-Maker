@@ -1,6 +1,6 @@
 import type { ChartRenderData } from './chart-data-adapter.ts';
 import type { FrameBounds, KundliLayoutManifest, Point, PlacementArrangement } from './layout-manifest.ts';
-import { arrangementBox } from './placement-geometry.ts';
+import { arrangementPlacement } from './placement-geometry.ts';
 
 export type FitBox = Readonly<{ x: number; y: number; width: number; height: number }>;
 export type FitPlacement = Readonly<{
@@ -15,6 +15,7 @@ export type SelectedFitPlacement = Readonly<{
   box: FitBox;
   arrangement: PlacementArrangement;
   fontPx: number;
+  positions: readonly { x: number; y: number }[];
 }>;
 export type FitDiagnostic = Readonly<{
   chartId: string;
@@ -136,13 +137,13 @@ export function validateChartFit(
     const arrangements = placement.arrangement ? [placement.arrangement] : regionManifest.arrangements;
     let outsideHouse = false;
     for (const arrangement of arrangements) {
-      const candidate = arrangementBox(placement.labels, region, arrangement, manifest.viewBox, options.fontPx ?? 14);
-      if (!within(candidate, region)) continue;
-      if (!insideHouse(candidate, manifest.houses[placement.house - 1]?.points)) {
+      const candidate = arrangementPlacement(placement.labels, region, arrangement, manifest.viewBox, options.fontPx ?? 14);
+      if (!within(candidate.box, region)) continue;
+      if (!insideHouse(candidate.box, manifest.houses[placement.house - 1]?.points)) {
         outsideHouse = true;
         continue;
       }
-      return [{ placement, box: candidate, arrangement }];
+       return [{ placement, box: candidate.box, arrangement, positions: candidate.positions }];
     }
     add(outsideHouse ? 'outside-house' : 'region-overflow', placement.house, placement.labels);
     return [];
@@ -155,12 +156,13 @@ export function validateChartFit(
       [...boxes[i].placement.labels, ...boxes[j].placement.labels]);
   }
   return diagnostics.length === 0
-    ? { ok: true, diagnostics, labels, placements: boxes.map(({ placement, box, arrangement }) => ({
+     ? { ok: true, diagnostics, labels, placements: boxes.map(({ placement, box, arrangement, positions }) => ({
       house: placement.house,
       labels: [...placement.labels],
       box,
       arrangement,
-      fontPx: options.fontPx ?? 14
+       fontPx: options.fontPx ?? 14,
+       positions
     })) }
     : { ok: false, diagnostics, labels };
 }

@@ -6,7 +6,7 @@ import type { KundliChartId, PlacementArrangement } from './layout-manifest.ts';
 import { getKundliLayoutManifest } from './layout-manifest.ts';
 import { validateChartFit } from './chart-fit-validator.ts';
 import {
-  CANONICAL_VIEWBOX, estimateLabelWidth, toCanonicalBounds, toCanonicalPoint
+  CANONICAL_VIEWBOX, toCanonicalBounds, toCanonicalPoint
 } from './geometry.ts';
 
 export type RenderLabel = Readonly<{
@@ -95,25 +95,15 @@ export function buildReferenceChartRenderModel(
         placements: fit.placements.map((placement) => {
           return {
             house: placement.house,
-            labels: placement.labels.map((text, index, selected) => {
+            labels: placement.labels.map((text, index) => {
               const planet = data.planets.find((item) => `${item.name}${item.degree === undefined ? '' : ` ${item.degree}°`}` === text);
-              const box = toCanonicalBounds(placement.box);
-              const width = estimateLabelWidth(text, placement.fontPx);
-              const priorWidth = selected.slice(0, index).reduce((sum, prior) =>
-                sum + estimateLabelWidth(prior, placement.fontPx), 0);
-              const rowWidth = selected.reduce((sum, item) => sum + estimateLabelWidth(item, placement.fontPx), 0);
+              const position = toCanonicalPoint(placement.positions[index]);
               return {
                 graha: planet!.graha,
                 text: planet!.name,
                 degree: planet!.degree === undefined ? undefined : ` ${planet!.degree}°`,
-                x: placement.arrangement === 'vertical-stack'
-                  ? box.x + box.width / 2
-                  : box.x + (box.width - rowWidth) / 2 +
-                    priorWidth + width / 2,
-                y: placement.arrangement === 'vertical-stack'
-                  ? box.y + (box.height - selected.length * 1.25 * placement.fontPx) / 2 +
-                    placement.fontPx + index * 1.25 * placement.fontPx
-                  : box.y + box.height / 2 + placement.fontPx / 3
+                x: position.x,
+                y: position.y
               };
             }),
             arrangement: placement.arrangement,

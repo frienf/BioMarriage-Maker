@@ -25,6 +25,7 @@ import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
+import { arrangementPlacement } from '../src/templates/kundli/placement-geometry.ts';
 import type { Box, Cell, Pt } from '../src/templates/kundli/geometry.ts';
 
 function polygonArea(points: readonly Pt[]): number {
@@ -326,6 +327,14 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
       box: toCanonicalBounds(placement.box)
     })));
     for (const placement of model.placements) {
+      const selected = fit.placements!.find((candidate) => candidate.house === placement.house)!;
+      assert.equal(placement.labels.length, selected.positions.length);
+      placement.labels.forEach((label, index) => {
+        assert.equal(label.x, selected.positions[index].x * CANONICAL_VIEWBOX.width);
+        assert.equal(label.y, selected.positions[index].y * CANONICAL_VIEWBOX.height);
+      });
+    }
+    for (const placement of model.placements) {
       const region = manifest.placementRegions!.find((item) => item.house === placement.house)!.bounds!;
       const regionBox = toCanonicalBounds(region);
       assert.ok(placement.box.x >= regionBox.x && placement.box.y >= regionBox.y);
@@ -343,6 +352,17 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
       )), `house ${placement.house} ${JSON.stringify({ box: placement.box, polygon })}`);
     }
   }
+});
+
+test('horizontal placement positions include inter-label spacing', () => {
+  const placement = arrangementPlacement(['Sun', 'Moon'], { x: .2, y: .3, width: .6, height: .2 },
+    'compact-horizontal-row', CANONICAL_VIEWBOX, 14);
+  const sunWidth = estimateLabelWidth('Sun', 14) / CANONICAL_VIEWBOX.width;
+  const moonWidth = estimateLabelWidth('Moon', 14) / CANONICAL_VIEWBOX.width;
+  const spacing = .3 * 14 / CANONICAL_VIEWBOX.width;
+  assert.ok(Math.abs(placement.positions[1].x - placement.positions[0].x -
+    (sunWidth / 2 + spacing + moonWidth / 2)) < 1e-12);
+  assert.equal(placement.positions[0].y, placement.positions[1].y);
 });
 
 test('reference builder rejects unavailable data and invalid chart fit', () => {
