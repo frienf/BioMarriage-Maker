@@ -14,6 +14,8 @@ export type ChartPlanetRenderData = Readonly<{
   signLabel: string;
   house: number | null;
   degree?: number;
+  nakshatra?: number;
+  pada?: 1 | 2 | 3 | 4;
   retrograde: boolean;
 }>;
 
@@ -76,6 +78,8 @@ export function adaptChartData(
       signLabel: labels.sign[position.sign] ?? '',
       house: model.referenceLagna === null ? null : houseOfSign(position.sign, model.referenceLagna),
       ...(position.deg === undefined ? {} : { degree: position.deg }),
+      ...(position.nakshatra === undefined ? {} : { nakshatra: position.nakshatra }),
+      ...(position.pada === undefined ? {} : { pada: position.pada }),
       retrograde: position.retro === true
     });
   });

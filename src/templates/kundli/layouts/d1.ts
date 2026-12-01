@@ -81,6 +81,7 @@ export const D1_LAYOUT: KundliLayoutManifest = {
   placementRegions,
   lagnaAnchor: { id: 'd1-lagna', point: p(.5, .22) },
   typography: { titleToBody: 1.35, labelToBody: 1.15, lineHeight: 1.15 },
+  tableBounds: { measured: true, x: 106/896, y: 875/1200, width: 684/896, height: 164/1200 },
   tableColumns: [
     { id: 'graha', widthRatio: .17 }, { id: 'sign', widthRatio: .17 }, { id: 'house', widthRatio: .17 },
     { id: 'degree', widthRatio: .18 }, { id: 'nakshatra', widthRatio: .31 }

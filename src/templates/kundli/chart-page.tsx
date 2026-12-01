@@ -55,7 +55,7 @@ export function ChartPage({
         {reference}
       </header>
       <section data-chart-body data-chart-id={chartId} style={{ height: visualHeight, minHeight: visualHeight, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        <div data-chart-canvas={scaleBody ? true : undefined} style={scaleBody ? { width: REFERENCE_CHART_SIZE, height: REFERENCE_CHART_SIZE, flex: '0 0 auto', zoom: visualHeight / REFERENCE_CHART_SIZE } : { width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
+        <div data-chart-canvas={scaleBody ? true : undefined} style={scaleBody ? { width: REFERENCE_CHART_SIZE, height: REFERENCE_CHART_SIZE, flex: '0 0 auto', transform: `scale(${visualHeight / REFERENCE_CHART_SIZE})`, transformOrigin: '0 0' } : { width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
           {chartBody}
         </div>
       </section>

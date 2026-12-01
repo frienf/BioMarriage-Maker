@@ -13,6 +13,8 @@ export type RenderLabel = Readonly<{
   graha: ChartRenderData['planets'][number]['graha'];
   text: string;
   degree?: string;
+  nakshatra?: number;
+  pada?: 1 | 2 | 3 | 4;
   x: number;
   y: number;
 }>;
@@ -53,10 +55,14 @@ export function buildReferenceChartRenderModel(
 ): ReferenceChartRenderModel | undefined {
   const manifest = getKundliLayoutManifest(chartId);
   const data = adaptChartData(model, labels, chartId);
+  const planetByName = new Map(data.planets.map((planet) => [planet.name, planet]));
   const basePlacements = data.cells.filter((cell) => cell.grahas.length > 0).map((cell) => ({
     house: cell.house,
-    labels: data.planets.filter((planet) => planet.house === cell.house).map((planet) =>
-      `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`)
+    labels: cell.grahas.map((graha) => {
+      const planet = data.planets.find((item) => item.graha === graha);
+      const degree = planet?.degree === undefined ? '' : ` ${planet.degree}°`;
+      return `${planet?.name ?? labels.graha[graha].name}${degree}`;
+    })
   }));
   if (data.status !== 'available') return undefined;
   const bodyPx = 7;
@@ -81,12 +87,14 @@ export function buildReferenceChartRenderModel(
           return {
             house: placement.house,
             labels: placement.labels.map((text, index) => {
-              const planet = data.planets.find((item) => `${item.name}${item.degree === undefined ? '' : ` ${item.degree}°`}` === text);
+              const planet = data.planets.find((item) => text.startsWith(item.name));
               const position = toCanonicalPoint(placement.positions[index]);
               return {
                 graha: planet!.graha,
                 text: planet!.name,
                 degree: planet!.degree === undefined ? undefined : ` ${planet!.degree}°`,
+                nakshatra: planet!.nakshatra,
+                pada: planet!.pada,
                 x: position.x,
                 y: position.y
               };

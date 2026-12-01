@@ -7,7 +7,6 @@ import { hasFixtureData } from '../../lib/kundli/render-props.ts';
 import { kundliLabels } from '../../lib/kundli/labels.ts';
 import { canDraw } from './geometry.ts';
 import { NorthChart } from './north-chart.tsx';
-import { PlanetTable } from './planet-table.tsx';
 import type { PageTheme } from './page-theme.ts';
 import { SouthChart } from './south-chart.tsx';
 import { ChartPage } from './chart-page.tsx';
@@ -65,7 +64,6 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       chartBody={chartBody}
       detail={chartKind === 'dasha' ? undefined : <>
         {hasRetrograde && <p style={{ margin: '-8px 0 12px', textAlign: 'center', fontSize: 11 }}>{labels.ui.retroNote}</p>}
-        {model.grahas ? <PlanetTable model={model} labels={labels} theme={theme} locale={lang} /> : null}
       </>}
       method={kundli.mode === 'computed' ? labels.ui.footerComputed : labels.ui.footerManual}
       disclaimer={lang === 'en' ? 'For reference only.' : lang === 'hi' ? 'केवल संदर्भ के लिए।' : 'फक्त संदर्भासाठी.'}

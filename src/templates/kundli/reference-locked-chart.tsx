@@ -66,7 +66,7 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
              textAnchor="middle"
               fontFamily={renderModel.theme.fontBody} fontSize={placement.fontPx}
               style={{ lineHeight: renderModel.typography.lineHeight }} fill={renderModel.theme.ink}>
-           {label.text}{label.degree === undefined ? '' : <tspan data-degree-annotation>{label.degree}</tspan>}
+           {label.text}{label.degree === undefined ? '' : <tspan data-degree-annotation dx="4">{label.degree}</tspan>}
            </text>
           ));
       })}
@@ -76,13 +76,57 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
           transform={`translate(${renderModel.table.bounds.x} ${renderModel.table.bounds.y})`}>
           <rect width={renderModel.table.bounds.width} height={renderModel.table.bounds.height}
             fill="none" aria-hidden="true" />
-          {renderModel.table.columns.map((column, index) => (
-            <g key={column.id} data-table-column={column.id}
-              transform={`translate(${renderModel.table.bounds!.width * renderModel.table.columns
-                .slice(0, index).reduce((sum, item) => sum + item.widthRatio, 0)} 0)`}>
-              <title>{column.id}</title>
-            </g>
-          ))}
+          {(() => {
+            const bounds = renderModel.table.bounds;
+            return (
+              <>
+                <g transform="translate(0, 16)">
+                  {renderModel.table.columns.map((column, index) => {
+                    const colX = bounds.width * renderModel.table.columns
+                      .slice(0, index).reduce((sum, item) => sum + (item.widthRatio ?? 0), 0);
+                    const colWidth = bounds.width * (column.widthRatio ?? 0);
+                    return (
+                      <g key={column.id} data-table-column={column.id} transform={`translate(${colX} 0)`}>
+                        <rect width={colWidth} height={14} fill="none" aria-hidden="true" />
+                        <text x={colWidth / 2} y={10} textAnchor="middle" fontSize={renderModel.typography.bodyPx}
+                          fontWeight={renderModel.theme.fontDisplayWeight} fill={renderModel.theme.ink}>
+                          {column.id === 'graha' ? labels.ui.grahaCol : column.id === 'sign' ? labels.ui.signCol
+                            : column.id === 'house' ? 'House' : column.id === 'degree' ? labels.ui.degreeCol
+                            : labels.ui.nakshatraCol}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </g>
+                {renderModel.data.planets.map((planet, rowIndex) => {
+                  const rowY = 34 + rowIndex * 16;
+                  return (
+                    <g key={planet.graha} data-table-row={planet.graha} transform={`translate(0, ${rowY})`}>
+                      {renderModel.table.columns.map((column, colIndex) => {
+                        const colX = bounds.width * renderModel.table.columns
+                          .slice(0, colIndex).reduce((sum, item) => sum + (item.widthRatio ?? 0), 0);
+                        const colWidth = bounds.width * (column.widthRatio ?? 0);
+                        let value = '';
+                        if (column.id === 'graha') value = planet.name;
+                        else if (column.id === 'sign') value = planet.signLabel;
+                        else if (column.id === 'house') value = String(planet.house ?? '');
+                        else if (column.id === 'degree') value = planet.degree === undefined ? '' : `${planet.degree}°`;
+                        else if (column.id === 'nakshatra') value = planet.nakshatra === undefined ? '' : String(planet.nakshatra);
+                        return (
+                          <g key={column.id} data-table-cell transform={`translate(${colX} 0)`}>
+                            <rect width={colWidth} height={14} fill="none" aria-hidden="true" />
+                            <text x={4} y={10} fontSize={renderModel.typography.bodyPx} fill={renderModel.theme.ink}>
+                              {value}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  );
+                })}
+              </>
+            );
+          })()}
         </g>
       ) : null}
     </svg>

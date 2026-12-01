@@ -78,6 +78,7 @@ export const D9_LAYOUT: KundliLayoutManifest = {
   placementRegions,
   lagnaAnchor: { id: 'd9-lagna', point: p(.5, .23) },
   typography: { titleToBody: 1.35, labelToBody: 1.2, lineHeight: 1.2 },
+  tableBounds: { measured: true, x: 106/896, y: 875/1200, width: 684/896, height: 164/1200 },
   tableColumns: [
     { id: 'graha', widthRatio: 1 / 6 }, { id: 'sign', widthRatio: 1 / 6 }, { id: 'house', widthRatio: 1 / 6 },
     { id: 'graha-2', widthRatio: 1 / 6 }, { id: 'sign-2', widthRatio: 1 / 6 }, { id: 'house-2', widthRatio: 1 / 6 }

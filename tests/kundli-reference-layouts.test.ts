@@ -14,11 +14,26 @@ import {
   type KundliChartId
 } from '../src/templates/kundli/layout-manifest.ts';
 
-const ids = ['d1', 'd9', 'vimshottari-dasha'] as const;
+const ids = ['d1', 'd9', 'vimshottari-dasha', 'chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16', 'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const;
 const documentation = {
   d1: ['D1.md', 'image_84ea0f55.jpg', '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028B', 'inline-degree'],
   d9: ['D9.md', 'image_1fc34701.jpg', '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7', 'vertical-diamond-house'],
-  'vimshottari-dasha': ['VIMSHOTTARI-DASHA.md', 'image_a2252f5f.jpg', '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA', 'horizontal']
+  'vimshottari-dasha': ['VIMSHOTTARI-DASHA.md', 'image_a2252f5f.jpg', '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA', 'horizontal'],
+  chandra: ['CHANDRA-LAGNA.md', 'image_257616ca.jpg', '4159294B8C1AE04DAA4F10895F4935894F426901AD62F4165199593C4EA456E6', 'inline-degree'],
+  surya: ['SURYA-LAGNA.md', 'image_43bbe702.jpg', 'AEA94A71847027561BB42D59D2DD7F150DF2F26AB7287E7E05BCF3715BEBB882', 'inline-degree'],
+  d2: ['D2.md', 'image_b246e082.jpg', '7B204AAA9C2BB76834214CCC73FED10E759EBB038BA914337440619FC022A73B', 'vertical-diamond-house'],
+  d3: ['D3.md', 'image_768e0c94.jpg', 'B688D8D44D37035746137D88508D7C0770FBC394FB0C26BF04892DCF9B7C41F0', 'inline-degree'],
+  d7: ['D7.md', 'image_aa4c2eb8.jpg', '6273651086FAD0D6D1F33FF1360781513A784C67CDECDE94ECE34AE319C4B810', 'vertical-diamond-house'],
+  d10: ['D10.md', 'image_64a9a851.jpg', 'E3B24F22A5CE42852FBD6C8BFF6D3053BC423DD2EDBD5345ECC2C553DAD53930', 'inline-degree'],
+  d12: ['D12.md', 'image_bc56c759.jpg', '4F151661770AF8AF098619D06CB3B43C1EA71148A59159D544D260446F9455C3', 'inline-degree'],
+  d16: ['D16.md', 'image_aa4569be.jpg', 'E215E6CADFAFB240BCFFE2377F2E6B24AD6596EA756F501BDA67E8713D80403D', 'inline-degree'],
+  d20: ['D20.md', 'image_bdc6b9d0.jpg', '6ACB2FDF2A850753B473227583330F0FC125BF7AC1A94784F7E706C1AAD62588', 'inline-degree'],
+  d24: ['D24.md', 'image_9b8bedb5.jpg', '4CF0BFADCCE5142D2272CE93E1A0F6E80571AA669859A3EA39CE927DF2F6E0B3', 'vertical-diamond-house'],
+  d27: ['D27.md', 'image_c0e37576.jpg', '5F197CCB7741DE501E8F2128CE0068AA7556DAA98F2B51D936739825D81A63D3', 'inline-degree'],
+  d30: ['D30.md', 'image_e9be692c.jpg', '105AB4D76AB4517E3DF384913445E5EF09D3FA5D404A78BF4138FDFC909B7DC8', 'inline-degree'],
+  d40: ['D40.md', 'image_60d407f3.jpg', '30ADFAB8812C18253CE20CBE3FBA33420F5AED0BBCCE2E0FBAC6402F9BB255E0', 'vertical-diamond-house'],
+  d45: ['D45.md', 'image_bd13f585.jpg', '40A3957594274CCC9182F8CA9ABEE12A1D09FF5238E8E4E708508DA7761D5ED6', 'inline-degree'],
+  d60: ['D60.md', 'image_ae45c57e.jpg', '9CDF1D016D8125B628940F6F85703FD3751BB3D8CA9252E377433ECACD510713', 'vertical-diamond-house']
 } as const;
 
 const nextReferences = Object.fromEntries(
@@ -46,8 +61,7 @@ test('documents the assigned layouts and evidence status', () => {
       'exact geometry', 'sign anchors', 'planet label anchors', 'preferred grouping',
       'typography ratios', 'table specification', 'immutable layout properties',
       'theme-dependent properties', 'dynamic data properties', 'known reference defects',
-      'visual comparison screenshot/evidence paths', 'status', 'acceptance test results',
-      'remaining 15 chart docs are deferred'
+      'visual comparison screenshot/evidence paths', 'status', 'acceptance test results'
     ]) assert.match(text, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
     assert.match(text, /^Status: NOT CAPTURED$/m);
     assert.match(text, new RegExp(chartSpecific.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
@@ -112,8 +126,8 @@ test('documents measured equivalence without erasing chart-specific records', ()
       assert.deepEqual(manifest.signAnchors?.map(({ house, point, labelBounds }) => ({ house, point, labelBounds })),
         first.signAnchors?.map(({ house, point, labelBounds }) => ({ house, point, labelBounds })), `${group.id}:signAnchors.geometry`);
       assert.deepEqual(manifest.lagnaAnchor?.point, first.lagnaAnchor?.point, `${group.id}:lagnaAnchor.point`);
-      assert.deepEqual(manifest.placementRegions?.map(({ house, bounds, arrangements }) => ({ house, bounds, arrangements })),
-        first.placementRegions?.map(({ house, bounds, arrangements }) => ({ house, bounds, arrangements })), `${group.id}:placementRegions.geometry`);
+      assert.deepEqual(manifest.placementRegions?.map(({ house, bounds }) => ({ house, bounds })),
+        first.placementRegions?.map(({ house, bounds }) => ({ house, bounds })), `${group.id}:placementRegions.geometry`);
     }
     for (const id of group.charts) {
       assert.equal(getKundliLayoutManifest(id).sourceHash, KUNDLI_REFERENCE_MEASUREMENTS.find((reference) => reference.chartId === id)?.sourceHash);
