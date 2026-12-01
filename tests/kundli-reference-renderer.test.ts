@@ -8,6 +8,8 @@ import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
 import { SAMPLE_DETAILED } from '../src/lib/kundli/samples.ts';
+import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
+import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { signOfHouse } from '../src/templates/kundli/geometry.ts';
 
 const labels = kundliLabels('en');
@@ -97,9 +99,35 @@ test('renders every D1 and D9 sign from its house anchor for a non-zero Lagna', 
     }));
     const signs = [...html.matchAll(/data-sign-anchor="([^"]+)"[^>]*>(\d+)<\/text>/g)];
     assert.equal(signs.length, 12);
-    for (const [index, sign] of signs.entries()) {
-      assert.equal(Number(sign[2]), signOfHouse(index + 1, 3) + 1);
+    const manifest = getKundliLayoutManifest(chartId);
+    const expected = new Map(manifest.signAnchors?.map((anchor) =>
+      [anchor.id, signOfHouse(anchor.house, 3) + 1]));
+    for (const sign of signs) {
+      assert.equal(Number(sign[2]), expected.get(sign[1]));
     }
+  }
+});
+
+test('renders signs by explicit anchor houses when anchors are reordered', () => {
+  const original = D1_LAYOUT.signAnchors;
+  (D1_LAYOUT as { signAnchors?: typeof original }).signAnchors = [...(original ?? [])].reverse();
+  try {
+    const model = buildChartViewModel({
+      ...SAMPLE_DETAILED,
+      chart: { ...SAMPLE_DETAILED.chart, lagna: 3 }
+    }, 'd1');
+    const html = renderToStaticMarkup(createElement(ReferenceLockedChart, {
+      ...props, model, chartId: 'd1'
+    }));
+    const manifest = getKundliLayoutManifest('d1');
+    const expected = new Map(manifest.signAnchors?.map((anchor) =>
+      [anchor.id, signOfHouse(anchor.house, 3) + 1]));
+    const signs = [...html.matchAll(/data-sign-anchor="([^"]+)"[^>]*>(\d+)<\/text>/g)];
+
+    assert.equal(signs.length, 12);
+    for (const sign of signs) assert.equal(Number(sign[2]), expected.get(sign[1]));
+  } finally {
+    (D1_LAYOUT as { signAnchors?: typeof original }).signAnchors = original;
   }
 });
 

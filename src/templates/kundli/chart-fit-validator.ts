@@ -114,12 +114,10 @@ export function validateChartFit(
     const cellLabels = data.planets.filter((planet) => planet.house === cell.house).map((planet) => planet.name);
     return cellLabels.length ? [{ house: cell.house, labels: cellLabels }] : [];
   });
-  const signBoxes = new Map(
-    (manifest.signAnchors ?? []).flatMap((anchor) => {
-      const box = measured(anchor.labelBounds);
-      return box ? [[anchor.house, box] as const] : [];
-    })
-  );
+  const signBoxes = (manifest.signAnchors ?? []).flatMap((anchor) => {
+    const box = measured(anchor.labelBounds);
+    return box ? [{ house: anchor.house, box }] : [];
+  });
   const boxes = placements.flatMap((placement) => {
     const regionManifest = manifest.placementRegions?.find((item) => item.house === placement.house);
     if (!regionManifest) {
@@ -154,8 +152,9 @@ export function validateChartFit(
     return [];
   });
   for (const { placement, box } of boxes) {
-    const signBox = signBoxes.get(placement.house);
-    if (signBox && overlaps(box, signBox)) add('sign-overlap', placement.house, placement.labels);
+    for (const sign of signBoxes) {
+      if (overlaps(box, sign.box)) add('sign-overlap', placement.house, placement.labels);
+    }
   }
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     if (overlaps(boxes[i].box, boxes[j].box)) add('label-overlap', boxes[i].placement.house,

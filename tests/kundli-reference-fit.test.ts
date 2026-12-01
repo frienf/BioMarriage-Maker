@@ -223,11 +223,35 @@ test('uses perimeter sign bounds for collision while allowing a central placemen
   assert.equal(perimeter.ok, false);
   assert.ok(perimeter.diagnostics.some((item) => item.reason === 'sign-overlap'));
 
-  const central = validateChartFit(D1_LAYOUT, fitData(4), {
-    placements: [{ house: 4, labels: ['Sun'], arrangement: 'reference' }],
+  const central = validateChartFit(D1_LAYOUT, fitData(1), {
+    placements: [{ house: 1, labels: ['Sun'], arrangement: 'reference' }],
     fontPx: 14
   });
   assert.equal(central.ok, true, JSON.stringify(central.diagnostics));
+});
+
+test('checks a placement against sign bounds from every house', () => {
+  const crossHouseManifest = {
+    ...D1_LAYOUT,
+    signAnchors: D1_LAYOUT.signAnchors?.map((anchor) => anchor.house === 2
+      ? { ...anchor, labelBounds: D1_LAYOUT.houses[3].labelBounds } : anchor)
+  };
+  const result = validateChartFit(crossHouseManifest, fitData(4), {
+    placements: [{ house: 4, labels: ['Sun'], arrangement: 'reference' }],
+    fontPx: 14
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(result.diagnostics.some((item) => item.reason === 'sign-overlap'));
+});
+
+test('accepts a placement that does not overlap any sign bounds', () => {
+  const result = validateChartFit(D1_LAYOUT, fitData(1), {
+    placements: [{ house: 1, labels: ['Sun'], arrangement: 'reference' }],
+    fontPx: 14
+  });
+
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
 });
 
 test('rejects missing or unlisted manifest arrangements', () => {
