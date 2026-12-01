@@ -99,62 +99,29 @@ test('adapts PageTheme into appearance tokens', () => {
   assert.equal(tokens[0].fontDisplayWeight, themes[0].headWeight);
 });
 
-type D1ChartComposition = {
-  layout: typeof D1_LAYOUT;
-  theme: ReturnType<typeof adaptBiodataTheme>;
-};
-
-const projectD1Layout = (composition: D1ChartComposition) => {
-  const { layout, theme } = composition;
-  assert.ok(theme.paper && theme.ink && theme.accent && theme.rule);
-
-  return {
-    id: layout.id,
-    viewBox: layout.viewBox,
-    aspectRatio: layout.aspectRatio,
-    frameBounds: layout.frameBounds,
-    outerFrameBounds: layout.outerFrameBounds,
-    innerFrameBounds: layout.innerFrameBounds,
-    frameSegments: layout.frameSegments,
-    houses: layout.houses,
-    lineSegments: layout.lineSegments,
-    signAnchors: layout.signAnchors,
-    lagnaAnchor: layout.lagnaAnchor,
-    typography: layout.typography,
-    tableColumns: layout.tableColumns,
-    groupingPolicy: layout.groupingPolicy
-  };
-};
-
-test('projects the same normalized D1 layout for every adapted theme', () => {
+test('adapts theme appearance without crossing the D1 manifest boundary', () => {
   const themes = [
     defaultPageTheme(),
     pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!)
   ];
-  const projected = themes.map((theme) => ({
-    composition: {
-      layout: D1_LAYOUT,
-      theme: adaptBiodataTheme(theme)
-    } satisfies D1ChartComposition
-  }));
+  const layoutBefore = structuredClone(D1_LAYOUT);
+  const tokens = themes.map(adaptBiodataTheme);
 
-  assert.notDeepEqual(projected[0].composition.theme, projected[1].composition.theme);
-  const layouts = projected.map(({ composition }) => projectD1Layout(composition));
-  assert.deepEqual(layouts[0], layouts[1]);
-  assert.deepEqual(layouts[0], {
-    id: 'd1',
-    viewBox: D1_LAYOUT.viewBox,
-    aspectRatio: D1_LAYOUT.aspectRatio,
-    frameBounds: D1_LAYOUT.frameBounds,
-    outerFrameBounds: D1_LAYOUT.outerFrameBounds,
-    innerFrameBounds: D1_LAYOUT.innerFrameBounds,
-    frameSegments: D1_LAYOUT.frameSegments,
-    houses: D1_LAYOUT.houses,
-    lineSegments: D1_LAYOUT.lineSegments,
-    signAnchors: D1_LAYOUT.signAnchors,
-    lagnaAnchor: D1_LAYOUT.lagnaAnchor,
-    typography: D1_LAYOUT.typography,
-    tableColumns: D1_LAYOUT.tableColumns,
-    groupingPolicy: D1_LAYOUT.groupingPolicy
-  });
+  assert.notEqual(tokens[0].ink, tokens[1].ink);
+  assert.notEqual(tokens[0].accent, tokens[1].accent);
+  assert.notEqual(tokens[0].rule, tokens[1].rule);
+  assert.notEqual(tokens[0].fontDisplay, tokens[1].fontDisplay);
+  assert.notEqual(tokens[0].fontBody, tokens[1].fontBody);
+  assert.notDeepEqual(tokens[0], tokens[1]);
+  assert.deepEqual(Object.keys(tokens[0]).sort(), [
+    'accent',
+    'fontBody',
+    'fontDisplay',
+    'fontDisplayWeight',
+    'ink',
+    'paper',
+    'rule'
+  ]);
+  assert.deepEqual(Object.keys(tokens[1]).sort(), Object.keys(tokens[0]).sort());
+  assert.deepEqual(D1_LAYOUT, layoutBefore);
 });
