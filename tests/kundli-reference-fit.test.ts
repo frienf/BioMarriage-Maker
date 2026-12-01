@@ -8,6 +8,8 @@ import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
 import { defaultPageTheme, pageThemeFor } from '../src/templates/kundli/page-theme.ts';
 import { TEMPLATES } from '../src/templates/catalog.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
+import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
+import { validateChartFit } from '../src/templates/kundli/chart-fit-validator.ts';
 
 const model = (kundli: typeof SAMPLE_MANUAL) => buildChartViewModel(kundli, 'd1');
 
@@ -124,4 +126,56 @@ test('adapts theme appearance without crossing the D1 manifest boundary', () => 
   ]);
   assert.deepEqual(Object.keys(tokens[1]).sort(), Object.keys(tokens[0]).sort());
   assert.deepEqual(D1_LAYOUT, layoutBefore);
+});
+
+const fitData = (house = 1, labels = ['Sun']) => ({
+  chartId: 'd1',
+  status: 'available' as const,
+  lagna: { sign: 0, label: 'Aries' },
+  cells: Array.from({ length: 12 }, (_, index) => ({
+    house: index + 1, sign: 0, signLabel: 'Aries',
+    grahas: index + 1 === house ? ['sun'] as const : [] as const
+  })),
+  planets: labels.map((name, index) => ({
+    graha: (index ? 'moon' : 'sun') as 'sun' | 'moon',
+    name, abbr: name, sign: 0, signLabel: 'Aries', house, retrograde: false
+  })),
+  diagnostics: []
+});
+
+test('reports boundary, collision, missing-planet, anchor, and aspect failures', () => {
+  const bad = validateChartFit(D1_LAYOUT, fitData(), {
+    placements: [{ house: 2, labels: ['Sun'], box: { x: 0, y: 0, width: .5, height: .2 } }],
+    expectedPlanets: ['sun', 'moon'],
+    aspectRatio: 1,
+    anchors: { 'd1-lagna': { x: 0, y: 0 } }
+  });
+  assert.equal(bad.ok, false);
+  for (const reason of ['outside-house', 'missing-planet', 'anchor-drift', 'aspect-ratio']) {
+    assert.ok(bad.diagnostics.some((diagnostic) => diagnostic.reason === reason));
+  }
+});
+
+test('reports sign/label and label/label overlap without dropping labels', () => {
+  const result = validateChartFit(D1_LAYOUT, fitData(1, ['Sun', 'Moon']), {
+    placements: [
+      { house: 1, labels: ['Sun'], box: { x: .43, y: .44, width: .12, height: .08 } },
+      { house: 1, labels: ['Moon'], box: { x: .44, y: .44, width: .12, height: .08 } }
+    ]
+  });
+  assert.equal(result.ok, false);
+  assert.ok(result.diagnostics.some((diagnostic) => diagnostic.reason === 'sign-overlap'));
+  assert.ok(result.diagnostics.some((diagnostic) => diagnostic.reason === 'label-overlap'));
+  assert.deepEqual(result.labels, ['Sun', 'Moon']);
+});
+
+test('accepts dense fixtures for both reference manifests using bounded arrangements', () => {
+  for (const manifest of [D1_LAYOUT, D9_LAYOUT]) {
+    const result = validateChartFit(manifest, fitData(2, ['Sun', 'Moon', 'Mars']), {
+      placements: [{ house: 4, labels: ['Sun', 'Moon', 'Mars'],
+        box: { x: .30, y: .48, width: .10, height: .03 } }],
+      fontPx: 6
+    });
+    assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  }
 });

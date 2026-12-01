@@ -17,7 +17,13 @@ export type HousePolygon = Readonly<{
 }>;
 export type SignAnchor = Readonly<{ id: string; point?: Point; labelBounds?: FrameBounds }>;
 export type LagnaAnchor = Readonly<{ id: string; point?: Point }>;
-export type PlacementRegion = Readonly<{ id: string; bounds?: FrameBounds }>;
+export type PlacementArrangement = 'reference' | 'vertical-stack' | 'compact-horizontal-row';
+export type PlacementRegion = Readonly<{
+  id: string;
+  house?: number;
+  bounds?: FrameBounds;
+  arrangements?: readonly PlacementArrangement[];
+}>;
 export type TypographyRatios = Readonly<{
   titleToBody?: number;
   labelToBody?: number;
