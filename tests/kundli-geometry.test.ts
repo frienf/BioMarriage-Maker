@@ -16,10 +16,12 @@ import {
   toCanonicalPoint
 } from '../src/templates/kundli/geometry.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
+import { validateChartFit } from '../src/templates/kundli/chart-fit-validator.ts';
 import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
 import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
+import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
@@ -275,6 +277,21 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
     assert.deepEqual(Object.fromEntries(model.placements.flatMap((placement) =>
       placement.planets.map((planet) => [planet.graha, placement.house]))), expectedHouses);
     assert.equal('image' in model, false);
+    assert.equal(validateChartFit(
+      getKundliLayoutManifest(chartId),
+      model.data,
+      {
+        placements: model.placements.map((placement) => ({
+          house: placement.house,
+          arrangement: placement.arrangement,
+          labels: placement.planets.map((planet) =>
+            `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`),
+          box: { x: 0, y: 0, width: 0, height: 0 }
+        })),
+        expectedPlanets: model.data.planets.map((planet) => planet.graha),
+        fontPx: model.placements[0]?.fontPx
+      }
+    ).ok, true);
   }
 });
 

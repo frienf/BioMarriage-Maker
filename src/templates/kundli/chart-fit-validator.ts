@@ -1,6 +1,6 @@
 import type { ChartRenderData } from './chart-data-adapter.ts';
-import { estimateLabelWidth } from './geometry.ts';
 import type { FrameBounds, KundliLayoutManifest, Point, PlacementArrangement } from './layout-manifest.ts';
+import { arrangementBox } from './placement-geometry.ts';
 
 export type FitBox = Readonly<{ x: number; y: number; width: number; height: number }>;
 export type FitPlacement = Readonly<{
@@ -48,25 +48,6 @@ function inside(point: Point, polygon: readonly Point[]): boolean {
       (point.y - a.y) / (b.y - a.y) + a.x) result = !result;
   }
   return result;
-}
-
-function arrangementBox(labels: readonly string[], region: FitBox, arrangement: PlacementArrangement,
-  manifest: KundliLayoutManifest, fontPx: number): FitBox {
-  const lineHeight = 1.25 * fontPx / manifest.viewBox.height;
-  const widths = labels.map((label) => estimateLabelWidth(label, fontPx) / manifest.viewBox.width);
-  if (arrangement === 'compact-horizontal-row' || arrangement === 'reference') {
-    const width = widths.reduce((sum, value) => sum + value, 0) + Math.max(0, labels.length - 1) *
-      .3 * fontPx / manifest.viewBox.width;
-    return { x: region.x + (region.width - width) / 2, y: region.y + (region.height - lineHeight) / 2,
-      width, height: lineHeight };
-  }
-  if (arrangement === 'vertical-stack') {
-    const height = labels.length * lineHeight;
-    const width = Math.max(...widths, 0);
-    return { x: region.x + (region.width - width) / 2, y: region.y + (region.height - height) / 2, width,
-      height };
-  }
-  return region;
 }
 
 function within(box: FitBox, region: FitBox): boolean {
@@ -144,7 +125,7 @@ export function validateChartFit(
     const arrangements = placement.arrangement ? [placement.arrangement] : regionManifest.arrangements;
     let outsideHouse = false;
     for (const arrangement of arrangements) {
-      const candidate = arrangementBox(placement.labels, region, arrangement, manifest, options.fontPx ?? 14);
+      const candidate = arrangementBox(placement.labels, region, arrangement, manifest.viewBox, options.fontPx ?? 14);
       if (!within(candidate, region)) continue;
       if (!insideHouse(candidate, manifest.houses[placement.house - 1]?.points)) {
         outsideHouse = true;

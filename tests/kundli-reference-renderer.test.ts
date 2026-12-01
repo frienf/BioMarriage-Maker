@@ -22,7 +22,7 @@ test('ReferenceLockedChart renders the accessible reference SVG', () => {
   assert.match(html, /^<svg role="img" aria-label="Kundali: Lagna Aries;/);
   assert.match(html, /viewBox="0 0 896 1200"/);
   assert.match(html, /preserveAspectRatio="xMidYMid meet"/);
-  assert.match(html, />Sun(?:<span[^>]*>)? 10°/);
+  assert.match(html, />Sun<tspan[^>]*data-degree-annotation[^>]*>\s*10°<\/tspan>/);
   assert.match(html, /data-planet-label="mars"/);
   assert.equal((html.match(/<line /g) ?? []).length, 8);
   assert.equal((html.match(/<polygon /g) ?? []).length, 12);

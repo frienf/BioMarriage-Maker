@@ -1,14 +1,14 @@
 import type { ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
 import { adaptChartData, type ChartRenderData } from './chart-data-adapter.ts';
-import { adaptBiodataTheme, type BiodataThemeTokens } from './theme-adapter.ts';
+import type { BiodataThemeTokens } from './theme-adapter.ts';
 import type { KundliChartId, PlacementArrangement, FrameBounds } from './layout-manifest.ts';
 import { getKundliLayoutManifest } from './layout-manifest.ts';
 import { validateChartFit } from './chart-fit-validator.ts';
-import type { PageTheme } from './page-theme.ts';
 import {
-  CANONICAL_VIEWBOX, estimateLabelWidth, toCanonicalBounds, toCanonicalPoint
+  CANONICAL_VIEWBOX, toCanonicalBounds, toCanonicalPoint
 } from './geometry.ts';
+import { arrangementBox } from './placement-geometry.ts';
 
 export type RenderPlacement = {
   house: number;
@@ -31,21 +31,6 @@ export type ReferenceChartRenderModel = {
 };
 
 const measured = (bounds: FrameBounds | undefined) => bounds?.measured ? bounds : undefined;
-
-function placementBox(labels: readonly string[], region: Extract<FrameBounds, { measured: true }> | undefined,
-  arrangement: PlacementArrangement, fontPx: number, manifestHeight: number, manifestWidth: number) {
-  if (!region) return undefined;
-  const lineHeight = 1.25 * fontPx / manifestHeight;
-  const widths = labels.map((label) => estimateLabelWidth(label, fontPx) / manifestWidth);
-  if (arrangement === 'vertical-stack') {
-    const height = labels.length * lineHeight;
-    const width = Math.max(...widths, 0);
-    return { x: region.x + (region.width - width) / 2, y: region.y + (region.height - height) / 2, width, height };
-  }
-  const width = widths.reduce((sum, value) => sum + value, 0) +
-    Math.max(0, labels.length - 1) * .3 * fontPx / manifestWidth;
-  return { x: region.x + (region.width - width) / 2, y: region.y + (region.height - lineHeight) / 2, width, height: lineHeight };
-}
 
 function arrangementChoices(
   placements: readonly { house: number; labels: readonly string[] }[],
@@ -72,11 +57,10 @@ export function buildReferenceChartRenderModel(
   model: ChartViewModel,
   labels: KundliLabels,
   chartId: Extract<KundliChartId, 'd1' | 'd9'>,
-  theme: BiodataThemeTokens | PageTheme
+  theme: BiodataThemeTokens
 ): ReferenceChartRenderModel | undefined {
   const manifest = getKundliLayoutManifest(chartId);
   const data = adaptChartData(model, labels, chartId);
-  const tokens = 'frame' in theme ? adaptBiodataTheme(theme) : theme;
   const basePlacements = data.cells.filter((cell) => cell.grahas.length > 0).map((cell) => ({
     house: cell.house,
     labels: data.planets.filter((planet) => planet.house === cell.house).map((planet) =>
@@ -105,8 +89,7 @@ export function buildReferenceChartRenderModel(
         lagnaAnchor: manifest.lagnaAnchor?.point ? toCanonicalPoint(manifest.lagnaAnchor.point) : undefined,
         placements: placements.map((placement) => {
           const region = measured(manifest.placementRegions?.find((item) => item.house === placement.house)?.bounds);
-          const fitBox = placementBox(placement.labels, region, placement.arrangement, fontPx,
-            manifest.viewBox.height, manifest.viewBox.width);
+          const fitBox = region && arrangementBox(placement.labels, region, placement.arrangement, manifest.viewBox, fontPx);
           return {
             house: placement.house,
             arrangement: placement.arrangement,
@@ -116,7 +99,7 @@ export function buildReferenceChartRenderModel(
           };
         }),
         data,
-        theme: tokens
+        theme
       };
     }
   }
