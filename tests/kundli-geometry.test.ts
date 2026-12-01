@@ -46,6 +46,19 @@ function pointInPolygon(point: Pt, polygon: readonly Pt[]): boolean {
   return inside;
 }
 
+function pointInPolygonInclusive(point: Pt, polygon: readonly Pt[]): boolean {
+  if (pointInPolygon(point, polygon)) return true;
+  return polygon.some((a, index) => {
+    const b = polygon[(index + 1) % polygon.length];
+    const cross = (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0]);
+    return Math.abs(cross) < 1e-6 &&
+      point[0] >= Math.min(a[0], b[0]) - 1e-6 &&
+      point[0] <= Math.max(a[0], b[0]) + 1e-6 &&
+      point[1] >= Math.min(a[1], b[1]) - 1e-6 &&
+      point[1] <= Math.max(a[1], b[1]) + 1e-6;
+  });
+}
+
 function boxCorners(box: Box): Pt[] {
   return [
     [box.x, box.y],
@@ -277,21 +290,49 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
     assert.deepEqual(Object.fromEntries(model.placements.flatMap((placement) =>
       placement.planets.map((planet) => [planet.graha, placement.house]))), expectedHouses);
     assert.equal('image' in model, false);
-    assert.equal(validateChartFit(
-      getKundliLayoutManifest(chartId),
-      model.data,
-      {
-        placements: model.placements.map((placement) => ({
-          house: placement.house,
-          arrangement: placement.arrangement,
-          labels: placement.planets.map((planet) =>
-            `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`),
-          box: { x: 0, y: 0, width: 0, height: 0 }
-        })),
-        expectedPlanets: model.data.planets.map((planet) => planet.graha),
-        fontPx: model.placements[0]?.fontPx
+    const manifest = getKundliLayoutManifest(chartId);
+    const selected = model.placements.map((placement) => ({
+      house: placement.house,
+      arrangement: placement.arrangement,
+      labels: placement.planets.map((planet) =>
+        `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`),
+      box: {
+        x: placement.box.x / CANONICAL_VIEWBOX.width,
+        y: placement.box.y / CANONICAL_VIEWBOX.height,
+        width: placement.box.width / CANONICAL_VIEWBOX.width,
+        height: placement.box.height / CANONICAL_VIEWBOX.height
       }
-    ).ok, true);
+    }));
+    const fit = validateChartFit(manifest, model.data, {
+      placements: selected,
+      expectedPlanets: model.data.planets.map((planet) => planet.graha),
+      fontPx: model.placements[0]?.fontPx
+    });
+    assert.equal(fit.ok, true, JSON.stringify(fit.diagnostics));
+    assert.deepEqual(model.placements.map(({ house, arrangement, fontPx, box }) =>
+      ({ house, arrangement, fontPx, box })), selected.map(({ house, arrangement, box }, index) => ({
+      house,
+      arrangement,
+      fontPx: model.placements[index].fontPx,
+      box: toCanonicalBounds(box)
+    })));
+    for (const placement of model.placements) {
+      const region = manifest.placementRegions!.find((item) => item.house === placement.house)!.bounds!;
+      const regionBox = toCanonicalBounds(region);
+      assert.ok(placement.box.x >= regionBox.x && placement.box.y >= regionBox.y);
+      assert.ok(placement.box.x + placement.box.width <= regionBox.x + regionBox.width);
+      assert.ok(placement.box.y + placement.box.height <= regionBox.y + regionBox.height);
+      const polygon = manifest.houses[placement.house - 1].points!.map(toCanonicalPoint);
+      const corners: Pt[] = [
+        [placement.box.x, placement.box.y],
+        [placement.box.x + placement.box.width, placement.box.y],
+        [placement.box.x + placement.box.width, placement.box.y + placement.box.height],
+        [placement.box.x, placement.box.y + placement.box.height]
+      ];
+      assert.ok(corners.every((corner) => pointInPolygonInclusive(
+        corner, polygon.map((point) => [point.x, point.y] as Pt)
+      )), `house ${placement.house} ${JSON.stringify({ box: placement.box, polygon })}`);
+    }
   }
 });
 
