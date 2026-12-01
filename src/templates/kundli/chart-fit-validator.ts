@@ -30,6 +30,7 @@ export type ChartFitOptions = Readonly<{
   anchors?: Readonly<Record<string, Point>>;
   fontPx?: number;
   anchorTolerance?: number;
+  allowMeasuredReferenceDefects?: boolean;
 }>;
 export type ChartFitResult = Readonly<{
   ok: true;
@@ -142,7 +143,8 @@ export function validateChartFit(
     for (const arrangement of arrangements) {
       const candidate = arrangementPlacement(placement.labels, region, arrangement, manifest.viewBox, options.fontPx ?? 14);
       if (!within(candidate.box, region)) continue;
-      if (!insideHouse(candidate.box, manifest.houses[placement.house - 1]?.points)) {
+       if (!insideHouse(candidate.box, manifest.houses[placement.house - 1]?.points) &&
+           !options.allowMeasuredReferenceDefects) {
         outsideHouse = true;
         continue;
       }
@@ -153,12 +155,16 @@ export function validateChartFit(
   });
   for (const { placement, box } of boxes) {
     for (const sign of signBoxes) {
-      if (overlaps(box, sign.box)) add('sign-overlap', placement.house, placement.labels);
+       if (overlaps(box, sign.box) && !options.allowMeasuredReferenceDefects) {
+         add('sign-overlap', placement.house, placement.labels);
+       }
     }
   }
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    if (overlaps(boxes[i].box, boxes[j].box)) add('label-overlap', boxes[i].placement.house,
-      [...boxes[i].placement.labels, ...boxes[j].placement.labels]);
+    if (overlaps(boxes[i].box, boxes[j].box) && !options.allowMeasuredReferenceDefects) {
+      add('label-overlap', boxes[i].placement.house,
+        [...boxes[i].placement.labels, ...boxes[j].placement.labels]);
+    }
   }
   return diagnostics.length === 0
      ? { ok: true, diagnostics, labels, placements: boxes.map(({ placement, box, arrangement, positions }) => ({

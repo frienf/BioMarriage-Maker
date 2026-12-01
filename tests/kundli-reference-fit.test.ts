@@ -10,8 +10,11 @@ import { TEMPLATES } from '../src/templates/catalog.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
 import { validateChartFit } from '../src/templates/kundli/chart-fit-validator.ts';
+import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
+import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 
 const model = (kundli: typeof SAMPLE_MANUAL) => buildChartViewModel(kundli, 'd1');
+const chartFixture = { lagna: SAMPLE_MANUAL.chart.lagna, grahas: SAMPLE_MANUAL.chart.grahas };
 
 test('adapts dynamic signs into houses without changing source values', () => {
   const source = structuredClone(SAMPLE_DETAILED);
@@ -126,6 +129,23 @@ test('adapts theme appearance without crossing the D1 manifest boundary', () => 
   ]);
   assert.deepEqual(Object.keys(tokens[1]).sort(), Object.keys(tokens[0]).sort());
   assert.deepEqual(D1_LAYOUT, layoutBefore);
+});
+
+test('all supplied manifests keep normalized geometry theme-invariant', () => {
+  const chartIds = ['chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16',
+    'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const;
+  const alternate = adaptBiodataTheme(pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!));
+  for (const chartId of chartIds) {
+    const chart = buildChartViewModel(SAMPLE_MANUAL, chartId, chartFixture);
+    const first = buildReferenceChartRenderModel(chart, kundliLabels('en'), chartId, adaptBiodataTheme(defaultPageTheme()));
+    const second = buildReferenceChartRenderModel(chart, kundliLabels('en'), chartId, alternate);
+    assert.ok(first, chartId);
+    assert.ok(second, chartId);
+    assert.deepEqual(first?.houses, second?.houses);
+    assert.deepEqual(first?.signAnchors, second?.signAnchors);
+    assert.equal(first?.data.planets.length, 9);
+    assert.equal(getKundliLayoutManifest(chartId).sourceHash?.length, 64);
+  }
 });
 
 const fitData = (house = 1, labels = ['Sun'], chartId = 'd1') => ({

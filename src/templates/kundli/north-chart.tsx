@@ -18,7 +18,10 @@ function signNumber(value: number, labels: KundliLabels, locale: DocLocale): str
 export { chartAriaLabel };
 
 export function NorthChart({ model, labels, theme, locale }: ChartProps) {
-  if (model.kind === 'd1' || model.kind === 'd9') {
+  if (model.kind === 'd4') {
+    return <p role="status" data-chart-unavailable>{labels.ui.chartUnavailable}</p>;
+  }
+  if (model.kind !== 'dasha') {
     return <ReferenceLockedChart model={model} labels={labels} theme={theme} locale={locale} chartId={model.kind} />;
   }
   const byCell = grahasByCell(model, 'north');

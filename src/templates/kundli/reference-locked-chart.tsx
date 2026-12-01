@@ -14,7 +14,7 @@ export type ReferenceLockedChartProps = {
   labels: KundliLabels;
   theme: PageTheme;
   locale: DocLocale;
-  chartId: Extract<KundliChartId, 'd1' | 'd9'>;
+  chartId: Exclude<KundliChartId, 'vimshottari-dasha'>;
 };
 
 export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: ReferenceLockedChartProps) {
@@ -26,6 +26,7 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
 
   return (
     <svg role="img" aria-label={chartAriaLabel(model, labels)}
+      data-chart-id={manifest.id} data-reference-source-hash={manifest.sourceHash}
       viewBox={`${renderModel.viewBox.x} ${renderModel.viewBox.y} ${renderModel.viewBox.width} ${renderModel.viewBox.height}`}
       preserveAspectRatio={renderModel.preserveAspectRatio} width={REFERENCE_CHART_SIZE} height={REFERENCE_CHART_SIZE}>
       {renderModel.frameSegments.map((segment, index) => {

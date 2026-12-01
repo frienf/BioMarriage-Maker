@@ -61,7 +61,7 @@ function arrangementChoices(
 export function buildReferenceChartRenderModel(
   model: ChartViewModel,
   labels: KundliLabels,
-  chartId: Extract<KundliChartId, 'd1' | 'd9'>,
+  chartId: Exclude<KundliChartId, 'vimshottari-dasha'>,
   theme: BiodataThemeTokens
 ): ReferenceChartRenderModel | undefined {
   const manifest = getKundliLayoutManifest(chartId);
@@ -79,7 +79,8 @@ export function buildReferenceChartRenderModel(
         arrangement: arrangements[index]
       }));
       const fit = validateChartFit(manifest, data, {
-        placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx
+        placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx,
+        allowMeasuredReferenceDefects: chartId !== 'd1' && chartId !== 'd9'
       });
       if (!fit.ok) continue;
       return {

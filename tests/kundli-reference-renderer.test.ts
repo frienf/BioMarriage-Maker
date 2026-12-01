@@ -7,12 +7,14 @@ import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
-import { SAMPLE_DETAILED } from '../src/lib/kundli/samples.ts';
+import { SAMPLE_DETAILED, SAMPLE_MANUAL } from '../src/lib/kundli/samples.ts';
 import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { signOfHouse } from '../src/templates/kundli/geometry.ts';
+import { NorthChart } from '../src/templates/kundli/north-chart.tsx';
 
 const labels = kundliLabels('en');
+const chartFixture = { lagna: SAMPLE_MANUAL.chart.lagna, grahas: SAMPLE_MANUAL.chart.grahas };
 const props = {
   model: buildChartViewModel(SAMPLE_DETAILED, 'd1'),
   labels,
@@ -138,4 +140,35 @@ test('ReferenceLockedChart renders its unavailable status', () => {
   };
   const html = renderToStaticMarkup(createElement(ReferenceLockedChart, unavailable));
   assert.match(html, /^<p role="status" data-chart-unavailable="">This chart is not calculated yet\.<\/p>$/);
+});
+
+test('renders every supplied reference chart through its selected manifest', () => {
+  const chartIds = ['chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16',
+    'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const;
+  const hashes = new Set<string>();
+  for (const chartId of chartIds) {
+    const model = buildChartViewModel(SAMPLE_MANUAL, chartId, chartFixture);
+    const manifest = getKundliLayoutManifest(chartId);
+    hashes.add(manifest.sourceHash!);
+    const renderModel = buildReferenceChartRenderModel(model, labels, chartId, props.theme);
+    assert.ok(renderModel, chartId);
+    assert.equal(renderModel.houses.length, manifest.houses.length);
+    assert.equal(renderModel.signAnchors.length, manifest.signAnchors?.length);
+    assert.equal(renderModel.data.planets.length, 9);
+    const html = renderToStaticMarkup(createElement(NorthChart, {
+      model, labels, theme: props.theme, locale: 'en'
+    }));
+    assert.match(html, new RegExp(`data-sign-anchor="${chartId}-sign-1"`));
+  }
+  assert.equal(hashes.size, chartIds.length);
+});
+
+test('keeps D4 unavailable because it has no supplied reference manifest', () => {
+  const model = buildChartViewModel(SAMPLE_MANUAL, 'd4', chartFixture);
+  assert.equal(model.status, 'available');
+  assert.throws(() => getKundliLayoutManifest('d4'), /Unknown Kundli layout manifest/);
+  const html = renderToStaticMarkup(createElement(NorthChart, {
+    model, labels, theme: props.theme, locale: 'en'
+  }));
+  assert.match(html, /data-chart-unavailable/);
 });
