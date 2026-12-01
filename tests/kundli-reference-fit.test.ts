@@ -4,6 +4,10 @@ import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
 import { adaptChartData } from '../src/templates/kundli/chart-data-adapter.ts';
+import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
+import { defaultPageTheme, pageThemeFor } from '../src/templates/kundli/page-theme.ts';
+import { TEMPLATES } from '../src/templates/catalog.ts';
+import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 
 const model = (kundli: typeof SAMPLE_MANUAL) => buildChartViewModel(kundli, 'd1');
 
@@ -74,4 +78,39 @@ test('does not expose mutable source collections', () => {
   assert.equal(Object.isFrozen(result.cells[0].grahas), true);
   assert.notEqual(result.planets, Object.values(SAMPLE_MANUAL.chart.grahas));
   assert.deepEqual(SAMPLE_MANUAL.chart.grahas.sun, { sign: 0 });
+});
+
+test('adapts PageTheme into appearance tokens without changing D1 geometry', () => {
+  const themes = [
+    defaultPageTheme(),
+    pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!)
+  ];
+  const geometry = structuredClone({
+    viewBox: D1_LAYOUT.viewBox,
+    houses: D1_LAYOUT.houses,
+    signAnchors: D1_LAYOUT.signAnchors,
+    placementRegions: D1_LAYOUT.placementRegions,
+    tableColumns: D1_LAYOUT.tableColumns,
+    aspectRatio: D1_LAYOUT.aspectRatio
+  });
+
+  const tokens = themes.map(adaptBiodataTheme);
+
+  assert.equal(Object.isFrozen(tokens[0]), true);
+  assert.notDeepEqual(tokens[0], tokens[1]);
+  assert.equal(tokens[0].fontDisplay, themes[0].head);
+  assert.equal(tokens[0].fontBody, themes[0].body);
+  assert.equal(tokens[0].ink, themes[0].ink);
+  assert.equal(tokens[0].accent, themes[0].accent);
+  assert.equal(tokens[0].rule, themes[0].rule);
+  assert.equal(tokens[0].paper, themes[0].paper);
+  assert.equal(tokens[0].fontDisplayWeight, themes[0].headWeight);
+  assert.deepEqual({
+    viewBox: D1_LAYOUT.viewBox,
+    houses: D1_LAYOUT.houses,
+    signAnchors: D1_LAYOUT.signAnchors,
+    placementRegions: D1_LAYOUT.placementRegions,
+    tableColumns: D1_LAYOUT.tableColumns,
+    aspectRatio: D1_LAYOUT.aspectRatio
+  }, geometry);
 });
