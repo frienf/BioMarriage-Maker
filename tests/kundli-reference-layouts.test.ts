@@ -37,6 +37,57 @@ test('D1 and D9 expose twelve house entries', () => {
   }
 });
 
+test('D1 and D9 use measured, bounded, independent geometry', () => {
+  const d1 = getKundliLayoutManifest('d1');
+  const d9 = getKundliLayoutManifest('d9');
+  const frame = { measured: true, x: 168 / 896, y: 386 / 1200, width: 560 / 896, height: 461 / 1200 };
+
+  assert.deepEqual(d1.frameBounds, frame);
+  assert.deepEqual(d9.frameBounds, frame);
+  assert.equal(d1.sourceHash, '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028');
+  assert.equal(d9.sourceHash, '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7');
+  assert.notEqual(d1.sourceHash, d9.sourceHash);
+  assert.ok(d1.lineSegments && d1.lineSegments.length > 0);
+  assert.ok(d9.lineSegments && d9.lineSegments.length > 0);
+  for (const manifest of [d1, d9]) {
+    for (const segment of manifest.lineSegments ?? []) {
+      for (const point of [segment.from, segment.to]) {
+        assert.ok(point.x >= frame.x && point.x <= frame.x + frame.width);
+        assert.ok(point.y >= frame.y && point.y <= frame.y + frame.height);
+      }
+    }
+    for (const house of manifest.houses) {
+      assert.ok(house.points && house.points.length >= 3);
+      for (const point of house.points ?? []) {
+        assert.ok(point.x >= frame.x && point.x <= frame.x + frame.width);
+        assert.ok(point.y >= frame.y && point.y <= frame.y + frame.height);
+      }
+    }
+  }
+  assert.equal(d1.groupingPolicy, 'inline-degree');
+  assert.equal(d9.groupingPolicy, 'vertical-diamond-house');
+  assert.notDeepEqual(d1.houses, d9.houses);
+  assert.notDeepEqual(d1.signAnchors, d9.signAnchors);
+});
+
+test('sign anchors stay outside their label boxes', () => {
+  for (const id of ['d1', 'd9'] as const) {
+    const manifest = getKundliLayoutManifest(id);
+    for (const anchor of manifest.signAnchors ?? []) {
+      const bounds = anchor.labelBounds;
+      assert.ok(anchor.point && bounds && bounds.measured);
+      if (anchor.point && bounds && bounds.measured) {
+        assert.ok(
+          anchor.point.x < bounds.x ||
+            anchor.point.x > bounds.x + bounds.width ||
+            anchor.point.y < bounds.y ||
+            anchor.point.y > bounds.y + bounds.height
+        );
+      }
+    }
+  }
+});
+
 test('Dasha has separate timeline metadata', () => {
   const manifest = getKundliLayoutManifest('vimshottari-dasha');
   assert.ok(manifest.dashaTimeline);
