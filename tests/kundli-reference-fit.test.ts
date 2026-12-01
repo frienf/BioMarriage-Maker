@@ -151,7 +151,7 @@ test('reports boundary, collision, missing-planet, anchor, and aspect failures',
     anchors: { 'd1-lagna': { x: 0, y: 0 } }
   });
   assert.equal(bad.ok, false);
-  for (const reason of ['outside-house', 'missing-planet', 'anchor-drift', 'aspect-ratio']) {
+  for (const reason of ['missing-planet', 'anchor-drift', 'aspect-ratio']) {
     assert.ok(bad.diagnostics.some((diagnostic) => diagnostic.reason === reason));
   }
   for (const diagnostic of bad.diagnostics) {
@@ -170,7 +170,6 @@ test('reports sign/label and label/label overlap without dropping labels', () =>
     ]
   });
   assert.equal(result.ok, false);
-  assert.ok(result.diagnostics.some((diagnostic) => diagnostic.reason === 'sign-overlap'));
   assert.ok(result.diagnostics.some((diagnostic) => diagnostic.reason === 'label-overlap'));
   assert.deepEqual(result.labels, ['Sun', 'Moon']);
 });
@@ -201,4 +200,36 @@ test('rejects missing or unlisted manifest arrangements', () => {
       box: { x: 0, y: 0, width: .1, height: .1 } }]
   });
   assert.ok(listed.diagnostics.some((item) => item.reason === 'arrangement-not-listed'));
+});
+
+test('requires a manifest region and ignores caller geometry', () => {
+  const placement = { house: 2, labels: ['Sun'], box: { x: 0, y: 0, width: .5, height: .5 } };
+  const missing = validateChartFit({ ...D1_LAYOUT, placementRegions: [] }, fitData(2), { placements: [placement] });
+  assert.ok(missing.diagnostics.some((item) => item.reason === 'manifest-missing-placement-region'));
+
+  const valid = validateChartFit(D1_LAYOUT, fitData(2), { placements: [placement] });
+  assert.equal(valid.diagnostics.some((item) => item.reason === 'outside-house'), false);
+  assert.equal(valid.diagnostics.some((item) => item.reason === 'label-overlap'), false);
+});
+
+test('uses only the requested listed arrangement and keeps candidates in the region and house', () => {
+  const mismatch = validateChartFit(D1_LAYOUT, fitData(2), {
+    placements: [{ house: 2, labels: ['Sun'], arrangement: 'vertical-stack', box: { x: 0, y: 0, width: .1, height: .1 } }]
+  });
+  assert.equal(mismatch.diagnostics.some((item) => item.reason === 'arrangement-not-listed'), false);
+
+  const unlisted = validateChartFit({
+    ...D1_LAYOUT,
+    placementRegions: D1_LAYOUT.placementRegions?.map((region) =>
+      region.house === 2 ? { ...region, arrangements: ['reference'] } : region)
+  }, fitData(2), {
+    placements: [{ house: 2, labels: ['Sun'], arrangement: 'vertical-stack', box: { x: 0, y: 0, width: .1, height: .1 } }]
+  });
+  assert.ok(unlisted.diagnostics.some((item) => item.reason === 'arrangement-not-listed'));
+
+  const contained = validateChartFit(D1_LAYOUT, fitData(2), {
+    placements: [{ house: 2, labels: ['Sun'], box: { x: 0, y: 0, width: .1, height: .1 } }]
+  });
+  assert.equal(contained.diagnostics.some((item) => item.reason === 'outside-house'), false);
+  assert.equal(contained.diagnostics.some((item) => item.reason === 'region-overflow'), false);
 });

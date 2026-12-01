@@ -69,6 +69,20 @@ function arrangementBox(labels: readonly string[], region: FitBox, arrangement: 
   return region;
 }
 
+function within(box: FitBox, region: FitBox): boolean {
+  return box.x >= region.x && box.y >= region.y &&
+    box.x + box.width <= region.x + region.width &&
+    box.y + box.height <= region.y + region.height;
+}
+
+function insideHouse(box: FitBox, polygon: readonly Point[] | undefined): boolean {
+  if (!polygon) return true;
+  return [box, { x: box.x + box.width, y: box.y },
+    { x: box.x, y: box.y + box.height },
+    { x: box.x + box.width, y: box.y + box.height }]
+    .every((point) => inside(point, polygon));
+}
+
 export function validateChartFit(
   manifest: KundliLayoutManifest,
   data: ChartRenderData,
@@ -102,48 +116,45 @@ export function validateChartFit(
 
   const explicit = options.placements ?? [];
   const placements = explicit.length ? explicit : data.cells.flatMap((cell) => {
-    const house = manifest.houses[cell.house - 1];
-    const region = measured(manifest.placementRegions?.find((item) => item.house === cell.house)?.bounds) ??
-      measured(house?.labelBounds);
-    if (!region || cell.grahas.length === 0) return [];
+    if (cell.grahas.length === 0) return [];
     const cellLabels = data.planets.filter((planet) => planet.house === cell.house).map((planet) => planet.name);
-    return cellLabels.length ? [{ house: cell.house, labels: cellLabels, box: region }] : [];
+    return cellLabels.length ? [{ house: cell.house, labels: cellLabels,
+      box: { x: 0, y: 0, width: 0, height: 0 } }] : [];
   });
   const signBoxes = (manifest.signAnchors ?? []).map((anchor) => measured(anchor.labelBounds)).filter(Boolean) as FitBox[];
-  const boxes = placements.map((placement) => {
-    const region = measured(manifest.placementRegions?.find((item) => item.house === placement.house)?.bounds) ??
-      placement.box;
+  const boxes = placements.flatMap((placement) => {
     const regionManifest = manifest.placementRegions?.find((item) => item.house === placement.house);
-    if (!regionManifest && !explicit.length) {
+    if (!regionManifest) {
       add('manifest-missing-placement-region', placement.house, placement.labels);
-      return { placement, box: region };
+      return [];
     }
-    if (regionManifest && !measured(regionManifest.bounds)) {
+    const region = measured(regionManifest.bounds);
+    if (!region) {
       add('manifest-missing-region-bounds', placement.house, placement.labels);
-      return { placement, box: placement.box };
+      return [];
     }
-    if (regionManifest && !regionManifest.arrangements?.length) {
+    if (!regionManifest.arrangements?.length) {
       add('manifest-missing-arrangements', placement.house, placement.labels);
-      return { placement, box: placement.box };
+      return [];
     }
-    const arrangements = regionManifest?.arrangements;
-    if (regionManifest && placement.arrangement && !arrangements?.includes(placement.arrangement)) {
+    if (placement.arrangement && !regionManifest.arrangements.includes(placement.arrangement)) {
       add('arrangement-not-listed', placement.house, placement.labels);
-      return { placement, box: placement.box };
+      return [];
     }
-    const candidate = arrangements?.map((arrangement) =>
-      arrangementBox(placement.labels, region, arrangement, manifest, options.fontPx ?? 14))
-      .find((box) => box.x >= region.x && box.y >= region.y && box.x + box.width <= region.x + region.width &&
-        box.y + box.height <= region.y + region.height);
-    if (regionManifest && !candidate) add('region-overflow', placement.house, placement.labels);
-    return { placement, box: regionManifest ? candidate ?? region : placement.box };
+    const arrangements = placement.arrangement ? [placement.arrangement] : regionManifest.arrangements;
+    for (const arrangement of arrangements) {
+      const candidate = arrangementBox(placement.labels, region, arrangement, manifest, options.fontPx ?? 14);
+      if (!within(candidate, region)) continue;
+      if (!insideHouse(candidate, manifest.houses[placement.house - 1]?.points)) {
+        add('outside-house', placement.house, placement.labels);
+        return [];
+      }
+      return [{ placement, box: candidate }];
+    }
+    add('region-overflow', placement.house, placement.labels);
+    return [];
   });
   for (const { placement, box } of boxes) {
-    const polygon = manifest.houses[placement.house - 1]?.points;
-    if (polygon && ![box, { x: box.x + box.width, y: box.y }, { x: box.x, y: box.y + box.height },
-      { x: box.x + box.width, y: box.y + box.height }].every((point) => inside(point, polygon))) {
-      add('outside-house', placement.house, placement.labels);
-    }
     if (signBoxes.some((signBox) => overlaps(box, signBox))) add('sign-overlap', placement.house, placement.labels);
   }
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {

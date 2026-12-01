@@ -52,6 +52,12 @@ const signAnchors: readonly SignAnchor[] = Array.from({ length: 12 }, (_, i) => 
     p(.2, .5), p(.2, .2), p(.42, .42), p(.58, .42), p(.58, .58), p(.42, .58)][i],
   labelBounds: label(.44, .44, .12, .08)
 }));
+const placementRegions = houses.map((house, index) => ({
+  id: `d1-placement-${index + 1}`,
+  house: index + 1,
+  bounds: house.labelBounds,
+  arrangements: ['reference', 'vertical-stack', 'compact-horizontal-row'] as const
+}));
 
 export const D1_LAYOUT: KundliLayoutManifest = {
   id: 'd1',
@@ -66,6 +72,7 @@ export const D1_LAYOUT: KundliLayoutManifest = {
   houses,
   lineSegments,
   signAnchors,
+  placementRegions,
   lagnaAnchor: { id: 'd1-lagna', point: p(.5, .22) },
   typography: { titleToBody: 1.35, labelToBody: 1.15, lineHeight: 1.15 },
   tableColumns: [

@@ -49,6 +49,12 @@ const signAnchors: readonly SignAnchor[] = Array.from({ length: 12 }, (_, i) => 
     p(.17, .5), p(.17, .2), p(.44, .38), p(.56, .38), p(.56, .62), p(.44, .62)][i],
   labelBounds: bounds(.46, .46, .08, .08)
 }));
+const placementRegions = houses.map((house, index) => ({
+  id: `d9-placement-${index + 1}`,
+  house: index + 1,
+  bounds: house.labelBounds,
+  arrangements: ['reference', 'vertical-stack', 'compact-horizontal-row'] as const
+}));
 
 export const D9_LAYOUT: KundliLayoutManifest = {
   id: 'd9',
@@ -63,6 +69,7 @@ export const D9_LAYOUT: KundliLayoutManifest = {
   houses,
   lineSegments,
   signAnchors,
+  placementRegions,
   lagnaAnchor: { id: 'd9-lagna', point: p(.5, .23) },
   typography: { titleToBody: 1.35, labelToBody: 1.2, lineHeight: 1.2 },
   tableColumns: [
