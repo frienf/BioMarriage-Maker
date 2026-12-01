@@ -197,6 +197,39 @@ test('accepts dense fixtures for both reference manifests using bounded arrangem
   }
 });
 
+test('D9 resolves dense diamond-house labels to vertical stacks', () => {
+  const result = validateChartFit(D9_LAYOUT, fitData(1, ['Sun', 'Moon', 'Mars'], 'd9'), {
+    placements: [{ house: 1, labels: ['Sun', 'Moon', 'Mars'] }],
+    fontPx: 6
+  });
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  if (result.ok) {
+    assert.equal(result.placements[0].arrangement, 'vertical-stack');
+    assert.equal(new Set(result.placements[0].positions.map((position) => position.x)).size, 1);
+    assert.ok(result.placements[0].positions[0].y < result.placements[0].positions[1].y);
+  }
+});
+
+test('uses perimeter sign bounds for collision while allowing a central placement', () => {
+  const perimeterManifest = {
+    ...D1_LAYOUT,
+    signAnchors: D1_LAYOUT.signAnchors?.map((anchor) => anchor.house === 2
+      ? { ...anchor, labelBounds: D1_LAYOUT.houses[1].labelBounds } : anchor)
+  };
+  const perimeter = validateChartFit(perimeterManifest, fitData(2), {
+    placements: [{ house: 2, labels: ['Sun'], arrangement: 'reference' }],
+    fontPx: 14
+  });
+  assert.equal(perimeter.ok, false);
+  assert.ok(perimeter.diagnostics.some((item) => item.reason === 'sign-overlap'));
+
+  const central = validateChartFit(D1_LAYOUT, fitData(4), {
+    placements: [{ house: 4, labels: ['Sun'], arrangement: 'reference' }],
+    fontPx: 14
+  });
+  assert.equal(central.ok, true, JSON.stringify(central.diagnostics));
+});
+
 test('rejects missing or unlisted manifest arrangements', () => {
   const bounds = D1_LAYOUT.houses[1].labelBounds;
   assert.ok(bounds?.measured);

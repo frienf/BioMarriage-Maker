@@ -30,7 +30,7 @@ export type ReferenceChartRenderModel = {
   preserveAspectRatio: 'xMidYMid meet';
   houses: readonly string[];
   frameSegments: ReadonlyArray<{ from: { x: number; y: number }; to: { x: number; y: number } }>;
-  signAnchors: ReadonlyArray<{ id: string; x: number; y: number }>;
+  signAnchors: ReadonlyArray<{ id: string; house: number; x: number; y: number }>;
   lagnaAnchor?: Readonly<{ x: number; y: number }>;
   placements: readonly RenderPlacement[];
   data: ChartRenderData;
@@ -90,7 +90,7 @@ export function buildReferenceChartRenderModel(
           from: toCanonicalPoint(segment.from), to: toCanonicalPoint(segment.to)
         })),
         signAnchors: (manifest.signAnchors ?? []).flatMap((anchor) => anchor.point
-          ? [{ id: anchor.id, ...toCanonicalPoint(anchor.point) }] : []),
+          ? [{ id: anchor.id, house: anchor.house, ...toCanonicalPoint(anchor.point) }] : []),
         lagnaAnchor: manifest.lagnaAnchor?.point ? toCanonicalPoint(manifest.lagnaAnchor.point) : undefined,
         placements: fit.placements.map((placement) => {
           return {

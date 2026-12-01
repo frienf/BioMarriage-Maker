@@ -7,6 +7,7 @@ import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
 import { buildReferenceChartRenderModel } from './reference-render-model.ts';
 import { adaptBiodataTheme } from './theme-adapter.ts';
 import { REFERENCE_CHART_SIZE } from './chart-layout.ts';
+import { signOfHouse } from './geometry.ts';
 
 export type ReferenceLockedChartProps = {
   model: ChartViewModel;
@@ -36,10 +37,10 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
           <polygon key={manifest.houses[index].id} points={house} fill={renderModel.theme.paper} stroke={renderModel.theme.rule}
           strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       ))}
-      {renderModel.signAnchors.map((anchor, index) => (
+      {renderModel.signAnchors.map((anchor) => (
         <text key={anchor.id} data-sign-anchor={anchor.id} x={anchor.x} y={anchor.y}
            textAnchor="middle" fontFamily={renderModel.theme.fontBody} fontSize="18" fill={renderModel.theme.ink}>
-          {String(((renderModel.data.lagna?.sign ?? 0) + index) % 12 + 1)}
+          {String(signOfHouse(anchor.house, renderModel.data.lagna?.sign ?? 0) + 1)}
         </text>
       ))}
       {renderModel.lagnaAnchor && renderModel.data.lagna ? (

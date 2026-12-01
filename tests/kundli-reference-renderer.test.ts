@@ -8,6 +8,7 @@ import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
 import { SAMPLE_DETAILED } from '../src/lib/kundli/samples.ts';
+import { signOfHouse } from '../src/templates/kundli/geometry.ts';
 
 const labels = kundliLabels('en');
 const props = {
@@ -83,6 +84,23 @@ test('ReferenceLockedChart renders the accessible reference SVG', () => {
   assert.equal((html.match(/<line /g) ?? []).length, 8);
   assert.equal((html.match(/<polygon /g) ?? []).length, 12);
   assert.equal((html.match(/<image /g) ?? []).length, 0);
+});
+
+test('renders every D1 and D9 sign from its house anchor for a non-zero Lagna', () => {
+  for (const chartId of ['d1', 'd9'] as const) {
+    const model = buildChartViewModel({
+      ...SAMPLE_DETAILED,
+      chart: { ...SAMPLE_DETAILED.chart, lagna: 3 }
+    }, chartId);
+    const html = renderToStaticMarkup(createElement(ReferenceLockedChart, {
+      ...props, model, chartId
+    }));
+    const signs = [...html.matchAll(/data-sign-anchor="([^"]+)"[^>]*>(\d+)<\/text>/g)];
+    assert.equal(signs.length, 12);
+    for (const [index, sign] of signs.entries()) {
+      assert.equal(Number(sign[2]), signOfHouse(index + 1, 3) + 1);
+    }
+  }
 });
 
 test('ReferenceLockedChart renders its unavailable status', () => {

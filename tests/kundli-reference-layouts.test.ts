@@ -187,18 +187,21 @@ function assertHouseTopology(houses: readonly { points?: readonly { x: number; y
   assert.equal(houses.filter((house) => house.points?.some((point) => point.x === center.x && point.y === center.y)).length, 4);
 }
 
-test('sign anchors stay outside their label boxes', () => {
+test('sign anchors have independent measured label boxes', () => {
   for (const id of ['d1', 'd9'] as const) {
     const manifest = getKundliLayoutManifest(id);
+    assert.equal(manifest.signAnchors?.length, 12);
+    assert.deepEqual(manifest.signAnchors?.map((anchor) => anchor.house), Array.from({ length: 12 }, (_, i) => i + 1));
+    assert.equal(new Set(manifest.signAnchors?.map((anchor) => JSON.stringify(anchor.labelBounds))).size, 12);
     for (const anchor of manifest.signAnchors ?? []) {
       const bounds = anchor.labelBounds;
       assert.ok(anchor.point && bounds && bounds.measured);
       if (anchor.point && bounds && bounds.measured) {
         assert.ok(
-          anchor.point.x < bounds.x ||
-            anchor.point.x > bounds.x + bounds.width ||
-            anchor.point.y < bounds.y ||
-            anchor.point.y > bounds.y + bounds.height
+          anchor.point.x >= bounds.x &&
+            anchor.point.x <= bounds.x + bounds.width &&
+            anchor.point.y >= bounds.y &&
+            anchor.point.y <= bounds.y + bounds.height
         );
       }
     }

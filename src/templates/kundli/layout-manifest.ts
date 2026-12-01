@@ -16,7 +16,7 @@ export type HousePolygon = Readonly<{
   points?: readonly Point[];
   labelBounds?: FrameBounds;
 }>;
-export type SignAnchor = Readonly<{ id: string; point?: Point; labelBounds?: FrameBounds }>;
+export type SignAnchor = Readonly<{ id: string; house: number; point?: Point; labelBounds?: FrameBounds }>;
 export type LagnaAnchor = Readonly<{ id: string; point?: Point }>;
 export type PlacementArrangement = 'reference' | 'vertical-stack' | 'compact-horizontal-row';
 export type PlacementRegion = Readonly<{

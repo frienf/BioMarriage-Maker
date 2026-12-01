@@ -45,15 +45,21 @@ const lineSegments: readonly LineSegment[] = [
 ];
 const signAnchors: readonly SignAnchor[] = Array.from({ length: 12 }, (_, i) => ({
   id: `d9-sign-${i + 1}`,
+  house: i + 1,
   point: [p(.5, .07), p(.83, .2), p(.83, .5), p(.83, .8), p(.5, .93), p(.17, .8),
     p(.17, .5), p(.17, .2), p(.44, .38), p(.56, .38), p(.56, .62), p(.44, .62)][i],
-  labelBounds: bounds(.46, .46, .08, .08)
+  labelBounds: bounds(
+    [.485, .815, .815, .815, .485, .165, .165, .165, .425, .545, .545, .425][i],
+    [.045, .175, .475, .775, .905, .775, .475, .175, .355, .355, .595, .595][i],
+    [.03, .035, .035, .035, .03, .035, .035, .035, .025, .025, .025, .025][i],
+    [.025, .03, .035, .03, .03, .03, .035, .03, .025, .025, .025, .025][i]
+  )
 }));
 const placementRegions = houses.map((house, index) => ({
   id: `d9-placement-${index + 1}`,
   house: index + 1,
   bounds: house.labelBounds,
-  arrangements: ['reference', 'vertical-stack', 'compact-horizontal-row'] as const
+  arrangements: ['vertical-stack', 'compact-horizontal-row'] as const
 }));
 
 export const D9_LAYOUT: KundliLayoutManifest = {
