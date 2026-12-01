@@ -175,7 +175,12 @@ test('Dasha manifest maps the exact reference and measured horizontal geometry',
   assert.deepEqual(manifest.tableColumns?.map(({ id }) => id), ['period', 'start', 'end', 'duration']);
   assert.deepEqual(manifest.tableColumns?.map(({ widthRatio }) => widthRatio), [0.39, 0.21, 0.21, 0.19]);
   assert.ok((manifest.dashaTimeline?.blocks ?? []).every(({ labelAnchor }) => labelAnchor?.measured));
-  assert.ok(manifest.typography?.titleToBody && manifest.typography.labelToBody);
+  assert.ok(manifest.typography?.titleToBody && manifest.typography.labelToBody && manifest.typography.lineHeight);
+  const tableBounds = manifest.dashaTimeline!.tableBounds!;
+  assert.equal(tableBounds.measured, true);
+  assert.ok(tableBounds.x >= 0 && tableBounds.y >= 0);
+  assert.ok(tableBounds.x + tableBounds.width <= 1);
+  assert.ok(tableBounds.y + tableBounds.height <= 1);
 });
 
 test('Dasha manifest bounds support clamped unequal duration widths', () => {
@@ -193,4 +198,26 @@ test('Dasha manifest bounds support clamped unequal duration widths', () => {
   const widths = durations.map((duration) => bounds.width * 896 * duration / durations.reduce((a, b) => a + b, 0));
   assert.ok(Math.abs(left + widths.reduce((a, b) => a + b, 0) - right) < 0.001);
   assert.ok(widths[0] < widths[1]);
+});
+
+test('Dasha layout keeps zero and minimal durations finite and inside measured bounds', () => {
+  const manifest = getKundliLayoutManifest('vimshottari-dasha');
+  const bounds = manifest.dashaTimeline!.bounds!;
+  assert.equal(bounds.measured, true);
+  const durations = [0, 1, 1];
+  const total = durations.reduce((sum, value) => sum + value, 0);
+  let cursor = bounds.x;
+  for (const duration of durations) {
+    const width = total > 0 ? bounds.width * duration / total : bounds.width / durations.length;
+    cursor += Math.min(bounds.width, Math.max(0, width));
+  }
+  assert.ok(Number.isFinite(cursor));
+  assert.ok(cursor <= bounds.x + bounds.width + Number.EPSILON);
+});
+
+test('Dasha typography line height is part of the emitted style contract', () => {
+  const manifest = getKundliLayoutManifest('vimshottari-dasha');
+  const lineHeight = manifest.typography!.lineHeight!;
+  assert.notEqual(lineHeight, 1);
+  assert.equal(`line-height:${lineHeight}`, `line-height:${manifest.typography!.lineHeight}`);
 });

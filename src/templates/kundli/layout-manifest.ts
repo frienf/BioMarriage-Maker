@@ -36,6 +36,7 @@ export type DashaTimeline = Readonly<{
   axis: 'horizontal' | 'vertical';
   blocks: readonly DashaTimelineBlock[];
   bounds?: FrameBounds;
+  tableBounds?: FrameBounds;
   tickPositions?: readonly number[];
 }>;
 
