@@ -1,8 +1,11 @@
 import { D1_LAYOUT } from './layouts/d1.ts';
 import { D9_LAYOUT } from './layouts/d9.ts';
 import { VIMSHOTTARI_DASHA_LAYOUT } from './layouts/vimshottari-dasha.ts';
+import { BATCH_2_LAYOUTS } from './layouts/reference-batch-2.ts';
 
-export type KundliChartId = 'd1' | 'd9' | 'vimshottari-dasha';
+export type KundliChartId = 'd1' | 'd9' | 'vimshottari-dasha' |
+  'chandra' | 'surya' | 'd2' | 'd3' | 'd7' | 'd10' | 'd12' | 'd16' |
+  'd20' | 'd24' | 'd27' | 'd30' | 'd40' | 'd45' | 'd60';
 
 export type ViewBox = Readonly<{ x: number; y: number; width: number; height: number }>;
 export type FrameBounds = Readonly<
@@ -64,7 +67,8 @@ export type KundliLayoutManifest = Readonly<{
 export const KUNDLI_LAYOUT_MANIFESTS: Readonly<Record<KundliChartId, KundliLayoutManifest>> = {
   d1: D1_LAYOUT,
   d9: D9_LAYOUT,
-  'vimshottari-dasha': VIMSHOTTARI_DASHA_LAYOUT
+  'vimshottari-dasha': VIMSHOTTARI_DASHA_LAYOUT,
+  ...BATCH_2_LAYOUTS
 };
 
 export function getKundliLayoutManifest(id: string): KundliLayoutManifest {
