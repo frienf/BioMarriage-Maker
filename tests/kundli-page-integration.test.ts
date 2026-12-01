@@ -53,7 +53,14 @@ test('the sample-kundli route selection carries every new chart into page props'
     assert.equal(selection.chartKind, chartKind);
     assert.equal(selection.fixtureProps.fixture, chartKind === 'chandra' || chartKind === 'surya' ? false : true);
     assert.equal(selection.sourceHash, getKundliLayoutManifest(chartKind).sourceHash);
-    assert.equal('chartFixture' in selection.fixtureProps, chartKind !== 'chandra' && chartKind !== 'surya');
+    if (chartKind === 'chandra' || chartKind === 'surya') {
+      assert.equal('chartFixture' in selection.fixtureProps, false);
+    } else {
+      assert.deepEqual(selection.fixtureProps, {
+        chartFixture: CHART_FIXTURES[chartKind].chart,
+        fixture: true
+      });
+    }
   }
 });
 
@@ -120,13 +127,13 @@ test('the page entry point selects the reference chart ID without changing the s
   assert.doesNotMatch(d1, /data-chart-artwork/);
 });
 
-test('reference charts keep a fixed square canvas at a 360px viewport', () => {
-  const viewportWidth = 360;
+test('reference charts keep the fixed-canvas contract under a 360px width constraint', () => {
+  const widthConstraint = 360;
   const html = render('d1');
   const layout = chartPageLayout(defaultPageTheme().frame);
   assert.equal(layout.chartSize, REFERENCE_CHART_SIZE);
   assert.equal(REFERENCE_CHART_SIZE, 440);
-  assert.ok(REFERENCE_CHART_SIZE > viewportWidth);
+  assert.ok(REFERENCE_CHART_SIZE > widthConstraint);
   assert.match(html, /data-chart-canvas="true"/);
   assert.match(html, /width:440px;height:440px/);
   assert.match(html, /flex:0 0 auto/);
