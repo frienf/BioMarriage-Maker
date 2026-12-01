@@ -143,6 +143,17 @@ const fitData = (house = 1, labels = ['Sun']) => ({
   diagnostics: []
 });
 
+const outsideHouseManifest = {
+  ...D1_LAYOUT,
+  placementRegions: D1_LAYOUT.placementRegions?.map((region) =>
+    region.house === 2
+      ? {
+          ...region,
+          bounds: { measured: true, x: .4, y: .4, width: .1, height: .05 }
+        }
+      : region)
+};
+
 test('reports boundary, collision, missing-planet, anchor, and aspect failures', () => {
   const bad = validateChartFit(D1_LAYOUT, fitData(), {
     placements: [{ house: 2, labels: ['Sun'], box: { x: 0, y: 0, width: .5, height: .2 } }],
@@ -232,4 +243,19 @@ test('uses only the requested listed arrangement and keeps candidates in the reg
   });
   assert.equal(contained.diagnostics.some((item) => item.reason === 'outside-house'), false);
   assert.equal(contained.diagnostics.some((item) => item.reason === 'region-overflow'), false);
+});
+
+test('rejects a manifest placement region whose candidate is outside its house polygon', () => {
+  const result = validateChartFit(outsideHouseManifest, fitData(2), {
+    placements: [{ house: 2, labels: ['Sun'], box: { x: .1, y: .1, width: .01, height: .01 } }]
+  });
+  const diagnostic = result.diagnostics.find((item) => item.reason === 'outside-house');
+
+  assert.equal(result.ok, false);
+  assert.deepEqual(diagnostic, {
+    chartId: 'd1',
+    house: 2,
+    labels: ['Sun'],
+    reason: 'outside-house'
+  });
 });
