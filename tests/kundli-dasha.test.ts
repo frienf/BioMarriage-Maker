@@ -6,6 +6,7 @@ import { areDashaPeriodsValid, isValidDashaInstant } from '../src/lib/kundli/das
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import type { DashaPeriod } from '../src/lib/kundli/types.ts';
 import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
+import { buildDashaRenderModel } from '../src/templates/kundli/dasha-render-model.ts';
 
 const periods: DashaPeriod[] = [
   { graha: 'moon', start: '2044-04-12', end: '2054-04-12', durationLabel: '10 years' },
@@ -157,6 +158,17 @@ test('Vimshottari preserves ordering at sub-day precision', () => {
   assert.ok(periods[0].end > periods[0].start);
 });
 
+test('Dasha table headers are localized while retaining stable column schema', () => {
+  const manifest = getKundliLayoutManifest('vimshottari-dasha');
+  const source = buildDashaTimelineModel([periods[0]]);
+  const headers = [kundliLabels('en'), kundliLabels('hi'), kundliLabels('mr')].map((labels) =>
+    buildDashaRenderModel(source, manifest, labels).headers);
+  assert.deepEqual(headers.map((items) => items.map(({ id }) => id)),
+    [['period', 'start', 'end', 'duration'], ['period', 'start', 'end', 'duration'], ['period', 'start', 'end', 'duration']]);
+  assert.deepEqual(headers.map((items) => items.map(({ label }) => label)),
+    [['Graha', 'Dates', 'Dates', 'Duration'], ['ग्रह', 'दिनांक', 'दिनांक', 'अवधि'], ['ग्रह', 'दिनांक', 'दिनांक', 'अवधि']]);
+});
+
 test('Dasha manifest maps the exact reference and measured horizontal geometry', () => {
   const manifest = getKundliLayoutManifest('vimshottari-dasha');
   assert.equal(manifest.referenceFilename, 'image_a2252f5f.jpg');
@@ -189,35 +201,36 @@ test('Dasha manifest bounds support clamped unequal duration widths', () => {
     { graha: 'sun', start: '2000-01-02', end: '2000-02-01', durationLabel: '30 days' },
     { graha: 'moon', start: '2000-02-01', end: '2001-02-01', durationLabel: '1 year' }
   ];
-  const manifest = getKundliLayoutManifest('vimshottari-dasha');
-  const bounds = manifest.dashaTimeline!.bounds!;
-  assert.equal(bounds.measured, true);
-  const left = bounds.x * 896;
-  const right = left + bounds.width * 896;
-  const durations = unequal.map((period) => Date.parse(period.end) - Date.parse(period.start));
-  const widths = durations.map((duration) => bounds.width * 896 * duration / durations.reduce((a, b) => a + b, 0));
-  assert.ok(Math.abs(left + widths.reduce((a, b) => a + b, 0) - right) < 0.001);
-  assert.ok(widths[0] < widths[1]);
+  const render = buildDashaRenderModel(buildDashaTimelineModel(unequal),
+    getKundliLayoutManifest('vimshottari-dasha'), kundliLabels('en'));
+  assert.equal(render.status, 'available');
+  assert.ok(render.blocks[0].width < render.blocks[1].width);
+  assert.ok(Math.abs(render.blocks.at(-1)!.x + render.blocks.at(-1)!.width -
+    (render.timeline.x + render.timeline.width)) < 0.001);
+  assert.ok(render.table.height > 0 && render.table.x >= 0);
 });
 
 test('Dasha layout keeps zero and minimal durations finite and inside measured bounds', () => {
-  const manifest = getKundliLayoutManifest('vimshottari-dasha');
-  const bounds = manifest.dashaTimeline!.bounds!;
-  assert.equal(bounds.measured, true);
-  const durations = [0, 1, 1];
-  const total = durations.reduce((sum, value) => sum + value, 0);
-  let cursor = bounds.x;
-  for (const duration of durations) {
-    const width = total > 0 ? bounds.width * duration / total : bounds.width / durations.length;
-    cursor += Math.min(bounds.width, Math.max(0, width));
-  }
-  assert.ok(Number.isFinite(cursor));
-  assert.ok(cursor <= bounds.x + bounds.width + Number.EPSILON);
+  const zero = [
+    { ...periods[0], start: '2000-01-01', end: '2000-01-01' },
+    { ...periods[1], start: '2000-01-01', end: '2000-01-01' }
+  ];
+  const render = buildDashaRenderModel({ ...buildDashaTimelineModel([periods[0]]), periods: zero },
+    getKundliLayoutManifest('vimshottari-dasha'), kundliLabels('en'));
+  assert.equal(render.status, 'available');
+  assert.ok(render.blocks.every(({ x, y, width, height }) =>
+    [x, y, width, height].every(Number.isFinite)));
+  assert.equal(render.blocks[0].width, render.timeline.width / 2);
+  assert.ok(render.blocks.at(-1)!.x + render.blocks.at(-1)!.width <=
+    render.timeline.x + render.timeline.width + Number.EPSILON);
+  assert.ok(render.table.y + render.table.height <= 1200);
 });
 
 test('Dasha typography line height is part of the emitted style contract', () => {
   const manifest = getKundliLayoutManifest('vimshottari-dasha');
-  const lineHeight = manifest.typography!.lineHeight!;
-  assert.notEqual(lineHeight, 1);
-  assert.equal(`line-height:${lineHeight}`, `line-height:${manifest.typography!.lineHeight}`);
+  const render = buildDashaRenderModel(buildDashaTimelineModel([periods[0]]),
+    manifest, kundliLabels('en'));
+  assert.equal(render.lineHeight, manifest.typography!.lineHeight);
+  assert.equal(render.table.height, manifest.dashaTimeline!.tableBounds!.height * manifest.viewBox.height);
+  assert.notEqual(render.lineHeight, 1);
 });
