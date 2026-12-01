@@ -60,6 +60,7 @@ export type KundliLayoutManifest = Readonly<{
   placementRegions?: readonly PlacementRegion[];
   typography?: TypographyRatios;
   tableColumns?: readonly TableColumn[];
+  tableBounds?: FrameBounds;
   groupingPolicy?: 'inline-degree' | 'vertical-diamond-house';
   dashaTimeline?: DashaTimeline;
 }>;

@@ -86,6 +86,32 @@ test('registers independent measured batch-2 manifests', () => {
   assert.equal(new Set(manifests.map((manifest) => JSON.stringify(manifest.houses))).size, manifests.length);
 });
 
+test('pins the literal batch-2 geometry snapshot', () => {
+  for (const id of Object.keys(nextReferences)) {
+    const manifest = getKundliLayoutManifest(id);
+    assert.deepEqual(manifest.frameBounds, measured(168, 386, 560, 461));
+    assert.deepEqual(manifest.tableBounds, measured(106, 875, 684, 164));
+    assert.deepEqual(manifest.houses[0].points, [
+      point(448, 386), point(588, 501), point(448, 616), point(308, 501)
+    ]);
+    assert.deepEqual(manifest.houses[11].points, [
+      point(728, 386), point(588, 501), point(448, 386)
+    ]);
+    assert.deepEqual(manifest.signAnchors?.map(({ house, point: anchor }) => [house, anchor]), [
+      [1, point(448, 423)], [2, point(616, 478)], [3, point(616, 616)],
+      [4, point(616, 755)], [5, point(448, 810)], [6, point(280, 755)],
+      [7, point(280, 616)], [8, point(280, 478)], [9, point(403, 579)],
+      [10, point(493, 579)], [11, point(493, 653)], [12, point(403, 653)]
+    ]);
+    assert.deepEqual(manifest.lagnaAnchor?.point, point(448, 487));
+    assert.deepEqual(manifest.tableColumns, [
+      { id: 'graha', widthRatio: 0.17 }, { id: 'sign', widthRatio: 0.17 },
+      { id: 'house', widthRatio: 0.17 }, { id: 'degree', widthRatio: 0.18 },
+      { id: 'nakshatra', widthRatio: 0.31 }
+    ]);
+  }
+});
+
 test('keeps D4 deferred', () => {
   assert.throws(
     () => getKundliLayoutManifest('d4'),
@@ -189,6 +215,14 @@ test('D1 and D9 use measured, bounded, independent geometry', () => {
 
 function chartPoint([x, y]: [number, number]) {
   return { x: 168 / 896 + x * (560 / 896), y: 386 / 1200 + y * (461 / 1200) };
+}
+
+function point(x: number, y: number) {
+  return { x: x / 896, y: y / 1200 };
+}
+
+function measured(x: number, y: number, width: number, height: number) {
+  return { measured: true, x: x / 896, y: y / 1200, width: width / 896, height: height / 1200 };
 }
 
 function segment(from: [number, number], to: [number, number]) {

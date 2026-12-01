@@ -1,10 +1,13 @@
 import path from 'node:path';
+import fs from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
 export type Bounds = { x: number; y: number; w: number; h: number };
 
 export type KundliReferenceMeasurement = {
   filename: string;
+  sourceHash: string;
   dimensions: { width: number; height: number };
   chartFrame: Bounds;
   tableBounds: Bounds;
@@ -50,18 +53,27 @@ const references = [
     filename: 'image_a2252f5f.jpg',
     chartFrame: { x: 106, y: 447, w: 684, h: 181 },
     tableBounds: { x: 106, y: 772, w: 684, h: 246 }
-  }
+  },
+  // Pixel inspection found the same 560 × 461 chart crop and 684 × 164 table
+  // crop in each batch-2 JPG; records remain separate in the manifests.
+  ...Object.values(KUNDLI_REFERENCE_ASSIGNMENTS).map(({ filename }) => ({
+    filename,
+    chartFrame: { x: 168, y: 386, w: 560, h: 461 },
+    tableBounds: { x: 106, y: 875, w: 684, h: 164 }
+  }))
 ] as const;
 
 export async function measureKundliReferences(): Promise<KundliReferenceMeasurement[]> {
   return Promise.all(references.map(async ({ filename, chartFrame, tableBounds }) => {
     const dimensions = await sharp(path.resolve('reference/Kundli', filename)).metadata();
+    const bytes = await fs.readFile(path.resolve('reference/Kundli', filename));
     const { width, height } = dimensions;
     if (!isPositiveFinite(width) || !isPositiveFinite(height)) {
       throw new Error(`Invalid dimensions for ${filename}: ${width}x${height}`);
     }
     return {
       filename,
+      sourceHash: createHash('sha256').update(bytes).digest('hex').toUpperCase(),
       dimensions: { width, height },
       chartFrame,
       tableBounds,

@@ -35,19 +35,34 @@ const expectedBounds: Record<string, { chartFrame: Bounds; tableBounds: Bounds }
 
 test('pins the three assigned Kundli reference measurements', async () => {
   const records = await measureKundliReferences();
-  assert.deepEqual(records.map((record) => record.filename), [
+  assert.deepEqual(records.slice(0, 3).map((record) => record.filename), [
     'image_84ea0f55.jpg',
     'image_1fc34701.jpg',
     'image_a2252f5f.jpg'
   ]);
 
-  for (const record of records) {
+  for (const record of records.slice(0, 3)) {
     assert.deepEqual(record.dimensions, { width: 896, height: 1200 });
     const expected = expectedBounds[record.filename];
     assert.deepEqual(record.chartFrame, expected.chartFrame);
     assert.deepEqual(record.tableBounds, expected.tableBounds);
     assert.deepEqual(record.normalized.chartFrame, normalize(expected.chartFrame));
     assert.deepEqual(record.normalized.tableBounds, normalize(expected.tableBounds));
+  }
+});
+
+test('measures every batch-2 source with the literal chart geometry', async () => {
+  const records = await measureKundliReferences();
+  const batch = records.slice(3);
+  assert.equal(batch.length, 15);
+  for (const record of batch) {
+    const assignment = Object.values(KUNDLI_REFERENCE_ASSIGNMENTS)
+      .find(({ filename }) => filename === record.filename);
+    assert.equal(record.sourceHash, assignment?.sourceHash);
+    assert.deepEqual(record.dimensions, { width: 896, height: 1200 });
+    assert.deepEqual(record.chartFrame, { x: 168, y: 386, w: 560, h: 461 });
+    assert.deepEqual(record.tableBounds, { x: 106, y: 875, w: 684, h: 164 });
+    assert.match(record.sourceHash, /^[0-9A-F]{64}$/);
   }
 });
 
