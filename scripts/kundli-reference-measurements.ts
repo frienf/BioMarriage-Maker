@@ -32,8 +32,10 @@ const references = [
 export async function measureKundliReferences(): Promise<KundliReferenceMeasurement[]> {
   return Promise.all(references.map(async ({ filename, chartFrame, tableBounds }) => {
     const dimensions = await sharp(path.resolve('reference/Kundli', filename)).metadata();
-    const width = dimensions.width ?? 0;
-    const height = dimensions.height ?? 0;
+    const { width, height } = dimensions;
+    if (!isPositiveFinite(width) || !isPositiveFinite(height)) {
+      throw new Error(`Invalid dimensions for ${filename}: ${width}x${height}`);
+    }
     return {
       filename,
       dimensions: { width, height },
@@ -45,6 +47,10 @@ export async function measureKundliReferences(): Promise<KundliReferenceMeasurem
       }
     };
   }));
+}
+
+function isPositiveFinite(value: number | undefined): value is number {
+  return value !== undefined && Number.isFinite(value) && value > 0;
 }
 
 function normalize(bounds: Bounds, width: number, height: number): Bounds {

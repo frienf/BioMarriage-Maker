@@ -1,6 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { measureKundliReferences } from '../scripts/kundli-reference-measurements.ts';
+import { measureKundliReferences, type Bounds } from '../scripts/kundli-reference-measurements.ts';
+
+const expectedBounds: Record<string, { chartFrame: Bounds; tableBounds: Bounds }> = {
+  'image_84ea0f55.jpg': {
+    chartFrame: { x: 168, y: 386, w: 560, h: 461 },
+    tableBounds: { x: 106, y: 875, w: 684, h: 164 }
+  },
+  'image_1fc34701.jpg': {
+    chartFrame: { x: 168, y: 386, w: 560, h: 461 },
+    tableBounds: { x: 106, y: 875, w: 684, h: 141 }
+  },
+  'image_a2252f5f.jpg': {
+    chartFrame: { x: 106, y: 447, w: 684, h: 181 },
+    tableBounds: { x: 106, y: 772, w: 684, h: 246 }
+  }
+};
 
 test('pins the three assigned Kundli reference measurements', async () => {
   const records = await measureKundliReferences();
@@ -12,9 +27,19 @@ test('pins the three assigned Kundli reference measurements', async () => {
 
   for (const record of records) {
     assert.deepEqual(record.dimensions, { width: 896, height: 1200 });
-    assert.ok(record.chartFrame.w > 0 && record.chartFrame.h > 0);
-    assert.ok(record.tableBounds.w > 0 && record.tableBounds.h > 0);
-    assert.ok(record.normalized.chartFrame.w > 0 && record.normalized.chartFrame.h > 0);
-    assert.ok(record.normalized.tableBounds.w > 0 && record.normalized.tableBounds.h > 0);
+    const expected = expectedBounds[record.filename];
+    assert.deepEqual(record.chartFrame, expected.chartFrame);
+    assert.deepEqual(record.tableBounds, expected.tableBounds);
+    assert.deepEqual(record.normalized.chartFrame, normalize(expected.chartFrame));
+    assert.deepEqual(record.normalized.tableBounds, normalize(expected.tableBounds));
   }
 });
+
+function normalize(bounds: Bounds): Bounds {
+  return {
+    x: bounds.x / 896,
+    y: bounds.y / 1200,
+    w: bounds.w / 896,
+    h: bounds.h / 1200
+  };
+}
