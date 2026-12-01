@@ -6,8 +6,15 @@ export type FitBox = Readonly<{ x: number; y: number; width: number; height: num
 export type FitPlacement = Readonly<{
   house: number;
   labels: readonly string[];
-  box: FitBox;
+  box?: FitBox;
   arrangement?: PlacementArrangement;
+}>;
+export type SelectedFitPlacement = Readonly<{
+  house: number;
+  labels: readonly string[];
+  box: FitBox;
+  arrangement: PlacementArrangement;
+  fontPx: number;
 }>;
 export type FitDiagnostic = Readonly<{
   chartId: string;
@@ -24,7 +31,12 @@ export type ChartFitOptions = Readonly<{
   anchorTolerance?: number;
 }>;
 export type ChartFitResult = Readonly<{
-  ok: boolean;
+  ok: true;
+  diagnostics: readonly FitDiagnostic[];
+  labels: readonly string[];
+  placements: readonly SelectedFitPlacement[];
+}> | Readonly<{
+  ok: false;
   diagnostics: readonly FitDiagnostic[];
   labels: readonly string[];
 }>;
@@ -131,7 +143,7 @@ export function validateChartFit(
         outsideHouse = true;
         continue;
       }
-      return [{ placement, box: candidate }];
+      return [{ placement, box: candidate, arrangement }];
     }
     add(outsideHouse ? 'outside-house' : 'region-overflow', placement.house, placement.labels);
     return [];
@@ -143,5 +155,13 @@ export function validateChartFit(
     if (overlaps(boxes[i].box, boxes[j].box)) add('label-overlap', boxes[i].placement.house,
       [...boxes[i].placement.labels, ...boxes[j].placement.labels]);
   }
-  return { ok: diagnostics.length === 0, diagnostics, labels };
+  return diagnostics.length === 0
+    ? { ok: true, diagnostics, labels, placements: boxes.map(({ placement, box, arrangement }) => ({
+      house: placement.house,
+      labels: [...placement.labels],
+      box,
+      arrangement,
+      fontPx: options.fontPx ?? 14
+    })) }
+    : { ok: false, diagnostics, labels };
 }

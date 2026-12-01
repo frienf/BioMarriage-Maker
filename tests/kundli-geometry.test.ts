@@ -291,30 +291,38 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
       placement.planets.map((planet) => [planet.graha, placement.house]))), expectedHouses);
     assert.equal('image' in model, false);
     const manifest = getKundliLayoutManifest(chartId);
-    const selected = model.placements.map((placement) => ({
-      house: placement.house,
-      arrangement: placement.arrangement,
-      labels: placement.planets.map((planet) =>
-        `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`),
-      box: {
-        x: placement.box.x / CANONICAL_VIEWBOX.width,
-        y: placement.box.y / CANONICAL_VIEWBOX.height,
-        width: placement.box.width / CANONICAL_VIEWBOX.width,
-        height: placement.box.height / CANONICAL_VIEWBOX.height
-      }
+    const base = model.data.cells.filter((cell) => cell.grahas.length > 0).map((cell) => ({
+      house: cell.house,
+      labels: model.data.planets.filter((planet) => planet.house === cell.house).map((planet) =>
+        `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`)
     }));
-    const fit = validateChartFit(manifest, model.data, {
-      placements: selected,
-      expectedPlanets: model.data.planets.map((planet) => planet.graha),
-      fontPx: model.placements[0]?.fontPx
-    });
-    assert.equal(fit.ok, true, JSON.stringify(fit.diagnostics));
-    assert.deepEqual(model.placements.map(({ house, arrangement, fontPx, box }) =>
-      ({ house, arrangement, fontPx, box })), selected.map(({ house, arrangement, box }, index) => ({
-      house,
-      arrangement,
-      fontPx: model.placements[index].fontPx,
-      box: toCanonicalBounds(box)
+    const choices = base.map((placement) =>
+      manifest.placementRegions!.find((region) => region.house === placement.house)!.arrangements!);
+    const combinations: Array<Array<(typeof choices)[number][number]>> = [];
+    const visit = (index: number, current: Array<(typeof choices)[number][number]>) => {
+      if (index === choices.length) return combinations.push(current);
+      for (const arrangement of choices[index]) visit(index + 1, [...current, arrangement]);
+    };
+    visit(0, []);
+    let fit: ReturnType<typeof validateChartFit> | undefined;
+    search: for (const fontPx of [7, 5, 3, 2, 1]) for (const combination of combinations) {
+      const candidate = validateChartFit(manifest, model.data, {
+        placements: base.map((placement, index) => ({
+          ...placement, arrangement: combination[index]
+        })),
+        expectedPlanets: model.data.planets.map((planet) => planet.graha), fontPx
+      });
+      if (candidate.ok) { fit = candidate; break search; }
+    }
+    assert.ok(fit?.ok);
+    assert.ok(fit.placements);
+    assert.deepEqual(model.placements.map(({ house, labels, arrangement, fontPx, box }) =>
+      ({ house, labels, arrangement, fontPx, box })), fit.placements!.map((placement) => ({
+      house: placement.house,
+      labels: placement.labels,
+      arrangement: placement.arrangement,
+      fontPx: placement.fontPx,
+      box: toCanonicalBounds(placement.box)
     })));
     for (const placement of model.placements) {
       const region = manifest.placementRegions!.find((item) => item.house === placement.house)!.bounds!;

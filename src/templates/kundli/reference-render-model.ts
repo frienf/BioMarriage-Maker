@@ -2,16 +2,16 @@ import type { ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
 import { adaptChartData, type ChartRenderData } from './chart-data-adapter.ts';
 import type { BiodataThemeTokens } from './theme-adapter.ts';
-import type { KundliChartId, PlacementArrangement, FrameBounds } from './layout-manifest.ts';
+import type { KundliChartId, PlacementArrangement } from './layout-manifest.ts';
 import { getKundliLayoutManifest } from './layout-manifest.ts';
 import { validateChartFit } from './chart-fit-validator.ts';
 import {
   CANONICAL_VIEWBOX, toCanonicalBounds, toCanonicalPoint
 } from './geometry.ts';
-import { arrangementBox } from './placement-geometry.ts';
 
 export type RenderPlacement = {
   house: number;
+  labels: readonly string[];
   arrangement: PlacementArrangement;
   fontPx: number;
   box: ReturnType<typeof toCanonicalBounds>;
@@ -29,8 +29,6 @@ export type ReferenceChartRenderModel = {
   data: ChartRenderData;
   theme: BiodataThemeTokens;
 };
-
-const measured = (bounds: FrameBounds | undefined) => bounds?.measured ? bounds : undefined;
 
 function arrangementChoices(
   placements: readonly { house: number; labels: readonly string[] }[],
@@ -74,9 +72,10 @@ export function buildReferenceChartRenderModel(
         arrangement: arrangements[index],
         box: { x: 0, y: 0, width: 0, height: 0 }
       }));
-      if (!validateChartFit(manifest, data, {
+      const fit = validateChartFit(manifest, data, {
         placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx
-      }).ok) continue;
+      });
+      if (!fit.ok) continue;
       return {
         viewBox: CANONICAL_VIEWBOX,
         preserveAspectRatio: 'xMidYMid meet',
@@ -87,14 +86,13 @@ export function buildReferenceChartRenderModel(
         signAnchors: (manifest.signAnchors ?? []).flatMap((anchor) => anchor.point
           ? [{ id: anchor.id, ...toCanonicalPoint(anchor.point) }] : []),
         lagnaAnchor: manifest.lagnaAnchor?.point ? toCanonicalPoint(manifest.lagnaAnchor.point) : undefined,
-        placements: placements.map((placement) => {
-          const region = measured(manifest.placementRegions?.find((item) => item.house === placement.house)?.bounds);
-          const fitBox = region && arrangementBox(placement.labels, region, placement.arrangement, manifest.viewBox, fontPx);
+        placements: fit.placements.map((placement) => {
           return {
             house: placement.house,
+            labels: placement.labels,
             arrangement: placement.arrangement,
-            fontPx,
-            box: toCanonicalBounds(fitBox!),
+            fontPx: placement.fontPx,
+            box: toCanonicalBounds(placement.box),
             planets: data.planets.filter((planet) => planet.house === placement.house)
           };
         }),
