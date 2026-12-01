@@ -128,8 +128,8 @@ test('adapts theme appearance without crossing the D1 manifest boundary', () => 
   assert.deepEqual(D1_LAYOUT, layoutBefore);
 });
 
-const fitData = (house = 1, labels = ['Sun']) => ({
-  chartId: 'd1',
+const fitData = (house = 1, labels = ['Sun'], chartId = 'd1') => ({
+  chartId,
   status: 'available' as const,
   lagna: { sign: 0, label: 'Aries' },
   cells: Array.from({ length: 12 }, (_, index) => ({
@@ -137,7 +137,8 @@ const fitData = (house = 1, labels = ['Sun']) => ({
     grahas: index + 1 === house ? ['sun'] as const : [] as const
   })),
   planets: labels.map((name, index) => ({
-    graha: (index ? 'moon' : 'sun') as 'sun' | 'moon',
+    graha: ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'][index] as
+      'sun' | 'moon' | 'mars' | 'mercury' | 'jupiter' | 'venus' | 'saturn' | 'rahu' | 'ketu',
     name, abbr: name, sign: 0, signLabel: 'Aries', house, retrograde: false
   })),
   diagnostics: []
@@ -187,7 +188,7 @@ test('reports sign/label and label/label overlap without dropping labels', () =>
 
 test('accepts dense fixtures for both reference manifests using bounded arrangements', () => {
   for (const manifest of [D1_LAYOUT, D9_LAYOUT]) {
-    const result = validateChartFit(manifest, fitData(2, ['Sun', 'Moon', 'Mars']), {
+    const result = validateChartFit(manifest, fitData(2, ['Sun', 'Moon', 'Mars'], manifest.id), {
       placements: [{ house: 4, labels: ['Sun', 'Moon', 'Mars'],
         box: { x: .30, y: .48, width: .10, height: .03 } }],
       fontPx: 6
@@ -258,4 +259,24 @@ test('rejects a manifest placement region whose candidate is outside its house p
     labels: ['Sun'],
     reason: 'outside-house'
   });
+});
+
+test('tries later listed arrangements after polygon containment failure', () => {
+  const manifest = {
+    ...D1_LAYOUT,
+    houses: D1_LAYOUT.houses.map((house, index) => index === 1
+      ? { ...house, points: [{ x: .05, y: .02 }, { x: .15, y: .02 },
+        { x: .15, y: .08 }, { x: .05, y: .08 }] }
+      : house),
+    placementRegions: D1_LAYOUT.placementRegions?.map((region) => region.house === 2
+      ? { ...region, bounds: { measured: true, x: 0, y: 0, width: .2, height: .1 } }
+      : region)
+  };
+  const result = validateChartFit(manifest, fitData(2, ['Sun', 'Moon', 'Mars']), {
+    placements: [{ house: 2, labels: ['Sun', 'Moon', 'Mars'], box: { x: 0, y: 0, width: 0, height: 0 } }]
+  });
+
+  assert.equal(result.diagnostics.some((item) => item.reason === 'outside-house'), false);
+  assert.equal(result.diagnostics.some((item) => item.reason === 'region-overflow'), false);
+  assert.equal(result.ok, true);
 });

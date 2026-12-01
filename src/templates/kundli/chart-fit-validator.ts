@@ -142,16 +142,17 @@ export function validateChartFit(
       return [];
     }
     const arrangements = placement.arrangement ? [placement.arrangement] : regionManifest.arrangements;
+    let outsideHouse = false;
     for (const arrangement of arrangements) {
       const candidate = arrangementBox(placement.labels, region, arrangement, manifest, options.fontPx ?? 14);
       if (!within(candidate, region)) continue;
       if (!insideHouse(candidate, manifest.houses[placement.house - 1]?.points)) {
-        add('outside-house', placement.house, placement.labels);
-        return [];
+        outsideHouse = true;
+        continue;
       }
       return [{ placement, box: candidate }];
     }
-    add('region-overflow', placement.house, placement.labels);
+    add(outsideHouse ? 'outside-house' : 'region-overflow', placement.house, placement.labels);
     return [];
   });
   for (const { placement, box } of boxes) {
