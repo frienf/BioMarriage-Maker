@@ -53,6 +53,7 @@ export function KundliPage({ data, theme, lang, instanceId, chartKind, frameSrc,
       theme={theme}
       lang={lang}
       instanceId={instanceId}
+      chartId={chartKind}
       frameSrc={frameSrc}
       title={<span style={{ color: theme.accent }}>{labels.ui.chartTitles[chartKind]}</span>}
       subtitle={<div data-person-name>{data.fullName}</div>}

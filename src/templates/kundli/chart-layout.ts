@@ -1,6 +1,7 @@
 import { FRAME } from '../devotional-frame.ts';
 
 export const A4_HEIGHT = 1123;
+export const REFERENCE_CHART_SIZE = 440;
 const DEVOTIONAL_INVOCATION_HEIGHT = 23;
 const DEVOTIONAL_GAP = 6;
 const DEVOTIONAL_BOTTOM = 32;
@@ -46,7 +47,7 @@ export function chartPageLayout(frame: ChartFrame, bodyHeight?: number, detailHe
   const compactBodyHeight = availableHeight - headerHeight - defaultDetailHeight - footerHeight - COMPACT_SAFETY_GAP;
   const chartSize = compact
     ? Math.min(400, Math.max(240, compactBodyHeight))
-    : 440;
+    : REFERENCE_CHART_SIZE;
   const requiredHeight = headerHeight + (bodyHeight ?? chartSize) + (detailHeight ?? defaultDetailHeight) + footerHeight;
   return {
     chartSize,

@@ -4,12 +4,13 @@ import type { PageTheme } from './page-theme.ts';
 import { PAGE } from '../base-parts.tsx';
 import { DevotionalChrome } from '../devotional-chrome.tsx';
 import { ARTWORK_OBJECT_FIT, DECORATIVE_ARTWORK_PROPS } from '../artwork.ts';
-import { chartPageLayout } from './chart-layout.ts';
+import { chartPageLayout, REFERENCE_CHART_SIZE } from './chart-layout.ts';
 
 export type ChartPageProps = {
   theme: PageTheme;
   lang: DocLocale;
   instanceId: string;
+  chartId?: string;
   frameSrc?: string;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -28,6 +29,7 @@ export function ChartPage({
   theme,
   lang,
   instanceId,
+  chartId,
   frameSrc,
   title,
   subtitle,
@@ -51,8 +53,8 @@ export function ChartPage({
         {subtitle ? <div data-chart-subtitle style={{ fontFamily: theme.head, fontSize: dense ? 18 : 22, fontWeight: theme.headWeight, lineHeight: 1.15 }}>{subtitle}</div> : null}
         {reference}
       </header>
-      <section data-chart-body style={{ height: visualHeight, minHeight: visualHeight, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        <div style={scaleBody ? { width: 440, height: 440, zoom: visualHeight / 440 } : { width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
+      <section data-chart-body data-chart-id={chartId} style={{ height: visualHeight, minHeight: visualHeight, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+        <div data-chart-canvas={scaleBody ? true : undefined} style={scaleBody ? { width: REFERENCE_CHART_SIZE, height: REFERENCE_CHART_SIZE, flex: '0 0 auto', zoom: visualHeight / REFERENCE_CHART_SIZE } : { width: '100%', height: '100%', minHeight: 0, overflow: 'hidden' }}>
           {chartBody}
         </div>
       </section>
