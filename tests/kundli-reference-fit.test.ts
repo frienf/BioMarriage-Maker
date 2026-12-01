@@ -154,6 +154,12 @@ test('reports boundary, collision, missing-planet, anchor, and aspect failures',
   for (const reason of ['outside-house', 'missing-planet', 'anchor-drift', 'aspect-ratio']) {
     assert.ok(bad.diagnostics.some((diagnostic) => diagnostic.reason === reason));
   }
+  for (const diagnostic of bad.diagnostics) {
+    assert.equal(diagnostic.chartId, 'd1');
+    assert.ok(diagnostic.house === 'global' || typeof diagnostic.house === 'number');
+    assert.ok(Array.isArray(diagnostic.labels));
+    assert.equal(typeof diagnostic.reason, 'string');
+  }
 });
 
 test('reports sign/label and label/label overlap without dropping labels', () => {
@@ -178,4 +184,21 @@ test('accepts dense fixtures for both reference manifests using bounded arrangem
     });
     assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
   }
+});
+
+test('rejects missing or unlisted manifest arrangements', () => {
+  const bounds = D1_LAYOUT.houses[1].labelBounds;
+  assert.ok(bounds?.measured);
+  const missing = validateChartFit({ ...D1_LAYOUT, placementRegions: [{ id: 'house-2', house: 2, bounds }] },
+    fitData(2), { placements: [{ house: 2, labels: ['Sun'], box: { x: 0, y: 0, width: .1, height: .1 } }] });
+  assert.ok(missing.diagnostics.some((item) => item.reason === 'manifest-missing-arrangements'));
+
+  const listed = validateChartFit({
+    ...D1_LAYOUT,
+    placementRegions: [{ id: 'house-2', house: 2, bounds, arrangements: ['reference'] }]
+  }, fitData(2), {
+    placements: [{ house: 2, labels: ['Sun'], arrangement: 'vertical-stack',
+      box: { x: 0, y: 0, width: .1, height: .1 } }]
+  });
+  assert.ok(listed.diagnostics.some((item) => item.reason === 'arrangement-not-listed'));
 });

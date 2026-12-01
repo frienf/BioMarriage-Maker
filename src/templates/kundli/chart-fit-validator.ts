@@ -3,10 +3,15 @@ import { estimateLabelWidth } from './geometry.ts';
 import type { FrameBounds, KundliLayoutManifest, Point, PlacementArrangement } from './layout-manifest.ts';
 
 export type FitBox = Readonly<{ x: number; y: number; width: number; height: number }>;
-export type FitPlacement = Readonly<{ house: number; labels: readonly string[]; box: FitBox }>;
+export type FitPlacement = Readonly<{
+  house: number;
+  labels: readonly string[];
+  box: FitBox;
+  arrangement?: PlacementArrangement;
+}>;
 export type FitDiagnostic = Readonly<{
   chartId: string;
-  house?: number;
+  house: number | 'global';
   labels: readonly string[];
   reason: string;
 }>;
@@ -71,8 +76,8 @@ export function validateChartFit(
 ): ChartFitResult {
   const labels = data.planets.map((planet) => planet.name);
   const diagnostics: FitDiagnostic[] = [];
-  const add = (reason: string, house?: number, affected = labels) =>
-    diagnostics.push({ chartId: manifest.id, ...(house === undefined ? {} : { house }), labels: [...affected], reason });
+  const add = (reason: string, house: number | 'global' = 'global', affected = labels) =>
+    diagnostics.push({ chartId: manifest.id, house, labels: [...affected], reason });
 
   if (data.status !== 'available' || data.diagnostics.length > 0) {
     for (const diagnostic of data.diagnostics) add(`no-data:${diagnostic.code}`);
@@ -91,7 +96,7 @@ export function validateChartFit(
   }
   for (const planet of options.expectedPlanets ?? []) {
     if (!data.planets.some((item) => item.graha === planet || item.name === planet || item.abbr === planet)) {
-      add('missing-planet', undefined, [planet]);
+      add('missing-planet', 'global', [planet]);
     }
   }
 
@@ -109,14 +114,29 @@ export function validateChartFit(
     const region = measured(manifest.placementRegions?.find((item) => item.house === placement.house)?.bounds) ??
       placement.box;
     const regionManifest = manifest.placementRegions?.find((item) => item.house === placement.house);
-    const arrangements = regionManifest?.arrangements ??
-      (regionManifest ? ['reference'] : ['reference', 'vertical-stack', 'compact-horizontal-row']);
-    const candidate = arrangements.map((arrangement) =>
+    if (!regionManifest && !explicit.length) {
+      add('manifest-missing-placement-region', placement.house, placement.labels);
+      return { placement, box: region };
+    }
+    if (regionManifest && !measured(regionManifest.bounds)) {
+      add('manifest-missing-region-bounds', placement.house, placement.labels);
+      return { placement, box: placement.box };
+    }
+    if (regionManifest && !regionManifest.arrangements?.length) {
+      add('manifest-missing-arrangements', placement.house, placement.labels);
+      return { placement, box: placement.box };
+    }
+    const arrangements = regionManifest?.arrangements;
+    if (regionManifest && placement.arrangement && !arrangements?.includes(placement.arrangement)) {
+      add('arrangement-not-listed', placement.house, placement.labels);
+      return { placement, box: placement.box };
+    }
+    const candidate = arrangements?.map((arrangement) =>
       arrangementBox(placement.labels, region, arrangement, manifest, options.fontPx ?? 14))
       .find((box) => box.x >= region.x && box.y >= region.y && box.x + box.width <= region.x + region.width &&
         box.y + box.height <= region.y + region.height);
-    if (!candidate) add('region-overflow', placement.house, placement.labels);
-    return { placement, box: explicit.length ? placement.box : candidate ?? region };
+    if (regionManifest && !candidate) add('region-overflow', placement.house, placement.labels);
+    return { placement, box: regionManifest ? candidate ?? region : placement.box };
   });
   for (const { placement, box } of boxes) {
     const polygon = manifest.houses[placement.house - 1]?.points;
