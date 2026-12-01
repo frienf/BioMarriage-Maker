@@ -1,11 +1,12 @@
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
 import type { ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import type { DocLocale } from '../../lib/biodata.ts';
-import { adaptBiodataTheme } from './theme-adapter.ts';
 import { getKundliLayoutManifest, type KundliChartId } from './layout-manifest.ts';
 import type { PageTheme } from './page-theme.ts';
 import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
-import { buildReferenceChartRenderModel, estimateLabelWidth } from './geometry.ts';
+import { buildReferenceChartRenderModel } from './reference-render-model.ts';
+import { adaptBiodataTheme } from './theme-adapter.ts';
+import { estimateLabelWidth } from './geometry.ts';
 
 export type ReferenceLockedChartProps = {
   model: ChartViewModel;

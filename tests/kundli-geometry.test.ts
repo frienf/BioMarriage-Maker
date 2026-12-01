@@ -15,7 +15,7 @@ import {
   toCanonicalBounds,
   toCanonicalPoint
 } from '../src/templates/kundli/geometry.ts';
-import { buildReferenceChartRenderModel } from '../src/templates/kundli/geometry.ts';
+import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
 import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
 import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
@@ -263,7 +263,17 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
     if (chartId === 'd1') {
       assert.ok(model.placements.some((placement) => placement.planets.some((planet) => planet.degree !== undefined)));
     }
-    assert.ok(model.data.planets.every((planet) => model.data.planets.some((item) => item.graha === planet.graha)));
+    assert.deepEqual(model.data.planets.map((planet) => [planet.graha, planet.name]), [
+      ['sun', 'Sun'], ['moon', 'Moon'], ['mars', 'Mars'], ['mercury', 'Mercury'],
+      ['jupiter', 'Jupiter'], ['venus', 'Venus'], ['saturn', 'Saturn'], ['rahu', 'Rahu'], ['ketu', 'Ketu']
+    ]);
+    if (chartId === 'd1') assert.deepEqual(model.data.planets.map((planet) => planet.degree),
+      [10, 20, 5, 12, 25, 8, 18, 2, 2]);
+    const expectedHouses = chartId === 'd1'
+      ? { sun: 1, moon: 4, mars: 5, mercury: 6, jupiter: 7, venus: 8, saturn: 9, rahu: 10, ketu: 4 }
+      : { sun: 2, moon: 2, mars: 2, mercury: 2, jupiter: 2, venus: 2, saturn: 2, rahu: 2, ketu: 2 };
+    assert.deepEqual(Object.fromEntries(model.placements.flatMap((placement) =>
+      placement.planets.map((planet) => [planet.graha, placement.house]))), expectedHouses);
     assert.equal('image' in model, false);
   }
 });
