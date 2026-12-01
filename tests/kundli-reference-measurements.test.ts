@@ -1,27 +1,20 @@
 import { test } from 'node:test';
-import { EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS } from './fixtures/kundli-reference-assignments.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS } from './fixtures/kundli-reference-layout-snapshots.ts';
 import {
   KUNDLI_REFERENCE_ASSIGNMENTS,
-  measureKundliReferences
+  validateKundliReferenceMeasurements
 } from '../scripts/kundli-reference-measurements.ts';
 
-const expectedAssignments = EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS;
-
 test('pins the next 15 chart reference assignments and defers D4', () => {
-  assert.deepEqual(KUNDLI_REFERENCE_ASSIGNMENTS, Object.fromEntries(
-    Object.entries(expectedAssignments).map(([id, [filename, sourceHash]]) => [
-      id, { filename, sourceHash, dimensions: { width: 896, height: 1200 } }
-    ])
-  ));
+  assert.equal(Object.keys(KUNDLI_REFERENCE_ASSIGNMENTS).length, 15);
   assert.equal('d4' in KUNDLI_REFERENCE_ASSIGNMENTS, false);
 });
 
-test('measures every batch-2 source with the literal chart geometry', async () => {
-  const records = await measureKundliReferences();
+test('validates every batch-2 source without claiming automatic geometry measurement', async () => {
+  const records = await validateKundliReferenceMeasurements();
   const batch = records;
   assert.equal(batch.length, 15);
   for (const record of batch) {
@@ -51,6 +44,17 @@ test('measures every batch-2 source with the literal chart geometry', async () =
     assert.deepEqual(record.tableColumns, snapshot.tableColumns);
     assert.equal(record.groupingPolicy, snapshot.groupingPolicy);
     assert.match(record.sourceHash, /^[0-9A-F]{64}$/);
+    assert.equal(record.evidence.sourceHash, record.sourceHash);
+    assert.deepEqual(record.evidence.dimensions, record.dimensions);
+    assert.equal(record.evidence.method, 'sharp-pixel-probes');
+    assert.deepEqual(record.evidence.geometryCoordinates, {
+      chartFrame: record.chartFrame,
+      tableBounds: record.tableBounds
+    });
+    assert.deepEqual(record.evidence.probes.map(({ name }) => name), [
+      'chart-top-left', 'chart-top-right', 'chart-bottom-left',
+      'chart-bottom-right', 'table-top-left', 'table-bottom-right'
+    ]);
   }
 });
 

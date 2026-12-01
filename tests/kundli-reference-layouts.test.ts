@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS } from './fixtures/kundli-reference-layout-snapshots.ts';
 import {
   KUNDLI_REFERENCE_MEASUREMENTS,
-  MEASURED_EQUIVALENCE_GROUPS
+  MEASURED_EQUIVALENCE_GROUPS,
+  validateKundliReferenceMeasurements
 } from '../scripts/kundli-reference-measurements.ts';
 import fs from 'node:fs';
 import {
@@ -116,6 +117,24 @@ test('documents measured equivalence without erasing chart-specific records', ()
     }
     for (const id of group.charts) {
       assert.equal(getKundliLayoutManifest(id).sourceHash, KUNDLI_REFERENCE_MEASUREMENTS.find((reference) => reference.chartId === id)?.sourceHash);
+    }
+  }
+});
+
+test('equivalence groups point to byte-backed probe evidence', async () => {
+  const records = await validateKundliReferenceMeasurements();
+  for (const group of MEASURED_EQUIVALENCE_GROUPS) {
+    assert.equal(group.evidence.method, 'sharp-pixel-probes');
+    for (const chartId of group.charts) {
+      const record = records.find(({ chartId: id }) => id === chartId);
+      assert.ok(record);
+      assert.equal(record?.evidence.sourceHash, record?.sourceHash);
+      assert.deepEqual(
+        record?.evidence.probes.map(({ name }) => name),
+        group.evidence.probeSet
+      );
+      assert.match(group.rationale, /manual measurements/i);
+      assert.match(group.rationale, /actual source byte/i);
     }
   }
 });
