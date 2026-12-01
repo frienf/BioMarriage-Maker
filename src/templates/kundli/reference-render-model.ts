@@ -26,6 +26,8 @@ export type RenderPlacement = {
 };
 
 export type ReferenceChartRenderModel = {
+  chartId: KundliChartId;
+  sourceHash: string;
   viewBox: typeof CANONICAL_VIEWBOX;
   preserveAspectRatio: 'xMidYMid meet';
   houses: readonly string[];
@@ -33,30 +35,15 @@ export type ReferenceChartRenderModel = {
   signAnchors: ReadonlyArray<{ id: string; house: number; x: number; y: number }>;
   lagnaAnchor?: Readonly<{ x: number; y: number }>;
   placements: readonly RenderPlacement[];
+  typography: Readonly<{ bodyPx: number; labelPx: number; titlePx: number; lineHeight: number }>;
+  table: Readonly<{
+    bounds?: ReturnType<typeof toCanonicalBounds>;
+    columns: readonly { id: string; widthRatio: number }[];
+  }>;
+  groupingPolicy?: ReturnType<typeof getKundliLayoutManifest>['groupingPolicy'];
   data: ChartRenderData;
   theme: BiodataThemeTokens;
 };
-
-function arrangementChoices(
-  placements: readonly { house: number; labels: readonly string[] }[],
-  manifest: ReturnType<typeof getKundliLayoutManifest>
-): PlacementArrangement[][] {
-  const choices = placements.map((placement) => {
-    const listed = manifest.placementRegions?.find((region) => region.house === placement.house)?.arrangements ?? [];
-    return placement.labels.length > 1 ? [...listed] : listed.slice(0, 1);
-  });
-  const result: PlacementArrangement[][] = [];
-  const visit = (index: number, current: PlacementArrangement[]) => {
-    if (index === choices.length) return void result.push([...current]);
-    for (const choice of choices[index]) {
-      current.push(choice);
-      visit(index + 1, current);
-      current.pop();
-    }
-  };
-  visit(0, []);
-  return result;
-}
 
 export function buildReferenceChartRenderModel(
   model: ChartViewModel,
@@ -72,28 +59,25 @@ export function buildReferenceChartRenderModel(
       `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`)
   }));
   if (data.status !== 'available') return undefined;
-  for (const fontPx of [7, 5, 3, 2, 1]) {
-    for (const arrangements of arrangementChoices(basePlacements, manifest)) {
-      const placements = basePlacements.map((placement, index) => ({
-        ...placement,
-        arrangement: arrangements[index]
-      }));
-      const fit = validateChartFit(manifest, data, {
-        placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx,
-        allowMeasuredReferenceDefects: chartId !== 'd1' && chartId !== 'd9'
-      });
-      if (!fit.ok) continue;
-      return {
-        viewBox: CANONICAL_VIEWBOX,
-        preserveAspectRatio: 'xMidYMid meet',
-        houses: manifest.houses.map((house) => house.points?.map(toCanonicalPoint).map(({ x, y }) => `${x},${y}`).join(' ') ?? ''),
-        frameSegments: (manifest.frameSegments ?? []).map((segment) => ({
-          from: toCanonicalPoint(segment.from), to: toCanonicalPoint(segment.to)
-        })),
-        signAnchors: (manifest.signAnchors ?? []).flatMap((anchor) => anchor.point
-          ? [{ id: anchor.id, house: anchor.house, ...toCanonicalPoint(anchor.point) }] : []),
-        lagnaAnchor: manifest.lagnaAnchor?.point ? toCanonicalPoint(manifest.lagnaAnchor.point) : undefined,
-        placements: fit.placements.map((placement) => {
+  const bodyPx = 7;
+  for (const fontPx of [bodyPx, 5, 3, 2, 1]) {
+    const fit = validateChartFit(manifest, data, {
+      placements: basePlacements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx,
+    });
+    if (!fit.ok) continue;
+    return {
+      chartId: manifest.id,
+      sourceHash: manifest.sourceHash!,
+      viewBox: CANONICAL_VIEWBOX,
+      preserveAspectRatio: 'xMidYMid meet',
+      houses: manifest.houses.map((house) => house.points?.map(toCanonicalPoint).map(({ x, y }) => `${x},${y}`).join(' ') ?? ''),
+      frameSegments: (manifest.frameSegments ?? []).map((segment) => ({
+        from: toCanonicalPoint(segment.from), to: toCanonicalPoint(segment.to)
+      })),
+      signAnchors: (manifest.signAnchors ?? []).flatMap((anchor) => anchor.point
+        ? [{ id: anchor.id, house: anchor.house, ...toCanonicalPoint(anchor.point) }] : []),
+      lagnaAnchor: manifest.lagnaAnchor?.point ? toCanonicalPoint(manifest.lagnaAnchor.point) : undefined,
+      placements: fit.placements.map((placement) => {
           return {
             house: placement.house,
             labels: placement.labels.map((text, index) => {
@@ -112,10 +96,22 @@ export function buildReferenceChartRenderModel(
             box: toCanonicalBounds(placement.box),
           };
         }),
-        data,
-        theme
-      };
-    }
+      typography: {
+        bodyPx: fit.placements[0]?.fontPx ?? fontPx,
+        labelPx: (fit.placements[0]?.fontPx ?? fontPx) * (manifest.typography?.labelToBody ?? 1),
+        titlePx: (fit.placements[0]?.fontPx ?? fontPx) * (manifest.typography?.titleToBody ?? 1),
+        lineHeight: manifest.typography?.lineHeight ?? 1.15
+      },
+      table: {
+        bounds: manifest.tableBounds?.measured ? toCanonicalBounds(manifest.tableBounds) : undefined,
+        columns: (manifest.tableColumns ?? []).map((column) => ({
+          id: column.id, widthRatio: column.widthRatio ?? 0
+        }))
+      },
+      groupingPolicy: manifest.groupingPolicy,
+      data,
+      theme
+    };
   }
   return undefined;
 }

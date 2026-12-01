@@ -9,12 +9,15 @@ import { defaultPageTheme, pageThemeFor } from '../src/templates/kundli/page-the
 import { TEMPLATES } from '../src/templates/catalog.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
+import { D2_LAYOUT } from '../src/templates/kundli/layouts/d2.ts';
 import { validateChartFit } from '../src/templates/kundli/chart-fit-validator.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
 import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 
 const model = (kundli: typeof SAMPLE_MANUAL) => buildChartViewModel(kundli, 'd1');
 const chartFixture = { lagna: SAMPLE_MANUAL.chart.lagna, grahas: SAMPLE_MANUAL.chart.grahas };
+const chartIds = ['chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16',
+  'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const;
 
 test('adapts dynamic signs into houses without changing source values', () => {
   const source = structuredClone(SAMPLE_DETAILED);
@@ -132,8 +135,6 @@ test('adapts theme appearance without crossing the D1 manifest boundary', () => 
 });
 
 test('all supplied manifests keep normalized geometry theme-invariant', () => {
-  const chartIds = ['chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16',
-    'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const;
   const alternate = adaptBiodataTheme(pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!));
   for (const chartId of chartIds) {
     const chart = buildChartViewModel(SAMPLE_MANUAL, chartId, chartFixture);
@@ -143,8 +144,51 @@ test('all supplied manifests keep normalized geometry theme-invariant', () => {
     assert.ok(second, chartId);
     assert.deepEqual(first?.houses, second?.houses);
     assert.deepEqual(first?.signAnchors, second?.signAnchors);
+    assert.deepEqual(first?.lagnaAnchor, second?.lagnaAnchor);
+    assert.deepEqual(first?.placements, second?.placements);
+    assert.deepEqual(first?.typography, second?.typography);
+    assert.deepEqual(first?.table, second?.table);
+    assert.equal(first?.chartId, chartId);
+    assert.equal(first?.sourceHash, getKundliLayoutManifest(chartId).sourceHash);
     assert.equal(first?.data.planets.length, 9);
     assert.equal(getKundliLayoutManifest(chartId).sourceHash?.length, 64);
+  }
+});
+
+test('keeps batch-2 boundary and collision validation strict', () => {
+  const data = fitData(2, ['Sun'], 'd2');
+  const outside = validateChartFit({
+    ...D2_LAYOUT,
+    placementRegions: D2_LAYOUT.placementRegions?.map((region) =>
+      region.house === 2 ? { ...region, bounds: { measured: true, x: .45, y: .45, width: .05, height: .02 } } : region)
+  }, data, { placements: [{ house: 2, labels: ['Sun'] }], fontPx: 1 });
+  assert.equal(outside.ok, false);
+  assert.ok(outside.diagnostics.some((item) => item.reason === 'outside-house'));
+
+  const collision = validateChartFit({
+    ...D2_LAYOUT,
+    signAnchors: D2_LAYOUT.signAnchors?.map((anchor) =>
+      anchor.house === 2 ? { ...anchor, labelBounds: { measured: true, x: 0, y: 0, width: 1, height: 1 } } : anchor)
+  }, data, { placements: [{ house: 2, labels: ['Sun'], arrangement: 'vertical-stack' }], fontPx: 14 });
+  assert.equal(collision.ok, false);
+  assert.ok(collision.diagnostics.some((item) => item.reason === 'sign-overlap'));
+});
+
+test('retains every adapted graha identity and degree in the render model', () => {
+  for (const chartId of chartIds) {
+    const data = adaptChartData(buildChartViewModel(SAMPLE_DETAILED, chartId, chartFixture), kundliLabels('en'), chartId);
+    const render = buildReferenceChartRenderModel(
+      buildChartViewModel(SAMPLE_DETAILED, chartId, chartFixture),
+      kundliLabels('en'), chartId, adaptBiodataTheme(defaultPageTheme())
+    );
+    assert.ok(render, chartId);
+    for (const planet of data.planets) {
+      const label = render?.placements.flatMap((placement) => placement.labels)
+        .find((item) => item.graha === planet.graha);
+      assert.ok(label, `${chartId}:${planet.graha}`);
+      assert.equal(label?.text, planet.name);
+      assert.equal(label?.degree, planet.degree === undefined ? undefined : ` ${planet.degree}°`);
+    }
   }
 });
 

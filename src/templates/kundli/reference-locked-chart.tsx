@@ -26,7 +26,7 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
 
   return (
     <svg role="img" aria-label={chartAriaLabel(model, labels)}
-      data-chart-id={manifest.id} data-reference-source-hash={manifest.sourceHash}
+       data-chart-id={renderModel.chartId} data-reference-source-hash={renderModel.sourceHash}
       viewBox={`${renderModel.viewBox.x} ${renderModel.viewBox.y} ${renderModel.viewBox.width} ${renderModel.viewBox.height}`}
       preserveAspectRatio={renderModel.preserveAspectRatio} width={REFERENCE_CHART_SIZE} height={REFERENCE_CHART_SIZE}>
       {renderModel.frameSegments.map((segment, index) => {
@@ -40,13 +40,16 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
       ))}
       {renderModel.signAnchors.map((anchor) => (
         <text key={anchor.id} data-sign-anchor={anchor.id} x={anchor.x} y={anchor.y}
-           textAnchor="middle" fontFamily={renderModel.theme.fontBody} fontSize="18" fill={renderModel.theme.ink}>
+           textAnchor="middle" fontFamily={renderModel.theme.fontBody} fontSize={renderModel.typography.labelPx}
+           style={{ lineHeight: renderModel.typography.lineHeight }} fill={renderModel.theme.ink}>
           {String(signOfHouse(anchor.house, renderModel.data.lagna?.sign ?? 0) + 1)}
         </text>
       ))}
       {renderModel.lagnaAnchor && renderModel.data.lagna ? (
-        <text data-lagna-marker x={renderModel.lagnaAnchor.x} y={renderModel.lagnaAnchor.y}
-           textAnchor="middle" fontFamily={renderModel.theme.fontBody} fontSize="16" fontWeight={renderModel.theme.fontDisplayWeight} fill={renderModel.theme.accent}>
+         <text data-lagna-marker x={renderModel.lagnaAnchor.x} y={renderModel.lagnaAnchor.y}
+            textAnchor="middle" fontFamily={renderModel.theme.fontBody} fontSize={renderModel.typography.labelPx}
+            style={{ lineHeight: renderModel.typography.lineHeight }}
+            fontWeight={renderModel.theme.fontDisplayWeight} fill={renderModel.theme.accent}>
           {labels.ascAbbr}
         </text>
       ) : null}
@@ -55,11 +58,27 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
            <text key={`${chartId}-${label.graha}`} data-planet-label={label.graha}
              x={label.x} y={label.y}
              textAnchor="middle"
-              fontFamily={renderModel.theme.fontBody} fontSize={placement.fontPx} fill={renderModel.theme.ink}>
+              fontFamily={renderModel.theme.fontBody} fontSize={placement.fontPx}
+              style={{ lineHeight: renderModel.typography.lineHeight }} fill={renderModel.theme.ink}>
            {label.text}{label.degree === undefined ? '' : <tspan data-degree-annotation>{label.degree}</tspan>}
            </text>
-         ));
+          ));
       })}
+      {renderModel.table.bounds ? (
+        <g data-chart-table
+          style={{ fontSize: renderModel.typography.bodyPx, lineHeight: renderModel.typography.lineHeight }}
+          transform={`translate(${renderModel.table.bounds.x} ${renderModel.table.bounds.y})`}>
+          <rect width={renderModel.table.bounds.width} height={renderModel.table.bounds.height}
+            fill="none" aria-hidden="true" />
+          {renderModel.table.columns.map((column, index) => (
+            <g key={column.id} data-table-column={column.id}
+              transform={`translate(${renderModel.table.bounds!.width * renderModel.table.columns
+                .slice(0, index).reduce((sum, item) => sum + item.widthRatio, 0)} 0)`}>
+              <title>{column.id}</title>
+            </g>
+          ))}
+        </g>
+      ) : null}
     </svg>
   );
 }

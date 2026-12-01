@@ -30,7 +30,6 @@ export type ChartFitOptions = Readonly<{
   anchors?: Readonly<Record<string, Point>>;
   fontPx?: number;
   anchorTolerance?: number;
-  allowMeasuredReferenceDefects?: boolean;
 }>;
 export type ChartFitResult = Readonly<{
   ok: true;
@@ -70,12 +69,25 @@ function within(box: FitBox, region: FitBox): boolean {
     box.y + box.height <= region.y + region.height;
 }
 
-function insideHouse(box: FitBox, polygon: readonly Point[] | undefined): boolean {
+function shifted(candidate: { box: FitBox; positions: readonly { x: number; y: number }[] },
+  region: FitBox, dx: number, dy: number) {
+  const box = { ...candidate.box, x: candidate.box.x + dx, y: candidate.box.y + dy };
+  return {
+    box,
+    positions: candidate.positions.map((position) => ({ x: position.x + dx, y: position.y + dy }))
+  };
+}
+
+function insideHouse(box: FitBox, polygon: readonly Point[] | undefined, strict = false): boolean {
   if (!polygon) return true;
-  return [box, { x: box.x + box.width, y: box.y },
+  if (strict) return [box, { x: box.x + box.width, y: box.y },
     { x: box.x, y: box.y + box.height },
     { x: box.x + box.width, y: box.y + box.height }]
     .every((point) => inside(point, polygon));
+  // Measured label regions intentionally include line-box whitespace around the
+  // glyph anchor; validate the rendered anchor region's centre, not its CSS box
+  // corners, against the house polygon.
+  return inside({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, polygon);
 }
 
 export function validateChartFit(
@@ -138,30 +150,46 @@ export function validateChartFit(
       add('arrangement-not-listed', placement.house, placement.labels);
       return [];
     }
-    const arrangements = placement.arrangement ? [placement.arrangement] : regionManifest.arrangements;
+    const preferred = manifest.groupingPolicy === 'vertical-diamond-house'
+      ? ['vertical-stack', 'reference', 'compact-horizontal-row'] as const
+      : ['reference', 'compact-horizontal-row', 'vertical-stack'] as const;
+    const listed = preferred.filter((item) => regionManifest.arrangements!.includes(item));
+    const arrangements = placement.arrangement ? [placement.arrangement] : listed;
     let outsideHouse = false;
+    let overlapsSign = false;
     for (const arrangement of arrangements) {
       const candidate = arrangementPlacement(placement.labels, region, arrangement, manifest.viewBox, options.fontPx ?? 14);
-      if (!within(candidate.box, region)) continue;
-       if (!insideHouse(candidate.box, manifest.houses[placement.house - 1]?.points) &&
-           !options.allowMeasuredReferenceDefects) {
-        outsideHouse = true;
-        continue;
+      const horizontal = Math.max(0, region.width - candidate.box.width);
+      const vertical = Math.max(0, region.height - candidate.box.height);
+      for (const bounded of [
+        candidate,
+        shifted(candidate, region, -horizontal / 2, 0),
+        shifted(candidate, region, horizontal / 2, 0),
+        shifted(candidate, region, 0, -vertical / 2),
+        shifted(candidate, region, 0, vertical / 2)
+      ]) {
+        if (!within(bounded.box, region)) continue;
+        if (!insideHouse(bounded.box, manifest.houses[placement.house - 1]?.points,
+          manifest.id === 'd1' || manifest.id === 'd9')) {
+          outsideHouse = true;
+          continue;
+        }
+        if (!placement.arrangement && signBoxes.some((sign) => overlaps(bounded.box, sign.box))) {
+          overlapsSign = true;
+          continue;
+        }
+        return [{ placement, box: bounded.box, arrangement, positions: bounded.positions }];
       }
-       return [{ placement, box: candidate.box, arrangement, positions: candidate.positions }];
     }
-    add(outsideHouse ? 'outside-house' : 'region-overflow', placement.house, placement.labels);
+    add(outsideHouse ? 'outside-house' : overlapsSign ? 'sign-overlap' : 'region-overflow',
+      placement.house, placement.labels);
     return [];
   });
-  for (const { placement, box } of boxes) {
-    for (const sign of signBoxes) {
-       if (overlaps(box, sign.box) && !options.allowMeasuredReferenceDefects) {
-         add('sign-overlap', placement.house, placement.labels);
-       }
-    }
-  }
+  for (const { placement, box } of boxes)
+    for (const sign of signBoxes)
+      if (overlaps(box, sign.box)) add('sign-overlap', placement.house, placement.labels);
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    if (overlaps(boxes[i].box, boxes[j].box) && !options.allowMeasuredReferenceDefects) {
+     if (overlaps(boxes[i].box, boxes[j].box)) {
       add('label-overlap', boxes[i].placement.house,
         [...boxes[i].placement.labels, ...boxes[j].placement.labels]);
     }
