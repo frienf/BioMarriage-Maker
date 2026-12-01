@@ -6,6 +6,7 @@ import type { PageTheme } from './page-theme.ts';
 import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
 import { buildReferenceChartRenderModel } from './reference-render-model.ts';
 import { adaptBiodataTheme } from './theme-adapter.ts';
+import { REFERENCE_CHART_SIZE } from './chart-layout.ts';
 
 export type ReferenceLockedChartProps = {
   model: ChartViewModel;
@@ -25,7 +26,7 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
   return (
     <svg role="img" aria-label={chartAriaLabel(model, labels)}
       viewBox={`${renderModel.viewBox.x} ${renderModel.viewBox.y} ${renderModel.viewBox.width} ${renderModel.viewBox.height}`}
-      preserveAspectRatio={renderModel.preserveAspectRatio} width="440" height="440">
+      preserveAspectRatio={renderModel.preserveAspectRatio} width={REFERENCE_CHART_SIZE} height={REFERENCE_CHART_SIZE}>
       {renderModel.frameSegments.map((segment, index) => {
         const from = segment.from, to = segment.to;
         return <line key={`frame-${index}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y}

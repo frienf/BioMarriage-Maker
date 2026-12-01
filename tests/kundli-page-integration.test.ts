@@ -20,7 +20,7 @@ function render(chartKind: 'd1' | 'd9' | 'dasha') {
     chartKind,
     ...(chartKind === 'dasha'
       ? { dashaFixture: DASHA_FIXTURE.dasha, ...fixture }
-      : { chartFixture: CHART_FIXTURES[chartKind].chart, ...fixture })
+      : { chartFixture: chartKind === 'd1' ? data.kundli.chart : CHART_FIXTURES[chartKind].chart, ...fixture })
   }));
 }
 

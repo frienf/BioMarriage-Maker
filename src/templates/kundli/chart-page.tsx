@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DocLocale } from '../../lib/biodata.ts';
+import type { ChartKind } from '../../lib/kundli/charts/types.ts';
 import type { PageTheme } from './page-theme.ts';
 import { PAGE } from '../base-parts.tsx';
 import { DevotionalChrome } from '../devotional-chrome.tsx';
@@ -10,7 +11,7 @@ export type ChartPageProps = {
   theme: PageTheme;
   lang: DocLocale;
   instanceId: string;
-  chartId?: string;
+  chartId?: ChartKind;
   frameSrc?: string;
   title: ReactNode;
   subtitle?: ReactNode;
