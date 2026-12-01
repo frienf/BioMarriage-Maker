@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   CHART_SIZE,
   CANONICAL_VIEWBOX,
@@ -16,6 +15,9 @@ import {
   toCanonicalBounds,
   toCanonicalPoint
 } from '../src/templates/kundli/geometry.ts';
+import { buildReferenceChartRenderModel } from '../src/templates/kundli/geometry.ts';
+import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
+import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
@@ -235,14 +237,62 @@ test('normalized reference geometry is theme independent', () => {
   assert.equal(geometry(D9_LAYOUT, 'light'), geometry(D9_LAYOUT, 'dark'));
 });
 
-test('reference renderer JSX consumes the validator-backed render model', () => {
-  const source = readFileSync(new URL('../src/templates/kundli/reference-locked-chart.tsx', import.meta.url), 'utf8');
-  assert.match(source, /export function buildReferenceChartRenderModel/);
-  assert.match(source, /const renderModel = buildReferenceChartRenderModel/);
-  assert.match(source, /renderModel\.placements\.flatMap/);
-  assert.match(source, /if \(!renderModel\)/);
-  assert.doesNotMatch(source, /arrangements\?\.find\(/);
-  assert.doesNotMatch(source, /<image\b|<img\b/);
+test('reference builder returns validator-backed D1 and D9 geometry and dynamic labels', () => {
+  for (const chartId of ['d1', 'd9'] as const) {
+    const fixture = chartId === 'd9'
+      ? {
+        lagna: 0,
+        grahas: Object.fromEntries(Object.entries(SAMPLE_DETAILED.chart.grahas)
+          .map(([graha, position]) => [graha, { ...position, sign: 1, deg: undefined }]))
+      }
+      : undefined;
+    const model = buildReferenceChartRenderModel(
+      buildChartViewModel(SAMPLE_DETAILED, chartId, fixture),
+      kundliLabels('en'),
+      chartId,
+      adaptBiodataTheme(defaultPageTheme())
+    );
+    assert.ok(model, chartId);
+    assert.deepEqual(model.viewBox, CANONICAL_VIEWBOX);
+    assert.equal(model.preserveAspectRatio, 'xMidYMid meet');
+    assert.equal(model.houses.length, 12);
+    assert.ok(model.houses.every((house) => house.length > 0));
+    assert.equal(model.frameSegments.length, 8);
+    assert.ok(model.signAnchors.length > 0);
+    assert.ok(model.lagnaAnchor);
+    if (chartId === 'd1') {
+      assert.ok(model.placements.some((placement) => placement.planets.some((planet) => planet.degree !== undefined)));
+    }
+    assert.ok(model.data.planets.every((planet) => model.data.planets.some((item) => item.graha === planet.graha)));
+    assert.equal('image' in model, false);
+  }
+});
+
+test('reference builder rejects unavailable data and invalid chart fit', () => {
+  const labels = kundliLabels('en');
+  const theme = adaptBiodataTheme(defaultPageTheme());
+  const unavailable = buildReferenceChartRenderModel(
+    buildChartViewModel({ ...SAMPLE_MANUAL, chart: { ...SAMPLE_MANUAL.chart, lagna: null } }, 'd1'),
+    labels, 'd1', theme
+  );
+  assert.equal(unavailable, undefined);
+  assert.equal(buildReferenceChartRenderModel(buildChartViewModel(SAMPLE_MANUAL, 'd1'), labels, 'd9', theme), undefined);
+});
+
+test('reference builder keeps normalized geometry identical across adapted themes and selects fallback arrangements', () => {
+  const model = buildChartViewModel(SAMPLE_STELLIUM, 'd1');
+  const first = buildReferenceChartRenderModel(model, kundliLabels('en'), 'd1',
+    adaptBiodataTheme(defaultPageTheme('#7B1E2B')));
+  const second = buildReferenceChartRenderModel(model, kundliLabels('en'), 'd1',
+    adaptBiodataTheme(defaultPageTheme('#1D4E89')));
+  assert.ok(first && second);
+  assert.deepEqual(
+    { viewBox: first.viewBox, houses: first.houses, frameSegments: first.frameSegments, signAnchors: first.signAnchors,
+      lagnaAnchor: first.lagnaAnchor, placements: first.placements.map(({ box, arrangement, fontPx }) => ({ box, arrangement, fontPx })) },
+    { viewBox: second.viewBox, houses: second.houses, frameSegments: second.frameSegments, signAnchors: second.signAnchors,
+      lagnaAnchor: second.lagnaAnchor, placements: second.placements.map(({ box, arrangement, fontPx }) => ({ box, arrangement, fontPx })) }
+  );
+  assert.ok(first.placements.some((placement) => placement.arrangement !== 'reference'));
 });
 
 function pointInBox(point: Pt, box: Box): boolean {
