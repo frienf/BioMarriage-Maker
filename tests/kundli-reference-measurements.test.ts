@@ -2,11 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
+import sharp from 'sharp';
 import { EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS } from './fixtures/kundli-reference-layout-snapshots.ts';
 import {
   KUNDLI_REFERENCE_ASSIGNMENTS,
   validateKundliReferenceMeasurements
 } from '../scripts/kundli-reference-measurements.ts';
+import { probesForSource } from '../scripts/kundli-reference-pixel-probes.ts';
 
 test('pins the next 15 chart reference assignments and defers D4', () => {
   assert.equal(Object.keys(KUNDLI_REFERENCE_ASSIGNMENTS).length, 15);
@@ -51,9 +53,45 @@ test('validates every batch-2 source without claiming automatic geometry measure
       chartFrame: record.chartFrame,
       tableBounds: record.tableBounds
     });
-    assert.deepEqual(record.evidence.probes.map(({ name }) => name), [
-      'chart-top-left', 'chart-top-right', 'chart-bottom-left',
-      'chart-bottom-right', 'table-top-left', 'table-bottom-right'
+    const recorded = probesForSource(record.filename);
+    assert.deepEqual(record.evidence.probes, recorded);
+    assert.deepEqual(
+      recorded.slice(0, 4).map(({ x, y }) => ({ x, y })),
+      [
+        { x: record.chartFrame.x, y: record.chartFrame.y },
+        { x: record.chartFrame.x + record.chartFrame.w - 1, y: record.chartFrame.y },
+        { x: record.chartFrame.x, y: record.chartFrame.y + record.chartFrame.h - 1 },
+        { x: record.chartFrame.x + record.chartFrame.w - 1, y: record.chartFrame.y + record.chartFrame.h - 1 }
+      ]
+    );
+    assert.deepEqual(
+      recorded.slice(15, 19).map(({ x, y }) => ({ x, y })),
+      [
+        { x: record.tableBounds.x, y: record.tableBounds.y },
+        { x: record.tableBounds.x + record.tableBounds.w - 1, y: record.tableBounds.y },
+        { x: record.tableBounds.x, y: record.tableBounds.y + record.tableBounds.h - 1 },
+        { x: record.tableBounds.x + record.tableBounds.w - 1, y: record.tableBounds.y + record.tableBounds.h - 1 }
+      ]
+    );
+    const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (const probe of recorded) {
+      const offset = (probe.y * info.width + probe.x) * info.channels;
+      assert.deepEqual(
+        [data[offset], data[offset + 1], data[offset + 2], data[offset + 3]],
+        probe.rgba,
+        `${record.chartId}:${probe.name} @ ${probe.x},${probe.y}`
+      );
+    }
+    assert.deepEqual(recorded.map(({ name }) => name), [
+      'chart-frame-top-left', 'chart-frame-top-right', 'chart-frame-bottom-left',
+      'chart-frame-bottom-right', 'house-vertex-top', 'house-vertex-right',
+      'house-vertex-bottom', 'house-vertex-left', 'house-diagonal-upper-left',
+      'house-diagonal-lower-right', 'sign-anchor-north', 'sign-anchor-east',
+      'sign-anchor-south', 'sign-anchor-west', 'lagna-anchor',
+      'table-boundary-top-left', 'table-boundary-top-right',
+      'table-boundary-bottom-left', 'table-boundary-bottom-right',
+      'table-column-1', 'table-column-2', 'table-column-3', 'table-column-4',
+      'label-region', 'background-region'
     ]);
   }
 });

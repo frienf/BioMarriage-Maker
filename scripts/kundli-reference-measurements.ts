@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { probesForSource, KUNDLI_SOURCE_PROBE_COORDINATES } from './kundli-reference-pixel-probes.ts';
 import type {
   FrameBounds,
   HousePolygon,
@@ -15091,8 +15092,8 @@ export const MEASURED_EQUIVALENCE_GROUPS = [{
   id: 'batch-2-diamond-frame',
   charts: ['chandra', 'surya', 'd40', 'd10', 'd3', 'd24', 'd16', 'd7', 'd60', 'd2', 'd12', 'd45', 'd20', 'd27', 'd30'] as const,
   fields: ['viewBox', 'aspectRatio', 'frameBounds', 'outerFrameBounds', 'innerFrameBounds', 'frameSegments', 'lineSegments', 'typography', 'tableBounds', 'tableColumns'] as const,
-  evidence: { method: 'sharp-pixel-probes', probeSet: ['chart-top-left', 'chart-top-right', 'chart-bottom-left', 'chart-bottom-right', 'table-top-left', 'table-bottom-right'] as const },
-  rationale: 'The geometry coordinates are manual measurements. Sharp probes tie those coordinates to each actual source byte; probes do not infer geometry.'
+  evidence: { method: 'sharp-pixel-probes', probeSet: KUNDLI_SOURCE_PROBE_COORDINATES.map(({ name }) => name) },
+  rationale: 'Geometry coordinates remain manual measurements. Deterministic Sharp probes tie frame, house, anchor, table, label, and background regions to each actual source byte; probes do not infer full vectors. Browser/PDF evidence is unverified here.'
 }] as const;
 
 export async function validateKundliReferenceMeasurements(): Promise<ValidatedKundliReferenceMeasurement[]> {
@@ -15118,18 +15119,14 @@ async function inspectReferenceEvidence(
   reference: KundliReferenceMeasurement
 ): Promise<KundliReferenceEvidence> {
   const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const points = [
-    ['chart-top-left', reference.chartFrame.x, reference.chartFrame.y],
-    ['chart-top-right', reference.chartFrame.x + reference.chartFrame.w - 1, reference.chartFrame.y],
-    ['chart-bottom-left', reference.chartFrame.x, reference.chartFrame.y + reference.chartFrame.h - 1],
-    ['chart-bottom-right', reference.chartFrame.x + reference.chartFrame.w - 1, reference.chartFrame.y + reference.chartFrame.h - 1],
-    ['table-top-left', reference.tableBounds.x, reference.tableBounds.y],
-    ['table-bottom-right', reference.tableBounds.x + reference.tableBounds.w - 1, reference.tableBounds.y + reference.tableBounds.h - 1]
-  ] as const;
-  const probes = points.map(([name, x, y]) => {
+  const probes = probesForSource(reference.filename).map(({ name, x, y, rgba }) => {
     if (x < 0 || y < 0 || x >= info.width || y >= info.height) throw new RangeError(`Probe outside ${reference.filename}: ${name}`);
     const offset = (y * info.width + x) * info.channels;
-    return { name, x, y, rgba: [data[offset], data[offset + 1], data[offset + 2], data[offset + 3]] as const };
+    const actual = [data[offset], data[offset + 1], data[offset + 2], data[offset + 3]] as const;
+    if (actual.some((value, index) => value !== rgba[index])) {
+      throw new Error(`Pixel probe mismatch for ${reference.filename}:${name}; expected ${rgba.join(',')}, got ${actual.join(',')}`);
+    }
+    return { name, x, y, rgba };
   });
   return {
     sourceHash: createHash('sha256').update(bytes).digest('hex').toUpperCase(),

@@ -133,8 +133,14 @@ test('equivalence groups point to byte-backed probe evidence', async () => {
         record?.evidence.probes.map(({ name }) => name),
         group.evidence.probeSet
       );
+      assert.deepEqual(
+        record?.evidence.probes.map(({ name, x, y }) => ({ name, x, y })),
+        records.find(({ chartId: id }) => id === group.charts[0])?.evidence.probes
+          .map(({ name, x, y }) => ({ name, x, y }))
+      );
       assert.match(group.rationale, /manual measurements/i);
       assert.match(group.rationale, /actual source byte/i);
+      assert.match(group.rationale, /browser\/pdf evidence is unverified/i);
     }
   }
 });
