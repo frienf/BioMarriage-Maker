@@ -6,7 +6,6 @@ import type { PageTheme } from './page-theme.ts';
 import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
 import { buildReferenceChartRenderModel } from './reference-render-model.ts';
 import { adaptBiodataTheme } from './theme-adapter.ts';
-import { estimateLabelWidth } from './geometry.ts';
 
 export type ReferenceLockedChartProps = {
   model: ChartViewModel;
@@ -49,23 +48,14 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
         </text>
       ) : null}
       {renderModel.placements.flatMap((placement) => {
-        const { box, planets, fontPx, arrangement } = placement;
-        const lineHeight = 1.25 * fontPx;
-        const top = box.y + (box.height - planets.length * lineHeight) / 2 + fontPx;
-        const rowWidth = planets.reduce((sum, planet) => sum + estimateLabelWidth(
-          `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`, fontPx), 0);
-        return planets.map((planet, index) => (
-          <text key={`${chartId}-${planet.graha}`} data-planet-label={planet.graha}
-            x={arrangement === 'vertical-stack' ? box.x + box.width / 2 :
-              box.x + (box.width - rowWidth) / 2 + planets.slice(0, index).reduce((sum, prior) =>
-                sum + estimateLabelWidth(`${prior.name}${prior.degree === undefined ? '' : ` ${prior.degree}°`}`, fontPx), 0) +
-              estimateLabelWidth(`${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`, fontPx) / 2}
-            y={arrangement === 'vertical-stack' ? top + index * lineHeight : box.y + box.height / 2 + fontPx / 3}
-            textAnchor="middle"
-             fontFamily={renderModel.theme.fontBody} fontSize={fontPx} fill={renderModel.theme.ink}>
-          {planet.name}{planet.degree === undefined ? '' : <tspan data-degree-annotation>{` ${planet.degree}°`}</tspan>}
-          </text>
-        ));
+         return placement.labels.map((label) => (
+           <text key={`${chartId}-${label.graha}`} data-planet-label={label.graha}
+             x={label.x} y={label.y}
+             textAnchor="middle"
+              fontFamily={renderModel.theme.fontBody} fontSize={placement.fontPx} fill={renderModel.theme.ink}>
+           {label.text}{label.degree === undefined ? '' : <tspan data-degree-annotation>{label.degree}</tspan>}
+           </text>
+         ));
       })}
     </svg>
   );

@@ -111,8 +111,7 @@ export function validateChartFit(
   const placements = explicit.length ? explicit : data.cells.flatMap((cell) => {
     if (cell.grahas.length === 0) return [];
     const cellLabels = data.planets.filter((planet) => planet.house === cell.house).map((planet) => planet.name);
-    return cellLabels.length ? [{ house: cell.house, labels: cellLabels,
-      box: { x: 0, y: 0, width: 0, height: 0 } }] : [];
+    return cellLabels.length ? [{ house: cell.house, labels: cellLabels }] : [];
   });
   const signBoxes = (manifest.signAnchors ?? []).map((anchor) => measured(anchor.labelBounds)).filter(Boolean) as FitBox[];
   const boxes = placements.flatMap((placement) => {

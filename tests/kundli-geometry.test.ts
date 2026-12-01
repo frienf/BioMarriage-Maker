@@ -276,7 +276,7 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
     assert.ok(model.signAnchors.length > 0);
     assert.ok(model.lagnaAnchor);
     if (chartId === 'd1') {
-      assert.ok(model.placements.some((placement) => placement.planets.some((planet) => planet.degree !== undefined)));
+      assert.ok(model.placements.some((placement) => placement.labels.some((label) => label.degree !== undefined)));
     }
     assert.deepEqual(model.data.planets.map((planet) => [planet.graha, planet.name]), [
       ['sun', 'Sun'], ['moon', 'Moon'], ['mars', 'Mars'], ['mercury', 'Mercury'],
@@ -288,7 +288,7 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
       ? { sun: 1, moon: 4, mars: 5, mercury: 6, jupiter: 7, venus: 8, saturn: 9, rahu: 10, ketu: 4 }
       : { sun: 2, moon: 2, mars: 2, mercury: 2, jupiter: 2, venus: 2, saturn: 2, rahu: 2, ketu: 2 };
     assert.deepEqual(Object.fromEntries(model.placements.flatMap((placement) =>
-      placement.planets.map((planet) => [planet.graha, placement.house]))), expectedHouses);
+      placement.labels.map((label) => [label.graha, placement.house]))), expectedHouses);
     assert.equal('image' in model, false);
     const manifest = getKundliLayoutManifest(chartId);
     const base = model.data.cells.filter((cell) => cell.grahas.length > 0).map((cell) => ({
@@ -317,7 +317,8 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
     assert.ok(fit?.ok);
     assert.ok(fit.placements);
     assert.deepEqual(model.placements.map(({ house, labels, arrangement, fontPx, box }) =>
-      ({ house, labels, arrangement, fontPx, box })), fit.placements!.map((placement) => ({
+      ({ house, labels: labels.map(({ text, degree }) => `${text}${degree ?? ''}`),
+        arrangement, fontPx, box })), fit.placements!.map((placement) => ({
       house: placement.house,
       labels: placement.labels,
       arrangement: placement.arrangement,

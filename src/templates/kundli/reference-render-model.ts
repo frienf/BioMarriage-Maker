@@ -6,16 +6,23 @@ import type { KundliChartId, PlacementArrangement } from './layout-manifest.ts';
 import { getKundliLayoutManifest } from './layout-manifest.ts';
 import { validateChartFit } from './chart-fit-validator.ts';
 import {
-  CANONICAL_VIEWBOX, toCanonicalBounds, toCanonicalPoint
+  CANONICAL_VIEWBOX, estimateLabelWidth, toCanonicalBounds, toCanonicalPoint
 } from './geometry.ts';
+
+export type RenderLabel = Readonly<{
+  graha: ChartRenderData['planets'][number]['graha'];
+  text: string;
+  degree?: string;
+  x: number;
+  y: number;
+}>;
 
 export type RenderPlacement = {
   house: number;
-  labels: readonly string[];
+  labels: readonly RenderLabel[];
   arrangement: PlacementArrangement;
   fontPx: number;
   box: ReturnType<typeof toCanonicalBounds>;
-  planets: ChartRenderData['planets'];
 };
 
 export type ReferenceChartRenderModel = {
@@ -69,8 +76,7 @@ export function buildReferenceChartRenderModel(
     for (const arrangements of arrangementChoices(basePlacements, manifest)) {
       const placements = basePlacements.map((placement, index) => ({
         ...placement,
-        arrangement: arrangements[index],
-        box: { x: 0, y: 0, width: 0, height: 0 }
+        arrangement: arrangements[index]
       }));
       const fit = validateChartFit(manifest, data, {
         placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx
@@ -89,11 +95,30 @@ export function buildReferenceChartRenderModel(
         placements: fit.placements.map((placement) => {
           return {
             house: placement.house,
-            labels: placement.labels,
+            labels: placement.labels.map((text, index, selected) => {
+              const planet = data.planets.find((item) => `${item.name}${item.degree === undefined ? '' : ` ${item.degree}°`}` === text);
+              const box = toCanonicalBounds(placement.box);
+              const width = estimateLabelWidth(text, placement.fontPx);
+              const priorWidth = selected.slice(0, index).reduce((sum, prior) =>
+                sum + estimateLabelWidth(prior, placement.fontPx), 0);
+              const rowWidth = selected.reduce((sum, item) => sum + estimateLabelWidth(item, placement.fontPx), 0);
+              return {
+                graha: planet!.graha,
+                text: planet!.name,
+                degree: planet!.degree === undefined ? undefined : ` ${planet!.degree}°`,
+                x: placement.arrangement === 'vertical-stack'
+                  ? box.x + box.width / 2
+                  : box.x + (box.width - rowWidth) / 2 +
+                    priorWidth + width / 2,
+                y: placement.arrangement === 'vertical-stack'
+                  ? box.y + (box.height - selected.length * 1.25 * placement.fontPx) / 2 +
+                    placement.fontPx + index * 1.25 * placement.fontPx
+                  : box.y + box.height / 2 + placement.fontPx / 3
+              };
+            }),
             arrangement: placement.arrangement,
             fontPx: placement.fontPx,
             box: toCanonicalBounds(placement.box),
-            planets: data.planets.filter((planet) => planet.house === placement.house)
           };
         }),
         data,

@@ -273,7 +273,7 @@ test('tries later listed arrangements after polygon containment failure', () => 
       : region)
   };
   const result = validateChartFit(manifest, fitData(2, ['Sun', 'Moon', 'Mars']), {
-    placements: [{ house: 2, labels: ['Sun', 'Moon', 'Mars'], box: { x: 0, y: 0, width: 0, height: 0 } }]
+    placements: [{ house: 2, labels: ['Sun', 'Moon', 'Mars'] }]
   });
 
   assert.equal(result.diagnostics.some((item) => item.reason === 'outside-house'), false);
