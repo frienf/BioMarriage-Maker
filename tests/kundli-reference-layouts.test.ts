@@ -15,6 +15,34 @@ const documentation = {
   'vimshottari-dasha': ['VIMSHOTTARI-DASHA.md', 'image_a2252f5f.jpg', '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA', 'horizontal']
 } as const;
 
+const nextReferences = {
+  chandra: ['image_257616ca.jpg', '4159294B8C1AE04DAA4F10895F4935894F426901AD62F4165199593C4EA456E6'],
+  surya: ['image_43bbe702.jpg', 'AEA94A71847027561BB42D59D2DD7F150DF2F26AB7287E7E05BCF3715BEBB882'],
+  d40: ['image_60d407f3.jpg', '30ADFAB8812C18253CE20CBE3FBA33420F5AED0BBCCE2E0FBAC6402F9BB255E0'],
+  d10: ['image_64a9a851.jpg', 'E3B24F22A5CE42852FBD6C8BFF6D3053BC423DD2EDBD5345ECC2C553DAD53930'],
+  d3: ['image_768e0c94.jpg', 'B688D8D44D37035746137D88508D7C0770FBC394FB0C26BF04892DCF9B7C41F0'],
+  d24: ['image_9b8bedb5.jpg', '4CF0BFADCCE5142D2272CE93E1A0F6E80571AA669859A3EA39CE927DF2F6E0B3'],
+  d16: ['image_aa4569be.jpg', 'E215E6CADFAFB240BCFFE2377F2E6B24AD6596EA756F501BDA67E8713D80403D'],
+  d7: ['image_aa4c2eb8.jpg', '6273651086FAD0D6D1F33FF1360781513A784C67CDECDE94ECE34AE319C4B810'],
+  d60: ['image_ae45c57e.jpg', '9CDF1D016D8125B628940F6F85703FD3751BB3D8CA9252E377433ECACD510713'],
+  d2: ['image_b246e082.jpg', '7B204AAA9C2BB76834214CCC73FED10E759EBB038BA914337440619FC022A73B'],
+  d12: ['image_bc56c759.jpg', '4F151661770AF8AF098619D06CB3B43C1EA71148A59159D544D260446F9455C3'],
+  d45: ['image_bd13f585.jpg', '40A3957594274CCC9182F8CA9ABEE12A1D09FF5238E8E4E708508DA7761D5ED6'],
+  d20: ['image_bdc6b9d0.jpg', '6ACB2FDF2A850753B473227583330F0FC125BF7AC1A94784F7E706C1AAD62588'],
+  d27: ['image_c0e37576.jpg', '5F197CCB7741DE501E8F2128CE0068AA7556DAA98F2B51D936739825D81A63D3'],
+  d30: ['image_e9be692c.jpg', '105AB4D76AB4517E3DF384913445E5EF09D3FA5D404A78BF4138FDFC909B7DC8']
+} as const;
+
+test('pins the next 15 reference bytes and keeps D4 deferred', () => {
+  assert.equal(Object.keys(nextReferences).length, 15);
+  assert.equal('d4' in nextReferences, false);
+  for (const [chart, [filename, hash]] of Object.entries(nextReferences)) {
+    const bytes = fs.readFileSync(`reference/Kundli/${filename}`);
+    assert.equal(createHash('sha256').update(bytes).digest('hex').toUpperCase(), hash, chart);
+    assert.deepEqual(jpegDimensions(bytes), { width: 896, height: 1200 }, chart);
+  }
+});
+
 test('documents the assigned layouts and evidence status', () => {
   for (const id of ids) {
     const [filename, source, hash, chartSpecific] = documentation[id];
@@ -185,6 +213,22 @@ function assertHouseTopology(houses: readonly { points?: readonly { x: number; y
     points.map((point) => chartPoint(point as [number, number]))));
   const center = chartPoint([.5, .5]);
   assert.equal(houses.filter((house) => house.points?.some((point) => point.x === center.x && point.y === center.y)).length, 4);
+}
+
+function jpegDimensions(bytes: Buffer) {
+  let offset = 2;
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) { offset++; continue; }
+    const marker = bytes[offset + 1];
+    offset += 2;
+    if (marker === 0xd8 || marker === 0xd9) continue;
+    const length = bytes.readUInt16BE(offset);
+    if (marker >= 0xc0 && marker <= 0xc3) {
+      return { height: bytes.readUInt16BE(offset + 3), width: bytes.readUInt16BE(offset + 5) };
+    }
+    offset += length;
+  }
+  throw new Error('JPEG dimensions not found');
 }
 
 test('sign anchors have independent measured label boxes', () => {
