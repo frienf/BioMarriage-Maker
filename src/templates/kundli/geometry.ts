@@ -7,6 +7,20 @@ export type Box = { x: number; y: number; w: number; h: number };
 export type Cell = { id: number; poly: readonly Pt[]; box: Box; signAt: Pt };
 
 export const CHART_SIZE = 400;
+export const CANONICAL_VIEWBOX = { x: 0, y: 0, width: 896, height: 1200 } as const;
+
+export function toCanonicalPoint(point: { x: number; y: number }): { x: number; y: number } {
+  return { x: point.x * CANONICAL_VIEWBOX.width, y: point.y * CANONICAL_VIEWBOX.height };
+}
+
+export function toCanonicalBounds(bounds: { x: number; y: number; width: number; height: number }) {
+  return {
+    x: bounds.x * CANONICAL_VIEWBOX.width,
+    y: bounds.y * CANONICAL_VIEWBOX.height,
+    width: bounds.width * CANONICAL_VIEWBOX.width,
+    height: bounds.height * CANONICAL_VIEWBOX.height
+  };
+}
 
 const point = (x: number, y: number): Pt => [x, y];
 const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });

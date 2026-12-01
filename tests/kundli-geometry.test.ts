@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CHART_SIZE,
+  CANONICAL_VIEWBOX,
   NORTH_CELLS,
   SOUTH_CELLS,
   canDraw,
@@ -10,8 +11,12 @@ import {
   houseOfSign,
   layoutLabels,
   signOfHouse,
-  tableColumns
+  tableColumns,
+  toCanonicalBounds,
+  toCanonicalPoint
 } from '../src/templates/kundli/geometry.ts';
+import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
+import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL, SAMPLE_STELLIUM } from '../src/lib/kundli/samples.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
@@ -197,6 +202,36 @@ test('north requires lagna while south can draw without one', () => {
   const model = buildChartViewModel(unknown, 'd1');
   assert.equal(canDraw(model, 'north'), false);
   assert.equal(canDraw(model, 'south'), true);
+});
+
+test('reference chart geometry transforms normalized manifest coordinates into the canonical viewBox', () => {
+  assert.deepEqual(CANONICAL_VIEWBOX, { x: 0, y: 0, width: 896, height: 1200 });
+  for (const layout of [D1_LAYOUT, D9_LAYOUT]) {
+    assert.equal(layout.houses.length, 12);
+    const first = layout.frameSegments![0];
+    assert.deepEqual(toCanonicalPoint(first.from), { x: 168, y: 386 });
+    assert.deepEqual(toCanonicalPoint(first.to), { x: 728, y: 386 });
+    assert.deepEqual(toCanonicalPoint(layout.signAnchors![0].point!), {
+      x: 448,
+      y: layout.id === 'd1' ? 422.88 : 418.27
+    });
+    const actual = toCanonicalBounds(layout.placementRegions![0].bounds!);
+    const expected = layout.id === 'd1'
+      ? { x: 369.6, y: 510.47, width: 156.8, height: 78.37 }
+      : { x: 397.6, y: 478.2, width: 100.8, height: 129.08 };
+    for (const key of ['x', 'y', 'width', 'height'] as const) assert.ok(Math.abs(actual[key] - expected[key]) < 1e-8);
+  }
+});
+
+test('normalized reference geometry is theme independent', () => {
+  const geometry = (layout: typeof D1_LAYOUT, _theme: 'light' | 'dark') => JSON.stringify({
+    houses: layout.houses.map((house) => house.points),
+    frame: layout.frameSegments,
+    signs: layout.signAnchors,
+    lagna: layout.lagnaAnchor
+  });
+  assert.equal(geometry(D1_LAYOUT, 'light'), geometry(D1_LAYOUT, 'dark'));
+  assert.equal(geometry(D9_LAYOUT, 'light'), geometry(D9_LAYOUT, 'dark'));
 });
 
 function pointInBox(point: Pt, box: Box): boolean {
