@@ -31,8 +31,7 @@ is: `mercury (0,0,.120588,1)`, `ketu (.120588,0,.120588,1)`,
 timeline axis. There are no houses or sign anchors in this layout.
 
 **Planet label anchors/placement regions:** period label anchors are the seven
-block rectangles above. Preferred grouping is horizontal; preferred
-grouping is **horizontal**: period label, dates, and duration remain grouped
+block rectangles above. Preferred grouping is **horizontal**: period label, dates, and duration remain grouped
 inside each block where space permits; long labels may use the existing table,
 not an invented chart region.
 
@@ -67,8 +66,8 @@ manifest geometry.
 Known reference defects: the JPG is raster, its example dates are not a data
 contract, and the source/table measurements do not use exactly the same
 vertical bounds as the manifest timeline/table boxes. **Visual comparison screenshot/evidence paths:**
-**status NOT CAPTURED**. React/browser
-dependencies are absent in this worktree; therefore no screenshot, console
+Status: NOT CAPTURED
+React/browser dependencies are absent in this worktree; therefore no screenshot, console
 capture, font inspection, or pixel diff is claimed.
 
 ## Acceptance test results

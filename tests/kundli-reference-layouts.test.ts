@@ -27,6 +27,7 @@ test('documents the assigned layouts and evidence status', () => {
       'visual comparison screenshot/evidence paths', 'status', 'acceptance test results',
       'remaining 15 chart docs are deferred'
     ]) assert.match(text, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+    assert.match(text, /^Status: NOT CAPTURED$/m);
     assert.match(text, new RegExp(chartSpecific.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
   }
 });
