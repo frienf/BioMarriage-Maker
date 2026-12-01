@@ -16,16 +16,14 @@ const outerFrameBounds = { measured: true, x: X, y: Y, width: W, height: H } as 
 const innerFrameBounds = {
   measured: true, x: 174 / 896, y: 392 / 1200, width: 548 / 896, height: 449 / 1200
 } as const;
+const innerTopLeft = { x: 174 / 896, y: 392 / 1200 };
+const innerTopRight = { x: 722 / 896, y: 392 / 1200 };
+const innerBottomRight = { x: 722 / 896, y: 841 / 1200 };
+const innerBottomLeft = { x: 174 / 896, y: 841 / 1200 };
 const frameSegments: readonly LineSegment[] = [
   q(a, b), q(b, c), q(c, d), q(d, a),
-  q({ x: innerFrameBounds.x, y: innerFrameBounds.y },
-    { x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y }),
-  q({ x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y },
-    { x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y + innerFrameBounds.height }),
-  q({ x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y + innerFrameBounds.height },
-    { x: innerFrameBounds.x, y: innerFrameBounds.y + innerFrameBounds.height }),
-  q({ x: innerFrameBounds.x, y: innerFrameBounds.y + innerFrameBounds.height },
-    { x: innerFrameBounds.x, y: innerFrameBounds.y })
+  q(innerTopLeft, innerTopRight), q(innerTopRight, innerBottomRight),
+  q(innerBottomRight, innerBottomLeft), q(innerBottomLeft, innerTopLeft)
 ];
 
 const houses: readonly HousePolygon[] = [

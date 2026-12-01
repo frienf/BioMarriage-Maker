@@ -12,20 +12,18 @@ const outerFrameBounds = { measured: true, x: X, y: Y, width: W, height: H } as 
 const innerFrameBounds = {
   measured: true, x: 174 / 896, y: 392 / 1200, width: 548 / 896, height: 449 / 1200
 } as const;
+const innerTopLeft = { x: 174 / 896, y: 392 / 1200 };
+const innerTopRight = { x: 722 / 896, y: 392 / 1200 };
+const innerBottomRight = { x: 722 / 896, y: 841 / 1200 };
+const innerBottomLeft = { x: 174 / 896, y: 841 / 1200 };
 
 const a = p(0, 0), b = p(1, 0), c = p(1, 1), d = p(0, 1);
 const t = p(.5, 0), r = p(1, .5), m = p(.5, 1), l = p(0, .5), o = p(.5, .5);
 const nw = p(.25, .25), ne = p(.75, .25), se = p(.75, .75), sw = p(.25, .75);
 const frameSegments: readonly LineSegment[] = [
   q(a, b), q(b, c), q(c, d), q(d, a),
-  q({ x: innerFrameBounds.x, y: innerFrameBounds.y },
-    { x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y }),
-  q({ x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y },
-    { x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y + innerFrameBounds.height }),
-  q({ x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y + innerFrameBounds.height },
-    { x: innerFrameBounds.x, y: innerFrameBounds.y + innerFrameBounds.height }),
-  q({ x: innerFrameBounds.x, y: innerFrameBounds.y + innerFrameBounds.height },
-    { x: innerFrameBounds.x, y: innerFrameBounds.y })
+  q(innerTopLeft, innerTopRight), q(innerTopRight, innerBottomRight),
+  q(innerBottomRight, innerBottomLeft), q(innerBottomLeft, innerTopLeft)
 ];
 const houses: readonly HousePolygon[] = [
   { id: 'd9-house-1', points: [t, ne, o, nw], labelBounds: bounds(.41, .20, .18, .28) },

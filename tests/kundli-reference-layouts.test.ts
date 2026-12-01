@@ -55,6 +55,14 @@ test('D1 and D9 use measured, bounded, independent geometry', () => {
       segment([0, 0], [1, 0]), segment([1, 0], [1, 1]),
       segment([1, 1], [0, 1]), segment([0, 1], [0, 0])
     ].map(([from, to]) => ({ from, to })));
+    assert.deepEqual(manifest.frameSegments?.slice(4), [
+      innerSegment([174, 392], [722, 392]),
+      innerSegment([722, 392], [722, 841]),
+      innerSegment([722, 841], [174, 841]),
+      innerSegment([174, 841], [174, 392])
+    ].map(([from, to]) => ({ from, to })));
+    assertClosedJunctions(manifest.frameSegments?.slice(0, 4));
+    assertClosedJunctions(manifest.frameSegments?.slice(4));
   }
   assert.equal(d1.sourceHash, '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028');
   assert.equal(d9.sourceHash, '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7');
@@ -86,6 +94,16 @@ test('D1 and D9 use measured, bounded, independent geometry', () => {
       }
     }
     assertHouseTopology(manifest.houses);
+    const chartSegments = manifest.lineSegments ?? [];
+    assertClosedJunctions(chartSegments.slice(0, 4));
+    const center = chartPoint([.5, .5]);
+    for (const segment of chartSegments.slice(4, 12)) {
+      assert.deepEqual(segment.to, center);
+    }
+    assert.deepEqual(chartSegments.slice(12).map((segment) => segment.from), [
+      chartPoint([.5, 0]), chartPoint([.5, 0]),
+      chartPoint([.5, 1]), chartPoint([.5, 1])
+    ]);
   }
   assert.equal(d1.groupingPolicy, 'inline-degree');
   assert.equal(d9.groupingPolicy, 'vertical-diamond-house');
@@ -99,6 +117,19 @@ function chartPoint([x, y]: [number, number]) {
 
 function segment(from: [number, number], to: [number, number]) {
   return [chartPoint(from), chartPoint(to)] as const;
+}
+
+function innerSegment(from: [number, number], to: [number, number]) {
+  return [{ x: from[0] / 896, y: from[1] / 1200 }, { x: to[0] / 896, y: to[1] / 1200 }] as const;
+}
+
+function assertClosedJunctions(segments: readonly { from: object; to: object }[] | undefined) {
+  assert.ok(segments && segments.length > 0);
+  if (segments) {
+    for (let i = 0; i < segments.length; i++) {
+      assert.deepEqual(segments[i].to, segments[(i + 1) % segments.length].from);
+    }
+  }
 }
 
 function assertHouseTopology(houses: readonly { points?: readonly { x: number; y: number }[] }[]) {
