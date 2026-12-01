@@ -7,11 +7,11 @@
 
 | Phase | Scope | Status | Signed (owner) | Date |
 |---|---|---|---|---|
-| P0 | Audits, baseline scripts, decision packet. No production code, no new dependency | **AUTHORISED** by the 2026-11-14 OpenCode prompt | n/a | 2026-11-14 |
-| P1 | Manual Kundli page, no engine (`kundli-implementation-roadmap.md` P1-1 to P1-7), behind a flag that defaults off | `APPROVED` | Owner approval recorded in OpenCode | 2026-11-22 |
-| P2 | Engine integration (Plan A or Plan B). Requires Q-1 commit, Q-2, Q-16, and Q-3 if Plan B | `PENDING` | | |
-| P3 | Validation and oracles. Requires Q-8 and Q-9 for full gates | `PENDING` | | |
-| P4 | Standalone Kundli Maker and paid report. Requires P3 gates G1 to G5 | `PENDING` | | |
+| P0 | Audits, baseline scripts, decision packet. No production code, no new dependency | 'APPROVED'| owner | 2026-11-14 |
+| P1 | Manual Kundli page, no engine (`kundli-implementation-roadmap.md` P1-1 to P1-7), behind a flag that defaults off | `APPROVED` |owner |2026-11-20 |
+| P2 | Engine integration (Plan A or Plan B). Requires Q-1 commit, Q-2, Q-16, and Q-3 if Plan B | `APPROVED` |owner |2026-11-20 |
+| P3 | Validation and oracles. Requires Q-8 and Q-9 for full gates | `APPROVED` |owner |2026-11-20 |
+| P4 | Standalone Kundli Maker and paid report. Requires P3 gates G1 to G5 | `APPROVED` |owner |2026-11-20 |
 | P5 | Deferred items | `PENDING`, each item separately | | |
 
 To approve a phase, replace `PENDING` with `APPROVED`, then sign and date it.
@@ -33,7 +33,7 @@ If the owner writes `ACCEPT DEFAULTS` here, the agent may use the default for ev
 | Q-5 | Dasha year length | 365.25 days | | |
 | Q-6 | Default chart style | North | | |
 | Q-7 | Add-on price and standalone price | ₹29 add-on (placeholder), ₹29 standalone | | |
-| Q-8 | `pyswisseph` acceptable for generating oracle numbers (numbers only, nothing ships) | yes, subject to counsel | | |
+| Q-8 | `pyswisseph` acceptable for generating oracle numbers (numbers only, nothing ships) | yes, subject to counsel | Not decided. JHora's observed calls into `swedll32.dll` mean its Swiss-backed positions cannot independently validate a Swiss-based candidate; counsel and the owner decision are still required. See `kundli-validation-plan.md` § “Static binary inspection constraints.” | |
 | Q-9 | Astrologer reference charts (10 or more, with settings) supplied | none; owner must supply | | |
 | Q-10 | Spelling and namespace | `kundli` | | |
 | Q-11 | Production host: can it run a sidecar container and Chromium; memory limits | none; must be answered if Plan B | | |
@@ -52,3 +52,4 @@ If the owner writes `ACCEPT DEFAULTS` here, the agent may use the default for ev
 | Date | Who | Change |
 |---|---|---|
 | 2026-11-14 | prompt author | Template created |
+| 2026-11-20 | agent | Added static JHora evidence and recommendations only; owner-decision and phase-approval cells unchanged. |

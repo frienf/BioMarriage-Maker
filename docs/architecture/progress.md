@@ -243,3 +243,325 @@
   languages. Full `npm test` passes (**211/211**), with typecheck and lint
   passing. Production bundle measurement remains for the browser acceptance
   pass.
+
+## P0-1 — resumed, blocked on interface correction (2026-11-19)
+
+- `git switch -c feature/kundli` — created branch at committed checkout
+  `878b4e0`; one excluded PDF remains untracked.
+- Existing dev server: port 3000, Node process from this checkout; reused.
+- `npm test` — 146 passed, 0 failed.
+- `npm run typecheck` — exit 0.
+- `npm run lint` — exit 0, 0 warnings or errors from ESLint.
+- `npm run fit` — still running in background at the stop; result **UNVERIFIED**.
+- `npm run proofs` — **NOT RUN**.
+- Deviation: the prior plan's 0-based `PageSpec` default conflicts with the
+  existing 1-based `TemplateSheet.page`; see `as-is-findings.md`.
+- Open question: approve the proposed explicit 1-based to 0-based conversion?
+
+## P0-1 — resumed after owner response (2026-11-19)
+
+- Owner approved the proposed explicit 1-based to 0-based page conversion.
+- P1 remains pending in `kundli-decisions-record.md:11`; this response does
+  not approve a phase or change any owner-decision cell.
+- Further code reads: `src/lib/pdf.ts`, `src/lib/pdf-download.ts`, and
+  `src/app/api/download/[token]/route.ts` contradict the architecture's disk
+  cache and restore-after-render descriptions; correction recorded at the top
+  of `as-is-findings.md`.
+- `npm run fit` — completion result **UNVERIFIED**; `npm run proofs` — **NOT RUN**.
+- Open question: approve the proposed sequencing correction for later design?
+
+## P0-1 — resumed after download-sequencing response (2026-11-19)
+
+- Owner approved the proposed download-sequencing correction for later design.
+- P1 remains pending; the response is not a phase approval.
+- Catalogue count command (`node --experimental-strip-types -p ...`) — 83
+  active templates, 245 template/locale pairs, 57 `CHITRA_FRAMES` entries.
+- `npm run fit` — background completion result **UNVERIFIED**;
+  `npm run proofs` — **NOT RUN**. P0-2 has not started.
+- Instruction inventory: `.claude/launch.json` and one project TypeScript
+  skill exist; `.opencode/`, root `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`
+  were not found.
+
+## P0-1 — fit result (2026-11-19)
+
+- `npm run fit` — 245 of 245 template/locale combinations reported `ok`;
+  0 overflow reports. Source inspection shows the check uses ordinary sample
+  data rather than the fully filled biodata described in the README; full-data
+  fit is **UNVERIFIED**. See `as-is-findings.md`.
+- `npm run proofs` — 83 of 83 templates printed; no rasterised-ornament
+  report. The command started before the fit-coverage discrepancy was identified.
+- Open question: continue P0 while recording the existing fit coverage as
+  sample-only, and defer stronger coverage to a later approved phase?
+
+## P0-1 — resumed after fit-coverage response (2026-11-19)
+
+- Owner approved continuing P0 with the fit check described as sample-only
+  and stronger coverage deferred to a later approved phase.
+- Existing gates: tests 146/146, typecheck 0 errors, lint 0 errors, fit
+  245/245 sample combinations, proofs 83/83; no changes to the checks.
+- Further checkout audit found an existing paid-order edit path omitted from
+  P1-7 and the Kundli interfaces; see `as-is-findings.md`.
+- Open question: approve the proposed paid-edit scope correction for later P1?
+
+## P0-1 — resumed after paid-edit response (2026-11-19)
+
+- Owner approved the proposed future P1 paid-edit scope correction.
+- No phase approval was granted; P1 remains pending.
+- Retention source audit: unpaid orders have no `expiresAt` assigned by
+  `createOrder`, and the sweep does not select them by age. Other cleanup
+  mechanisms **UNVERIFIED**. See `as-is-findings.md`.
+- Open question: approve recording this as a privacy blocker and obtaining
+  counsel's unpaid-order retention policy before any Kundli storage?
+
+## P0-1 — resumed after retention response (2026-11-19)
+
+- Owner approved the retention blocker and counsel-review approach.
+- No retention or other production code changed; P1 remains pending.
+- Catalogue audit: 83 active templates include 57 Chitra; 2 additional
+  legacy slugs remain renderable but are absent from the requested baseline,
+  fit and proofs loops. See `as-is-findings.md`.
+- Open question: approve recording the legacy baseline gap and requiring
+  separate legacy regression coverage before later layout wiring?
+
+## P0-1 — resumed after legacy response (2026-11-19)
+
+- Owner approved recording the legacy coverage gap and requiring separate
+  regression coverage before later layout wiring.
+
+## P0-1 — done (2026-11-19)
+
+- Wrote `docs/architecture/as-is-findings.md`; recorded 5 owner-approved
+  plan corrections and the unpaid-retention blocker.
+- `npm test`: 146 passed, 0 failed. `npm run typecheck`: exit 0.
+  `npm run lint`: exit 0. `npm run fit`: 245 sample combinations passed.
+  `npm run proofs`: 83 of 83 templates; no rasterised-ornament report.
+- `git status --short --branch`: `feature/kundli`; only the two audit
+  documents changed, plus the previously excluded untracked PDF.
+- `Get-Command docker`: CLI present. `docker version --format ...`:
+  server result **UNVERIFIED** (command moved to background).
+- Unverified: production hosting and Chromium, sweep scheduling, other
+  unpaid-order cleanup, full-data fit, legacy pixel baseline, and
+  database-backed e2e. See findings.
+
+## P0-2 — blocked: network-capable input path (2026-11-19)
+
+- `git clone --depth 1 https://github.com/VedAstro/VedAstro.git
+  ..\kundli-audit\VedAstro` — exit 0, clone outside repository.
+- `git rev-parse HEAD` — `4d14da8ae07560d5a4d8ba95ea6f5f5cf997e298`.
+  `git log -1` — 2026-10-05T04:02:32+08:00.
+- `git ls-files` project inventory — 22 `.csproj` files.
+- Initial static `git grep` and source reads found timezone/place lookup
+  paths that can invoke network-capable providers; see
+  `engine-audit-findings.md`. No clone code was executed.
+- Offline build and run **NOT DONE**: isolated environment not approved.
+- Remaining audit and U1–U12 verdicts **UNVERIFIED**.
+- Open question: continue static audit while excluding lookup helpers from
+  any future wrapper and requiring an approved offline test?
+
+## P0-2 — resumed after network-path response (2026-11-19)
+
+- Owner approved continuing static inspection only, excluding lookup helpers
+  from any future wrapper and requiring an approved offline test.
+- No cloned code has been executed; input construction and offline operation
+  remain unverified.
+- Source grep for node, sidereal and topocentric flags: 4 node hits and
+  4 sidereal hits. `Core.cs:3537-3538` uses Placidus in a house-calculation
+  path, contradicting the proposed whole-sign convention.
+- Open question: continue static audit while gating house outputs until a
+  whole-sign mapping is specified and independently validated?
+
+## P0-2 — resumed after house-system response (2026-11-19)
+
+- Owner approved continuing static inspection while gating house outputs
+  until the required mapping is specified and independently validated.
+- `docker version --format '{{.Server.Version}}'` — exit 1: Docker Desktop
+  Linux engine pipe not found. Database-backed e2e remains **NOT RUN**.
+- Source dependency audit found 15 direct library package references.
+  SwissEphNet 2.8.0.2's NuGet licence says GPL v2-or-later or Professional,
+  whereas the architecture describes the current AGPL-or-Professional model;
+  EPPlus 7.0.0-beta1 adds a PolyForm Noncommercial/commercial question.
+  Exact application and extraction boundary are **UNVERIFIED**. Sources and
+  URLs are recorded in `engine-audit-findings.md`.
+- Open question: obtain counsel review of the exact versions and extraction
+  boundary before any use, and continue the remaining static audit only?
+
+## P0-2 — resumed after licence response (2026-11-19)
+
+- Owner directed continuation of the static audit; version-specific counsel
+  review remains open. No build, restore, installation or clone execution.
+- Read-only NuGet licence-page requests: 15 direct library packages; 15
+  responses HTTP 200. `Mime-Detective` has an additional custom restriction;
+  HtmlAgilityPack's linked current MIT text is not pinned to the package
+  version. Transitive licences remain **UNVERIFIED**.
+
+## P0-2 — blocked: source completeness (2026-11-19)
+
+- Tracked-C# declaration searches did not locate several core members
+  referenced by the pinned checkout. The calculation project also excludes
+  `calculators/**` and has no tracked files under that directory. The source
+  may have another definition or generation mechanism; buildability was not
+  tested. See `engine-audit-findings.md`.
+- `CurrentDasa8Levels` conditionally assigns different year lengths to a
+  shared calculation member; its declaration and runtime effects remain
+  unverified. No cloned code was run.
+- Open question: is this pinned public commit the intended complete source,
+  and may the static audit continue while source completeness and Dasha
+  reproducibility remain blockers?
+
+## P0-2 — resumed after source-completeness response (2026-11-19)
+
+- Owner directed continuation; this does not confirm source completeness or
+  approve an engine. The source and Dasha reproducibility blockers remain open.
+- Continue static inspection only; no build, restore or clone execution.
+- Recorded partial output mappings, U1–U12 status and preliminary plan gates
+  in `engine-audit-findings.md`; neither plan has passed. Located test projects
+  and selected assertions without logging fixture values. Static searches
+  located tracked XML files but no library-scoped ephemeris or native binary
+  files; package contents and runtime behavior remain unverified.
+- The audit is incomplete: exact source completeness, calculation-path
+  network reachability, transitive licences, independent test provenance,
+  and isolated reproducibility still need evidence. No owner approval or
+  counsel verdict has been inferred.
+
+## P0-2 — blocked: shared event state (2026-11-19)
+
+- Additional static inspection found that `DasaPeriodsOld` calls a method
+  which resets and returns a static event list under per-invocation locks.
+  Cross-call interference and potential cross-request data exposure are risks,
+  not reproduced runtime findings. See `engine-audit-findings.md`.
+- Found a direct date/time-and-coordinates construction candidate; the
+  resulting calculation path and offline behavior remain unverified.
+- Open question: continue static audit while keeping the old Dasha/event path
+  gated from shared use until its state isolation is addressed and tested?
+  The intended complete source revision and isolated-run approval remain open.
+
+## P0-2 — resumed after shared-state response (2026-11-19)
+
+- Owner directed continuation under the proposed old Dasha/event path gate.
+  This does not confirm the intended source revision or approve an isolated run.
+- Static boundary review identified zero-value yoga handling and rounded D9
+  table endpoints as validation questions; neither is a validated runtime
+  result. Details and source lines are in `engine-audit-findings.md`.
+- D9 and retrograde names were found in generated API metadata and call
+  sites, not in located declarations; metadata alone does not close coverage.
+- Rechecked all 15 direct NuGet licence pages: 15 HTTP 200 responses;
+  expression and licence-file classifications remain as documented. This is
+  not a transitive licence audit or counsel verdict.
+- Recorded additional HTTP, blob and embedding surfaces, an assertion-free
+  inspected Dasha test, and missing tracked root SDK pin/selected lockfile.
+  Whether the calculation path reaches those surfaces is unverified.
+- A source-reading tool response inadvertently displayed a public, hard-coded
+  example date. No birth data was sent in a network request. Further source
+  inspection must emit only sanitized line references or non-data snippets;
+  no personal or example birth values are recorded in these audit documents.
+
+## P0-2 — checked-in binary lead (2026-11-19)
+
+- Owner asked to investigate missing source using a build and a tool called
+  “Rea”. Static inventory found a checked-in `VedAstro.Library.dll`; a
+  read-only string scan found several target member names. Hash, provenance
+  limits and adjacent dependency metadata are in `engine-audit-findings.md`.
+- No Rea or IL decompiler tool was identified; no new software installed, no
+  clone binary loaded or executed, and no code decompiled. Names in the binary
+  are not proof of definitions. Exact binary licensing and provenance remain
+  open; the request does not waive counsel review.
+
+## P0-2 — REA binary inspection (2026-11-19)
+
+- REA became available after the previous entry. Its execution-free managed
+  inspection confirms file-backed bodies for several missing calculation
+  methods and identifies two D9 methods under different names. The binary hash,
+  MVID, method tokens and evidence IDs are in `engine-audit-findings.md`.
+- No C# was decompiled or restored, no software installed and no target
+  executed. Full REA export was withheld because it includes unreviewed binary
+  string literals; findings contain sanitized summaries only.
+- Binary-to-source provenance, correctness, licence conditions, offline
+  behavior and safe concurrency remain unverified. P1 remains pending.
+
+## P0-2 — approved static ILSpy reconstruction (2026-11-19)
+
+- Owner approved using a .NET decompiler, with Astronomy Engine as an
+  alternative. Downloaded the NuGet-published standalone Windows ILSpy
+  11.2.0.10050 to the external audit folder; package SHA-512 matched NuGet v2
+  metadata. No project dependency or production file was changed.
+- Decompiled eight selected methods to the external audit folder without
+  executing the target DLL. Their output is inferred C#, not original or
+  verified working source. REA metadata corroborates method identities.
+- `DasaAtRange` reaches the binary's shared event-results path; the
+  reconstructed retrograde method has a condition requiring boundary tests.
+  The relevant gates remain closed. Details are in `engine-audit-findings.md`.
+- No engine selection, counsel verdict, isolated runtime test or P1 approval
+  is inferred from the owner's tool choice.
+
+## P0 — Astronomy Engine candidate assessment (2026-11-19)
+
+- Owner requested continuing with Astronomy Engine or VedAstro's astronomical
+  source. Researched the existing Plan A option and compared it with the
+  recovered SwissEphNet-based path; see `astronomy-engine-assessment.md`.
+- Read-only npm and documentation requests identified candidate package
+  version 2.1.19, its declared MIT licence, relevant exact-version API
+  declarations and missing Kundli-specific work. No birth data was sent.
+- No package installed, no working engine implemented, and no owner signature
+  or counsel verdict inferred. Existing phase, validation and privacy gates
+  remain unchanged.
+
+## P0 — SwissEphNet REA inspection (2026-11-19)
+
+- At the owner's request, inspected the bundled SwissEphNet DLL with REA
+  without executing it. Recorded binary hash, MVID, assembly version,
+  coverage, selected methods and internal call edges in
+  `engine-audit-findings.md`.
+- Reconstructed five selected internal methods using the previously approved
+  external ILSpy tool. Static source shows conditional fallback paths and
+  cached state; exact runtime ephemeris and correctness remain unverified.
+- No target code was run and no recovered code was copied into the project.
+  Existing licence, independent validation, privacy and phase gates remain
+  open. REA's retained evidence was not fully exported because unscreened
+  binary strings may contain sensitive material.
+
+## P0 — PySwisseph and JHora static study (2026-11-20)
+
+- The owner requested Swiss Ephemeris through PySwisseph for planetary
+  positions, Lahiri sidereal output, and Jagannatha Hora charts as the
+  compatibility reference. This is recorded as research direction, not a
+  signed P2 approval or resolved license decision.
+- Read current PySwisseph API documentation and pinned public source for
+  `astro-skill` and `vedic-astrology-toolkit`; findings and immutable
+  references are in `engine-audit-findings.md`. Main findings: sidereal
+  calculation needs both Lahiri mode and `FLG_SIDEREAL`; check returned
+  ephemeris flags per body; whole-sign house assignment is sign-distance
+  arithmetic; D9 and other vargas require explicitly selected mappings; and
+  Dasha year length changes dates.
+- JHora's official v8.0 notes identify Swiss Ephemeris 2.02.01 / DE431 for
+  Drik calculations and its feature list documents configurable varga and
+  Dasha conventions. JHora is useful as requested reference output, but not
+  an independent planetary ephemeris oracle when configured on that same
+  Swiss basis. The version and settings must accompany future owner-provided
+  reference outputs.
+- PySwisseph's upstream license file is AGPL-3.0; `vedic-astrology-toolkit`
+  is AGPL-3.0-or-later with additional terms, while `astro-skill` declares
+  MIT but depends on PySwisseph. Counsel review remains required. No code was
+  copied; no packages were installed; no engines or JHora were run; no
+  chart inputs were sent or added to logs.
+- P2 remains pending; this static study does not authorize Phase 1 or
+  calculation integration.
+
+## P0-2 — JHora static binary trace (2026-11-20)
+
+- Continued the approved static-only audit. `innoextract` 1.9 was used to
+  inspect the installer and extract only `jhora.exe` and `swedll32.dll`;
+  Ghidra 12.2 inspected both PE files without executing them. Artifact hashes,
+  call sites, evidence IDs and limitations are in `engine-audit-findings.md`.
+- The executable statically imports and references Swiss Ephemeris calculation,
+  ayanamsa, sidereal-mode, house and Julian-date APIs in the bundled DLL. This
+  supports compatibility use only; it is not an independent planetary
+  ephemeris oracle for a Swiss-based engine.
+- Static analysis did not recover the active ayanamsa selection or ephemeris
+  path/data, and does not prove runtime call reachability, offline operation,
+  or licensing. No JHora, installer, or calculation engine was run; no chart
+  inputs were sent or added to repository logs.
+- Updated `kundli-validation-plan.md` with comparison constraints. The
+  decision record's owner-decision and approval cells remain unchanged.
+  P2/Phase 1 remain pending signed, dated owner approval; integration did not
+  begin. Counsel, source provenance, offline verification, independent test
+  provenance and isolated reproducibility remain open.

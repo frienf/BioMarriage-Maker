@@ -1,6 +1,6 @@
 # Kundli validation plan
 
-**Date:** 2026-11-14 **Status:** proposed
+**Created:** 2026-11-14 **Updated:** 2026-11-20 **Status:** proposed
 **Context:** `hybrid-kundli-architecture.md` (v2, all calculation in-house) and `kundli-calculation-decisions.md`
 
 ## 1. Principles
@@ -72,6 +72,49 @@ That is 25 named plus 14 generated fixtures, above the minimum of 20 with at lea
 | Mangal Dosha, matching | not validated in v1 (gated) | n/a | n/a |
 
 A row counts toward a release gate only when its cell for the selected engine says Yes. The Swiss-based oracle rows are used only if counsel accepts ADR-010 item 4.
+
+### Requested JHora reference
+
+The owner requested Jagannatha Hora charts as the compatibility reference on
+2026-11-20. Record the exact JHora version and calculation settings with every
+reference export. JHora exposes multiple planetary models, node/position
+choices, varga variants and Dasha-year models; its official version 8.0 release
+notes say the Drik path used Swiss Ephemeris 2.02.01 / JPL DE431. Therefore,
+JHora results are the owner's requested reference for matching conventions
+and chart outputs, but its Drik planetary positions are not an independent
+ephemeris oracle for a PySwisseph engine, despite version/data-set differences.
+Keep JHora exports outside ordinary logs and do not commit birth-identifying
+inputs. Compare whole-sign results from Rasi-sign placements, not a Bhava/Chalit
+chart. Independent astronomy and separately implemented D9/Dasha arithmetic
+remain required.
+
+#### Static binary inspection constraints
+
+The 2026-11-20 Phase 0 inspection of the selected JHora installer payload
+found that `jhora.exe` imports and statically references calculation,
+ayanamsa, sidereal-mode, house and Julian-date functions in the bundled
+`swedll32.dll`. This supports using JHora as a compatibility reference, but
+does not make its Swiss-backed positions independent of a Swiss-backed
+candidate. This pass did not establish the installer's exact JHora release or
+build.
+
+The static trace did **not** recover the selected sidereal-mode value, prove
+that it is Lahiri, identify the effective ephemeris path/files, or observe a
+calculation. No JHora process or chart engine was run and no chart comparison
+was performed. Accordingly:
+
+- Treat JHora position rows as **non-independent** for a Swiss-based engine
+  unless a distinct calculation path is demonstrated with evidence.
+- For any future, separately approved comparison, record the exact JHora
+  build and owner-selected settings for planetary model, ayanamsa, node,
+  apparent/true, geocentric/topocentric, house/Bhava display, varga and Dasha
+  year model. Imports alone do not establish those settings or defaults.
+- Record ephemeris/data selection and the displayed ayanamsa with each
+  owner-provided reference export. Static inspection did not determine which
+  files or environment values a run would use.
+- Keep owner-provided charts and identifying inputs outside repository logs.
+  This plan does not authorize obtaining or running JHora, sending birth data,
+  selecting an engine, or starting Phase 1.
 
 ## 4. Per-field accuracy budgets
 
