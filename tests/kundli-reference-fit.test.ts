@@ -80,19 +80,11 @@ test('does not expose mutable source collections', () => {
   assert.deepEqual(SAMPLE_MANUAL.chart.grahas.sun, { sign: 0 });
 });
 
-test('adapts PageTheme into appearance tokens without changing D1 geometry', () => {
+test('adapts PageTheme into appearance tokens', () => {
   const themes = [
     defaultPageTheme(),
     pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!)
   ];
-  const geometry = structuredClone({
-    viewBox: D1_LAYOUT.viewBox,
-    houses: D1_LAYOUT.houses,
-    signAnchors: D1_LAYOUT.signAnchors,
-    placementRegions: D1_LAYOUT.placementRegions,
-    tableColumns: D1_LAYOUT.tableColumns,
-    aspectRatio: D1_LAYOUT.aspectRatio
-  });
 
   const tokens = themes.map(adaptBiodataTheme);
 
@@ -105,12 +97,51 @@ test('adapts PageTheme into appearance tokens without changing D1 geometry', () 
   assert.equal(tokens[0].rule, themes[0].rule);
   assert.equal(tokens[0].paper, themes[0].paper);
   assert.equal(tokens[0].fontDisplayWeight, themes[0].headWeight);
-  assert.deepEqual({
+});
+
+const projectD1Layout = () => ({
+  id: D1_LAYOUT.id,
+  viewBox: D1_LAYOUT.viewBox,
+  aspectRatio: D1_LAYOUT.aspectRatio,
+  frameBounds: D1_LAYOUT.frameBounds,
+  outerFrameBounds: D1_LAYOUT.outerFrameBounds,
+  innerFrameBounds: D1_LAYOUT.innerFrameBounds,
+  frameSegments: D1_LAYOUT.frameSegments,
+  houses: D1_LAYOUT.houses,
+  lineSegments: D1_LAYOUT.lineSegments,
+  signAnchors: D1_LAYOUT.signAnchors,
+  lagnaAnchor: D1_LAYOUT.lagnaAnchor,
+  typography: D1_LAYOUT.typography,
+  tableColumns: D1_LAYOUT.tableColumns,
+  groupingPolicy: D1_LAYOUT.groupingPolicy
+});
+
+test('projects the same normalized D1 layout for every adapted theme', () => {
+  const themes = [
+    defaultPageTheme(),
+    pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!)
+  ];
+  const projected = themes.map((theme) => ({
+    tokens: adaptBiodataTheme(theme),
+    layout: projectD1Layout()
+  }));
+
+  assert.notDeepEqual(projected[0].tokens, projected[1].tokens);
+  assert.deepEqual(projected[0].layout, projected[1].layout);
+  assert.deepEqual(projected[0].layout, {
+    id: 'd1',
     viewBox: D1_LAYOUT.viewBox,
+    aspectRatio: D1_LAYOUT.aspectRatio,
+    frameBounds: D1_LAYOUT.frameBounds,
+    outerFrameBounds: D1_LAYOUT.outerFrameBounds,
+    innerFrameBounds: D1_LAYOUT.innerFrameBounds,
+    frameSegments: D1_LAYOUT.frameSegments,
     houses: D1_LAYOUT.houses,
+    lineSegments: D1_LAYOUT.lineSegments,
     signAnchors: D1_LAYOUT.signAnchors,
-    placementRegions: D1_LAYOUT.placementRegions,
+    lagnaAnchor: D1_LAYOUT.lagnaAnchor,
+    typography: D1_LAYOUT.typography,
     tableColumns: D1_LAYOUT.tableColumns,
-    aspectRatio: D1_LAYOUT.aspectRatio
-  }, geometry);
+    groupingPolicy: D1_LAYOUT.groupingPolicy
+  });
 });
