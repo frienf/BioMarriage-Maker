@@ -238,6 +238,16 @@ test('reports boundary, collision, missing-planet, anchor, and aspect failures',
   }
 });
 
+test('rejects anchor drift beyond the manifest value without caller tolerance', () => {
+  const result = validateChartFit(D1_LAYOUT, fitData(), {
+    anchors: { 'd1-lagna': { x: .506, y: .22 } },
+    anchorTolerance: 1
+  } as never);
+
+  assert.equal(result.ok, false);
+  assert.ok(result.diagnostics.some((item) => item.reason === 'anchor-drift'));
+});
+
 test('reports sign/label and label/label overlap without dropping labels', () => {
   const result = validateChartFit(D1_LAYOUT, fitData(1, ['Sun', 'Moon']), {
     placements: [

@@ -29,7 +29,6 @@ export type ChartFitOptions = Readonly<{
   aspectRatio?: number;
   anchors?: Readonly<Record<string, Point>>;
   fontPx?: number;
-  anchorTolerance?: number;
 }>;
 export type ChartFitResult = Readonly<{
   ok: true;
@@ -111,7 +110,7 @@ export function validateChartFit(
   for (const [id, point] of Object.entries(options.anchors ?? {})) {
     const anchor = id === manifest.lagnaAnchor?.id ? manifest.lagnaAnchor.point :
       manifest.signAnchors?.find((item) => item.id === id)?.point;
-    if (anchor && Math.hypot(anchor.x - point.x, anchor.y - point.y) > (options.anchorTolerance ?? .005)) {
+    if (anchor && (anchor.x !== point.x || anchor.y !== point.y)) {
       add('anchor-drift');
     }
   }

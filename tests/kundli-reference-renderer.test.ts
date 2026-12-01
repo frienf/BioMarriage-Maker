@@ -90,6 +90,26 @@ test('ReferenceLockedChart renders the accessible reference SVG', () => {
   assert.equal((html.match(/<image /g) ?? []).length, 0);
 });
 
+test('ReferenceLockedChart consumes manifest title typography in rendered output', () => {
+  const original = D1_LAYOUT.typography;
+  try {
+    (D1_LAYOUT as { typography?: typeof original }).typography = {
+      ...original,
+      titleToBody: 2
+    };
+    const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', props.theme);
+    assert.ok(renderModel);
+    const html = renderToStaticMarkup(createElement(ReferenceLockedChart, props));
+
+    assert.match(html, new RegExp(
+      `data-chart-title=""[^>]*font-size="${renderModel.typography.titlePx}"`
+    ));
+    assert.match(html, />Kundali<\/text>/);
+  } finally {
+    (D1_LAYOUT as { typography?: typeof original }).typography = original;
+  }
+});
+
 test('renders every D1 and D9 sign from its house anchor for a non-zero Lagna', () => {
   for (const chartId of ['d1', 'd9'] as const) {
     const model = buildChartViewModel({

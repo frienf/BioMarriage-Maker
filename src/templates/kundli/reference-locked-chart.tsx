@@ -28,7 +28,13 @@ export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: 
     <svg role="img" aria-label={chartAriaLabel(model, labels)}
        data-chart-id={renderModel.chartId} data-reference-source-hash={renderModel.sourceHash}
       viewBox={`${renderModel.viewBox.x} ${renderModel.viewBox.y} ${renderModel.viewBox.width} ${renderModel.viewBox.height}`}
-      preserveAspectRatio={renderModel.preserveAspectRatio} width={REFERENCE_CHART_SIZE} height={REFERENCE_CHART_SIZE}>
+       preserveAspectRatio={renderModel.preserveAspectRatio} width={REFERENCE_CHART_SIZE} height={REFERENCE_CHART_SIZE}>
+      <text data-chart-title x={renderModel.viewBox.width / 2} y={renderModel.typography.titlePx}
+        textAnchor="middle" fontFamily={renderModel.theme.fontDisplay}
+        fontSize={renderModel.typography.titlePx} fontWeight={renderModel.theme.fontDisplayWeight}
+        fill={renderModel.theme.ink}>
+        {labels.ui.chartTitles[chartId]}
+      </text>
       {renderModel.frameSegments.map((segment, index) => {
         const from = segment.from, to = segment.to;
         return <line key={`frame-${index}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y}
