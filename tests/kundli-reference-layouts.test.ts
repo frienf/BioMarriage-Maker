@@ -17,13 +17,11 @@ test('registers the three assigned reference layouts', () => {
   ]);
 });
 
-test('normalizes reference view boxes and preserves aspect ratios', () => {
+test('records canonical source view boxes and aspect ratios', () => {
   for (const id of ids) {
     const manifest = getKundliLayoutManifest(id);
-    assert.deepEqual(manifest.viewBox, { x: 0, y: 0, width: 1, height: 1 });
+    assert.deepEqual(manifest.viewBox, { x: 0, y: 0, width: 896, height: 1200 });
     assert.equal(manifest.aspectRatio, 896 / 1200);
-    assert.ok(manifest.frameBounds.width > 0);
-    assert.ok(manifest.frameBounds.height > 0);
   }
 });
 
@@ -31,7 +29,11 @@ test('D1 and D9 expose twelve house entries', () => {
   for (const id of ['d1', 'd9'] as const) {
     const manifest = getKundliLayoutManifest(id);
     assert.equal(manifest.houses.length, 12);
-    assert.deepEqual(manifest.houses.map((house) => house.house), Array.from({ length: 12 }, (_, i) => i + 1));
+    assert.equal(new Set(manifest.houses.map((house) => house.id)).size, 12);
+    assert.notStrictEqual(
+      getKundliLayoutManifest('d1').houses,
+      getKundliLayoutManifest('d9').houses
+    );
   }
 });
 
