@@ -39,7 +39,7 @@ export default async function SampleKundliPage({
   if (!kundli) notFound();
   const data = { ...sampleFor(def.slug, locale), fullName: 'Aarav Deshmukh', kundli };
   const frameSrc = def.layout === 'chitra' ? await frameDataUri(def.slug) : undefined;
-  const chartKind: ChartKind = chart === 'd2' ? 'd2' : variant === 'dasha' ? 'dasha' : 'd1';
+  const chartKind: ChartKind = variant === 'dasha' ? 'dasha' : 'd1';
   const selectedChartKind: ChartKind = chart && CHART_KINDS.includes(chart as ChartKind)
     ? chart as ChartKind
     : chartKind;

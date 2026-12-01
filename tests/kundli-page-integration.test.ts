@@ -4,14 +4,20 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { KundliPage } from '../src/templates/kundli/kundli-page.tsx';
 import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
+import { pageThemeFor } from '../src/templates/kundli/page-theme.ts';
+import { TEMPLATES } from '../src/templates/catalog.ts';
 import { SAMPLE_MANUAL } from '../src/lib/kundli/samples.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import { CHART_FIXTURES, DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures.ts';
+import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 
 const data = { fullName: 'Aarav Deshmukh', kundli: SAMPLE_MANUAL };
 const fixture = { fixture: true as const };
 
-function render(chartKind: 'd1' | 'd9' | 'dasha') {
+const supportedNewCharts = ['chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16',
+  'd20', 'd24', 'd27', 'd30', 'd40', 'd45', 'd60'] as const;
+
+function render(chartKind: 'd1' | 'd9' | 'dasha' | typeof supportedNewCharts[number]) {
   return renderToStaticMarkup(createElement(KundliPage, {
     data,
     theme: defaultPageTheme(),
@@ -20,9 +26,57 @@ function render(chartKind: 'd1' | 'd9' | 'dasha') {
     chartKind,
     ...(chartKind === 'dasha'
       ? { dashaFixture: DASHA_FIXTURE.dasha, ...fixture }
-      : { chartFixture: chartKind === 'd1' ? data.kundli.chart : CHART_FIXTURES[chartKind].chart, ...fixture })
+      : { chartFixture: chartKind === 'd1' || chartKind === 'chandra' || chartKind === 'surya'
+        ? data.kundli.chart
+        : CHART_FIXTURES[chartKind].chart, ...fixture })
   }));
 }
+
+test('the page boundary routes every supported new chart to its locked source', () => {
+  for (const chartKind of supportedNewCharts) {
+    const html = render(chartKind);
+    const manifest = getKundliLayoutManifest(chartKind);
+    assert.match(html, new RegExp(`data-chart-id="${chartKind}"`));
+    assert.match(html, new RegExp(`data-reference-source-hash="${manifest.sourceHash}"`));
+    assert.match(html, /data-chart-canvas="true"/);
+    assert.match(html, /width:440px;height:440px/);
+    assert.match(html, /preserveAspectRatio="xMidYMid meet"/);
+    assert.doesNotMatch(html, /width:100%/);
+  }
+});
+
+test('D4 remains unavailable at the page boundary', () => {
+  const html = renderToStaticMarkup(createElement(KundliPage, {
+    data,
+    theme: defaultPageTheme(),
+    lang: 'en',
+    instanceId: 'integration-d4',
+    chartKind: 'd4',
+    chartFixture: CHART_FIXTURES.d4.chart,
+    ...fixture
+  }));
+  assert.match(html, /data-chart-id="d4"/);
+  assert.match(html, /data-chart-unavailable/);
+  assert.doesNotMatch(html, /data-reference-source-hash/);
+});
+
+test('reference integration preserves frame and decorative theme DOM', () => {
+  const artworkTheme = pageThemeFor(TEMPLATES.find((def) => def.layout === 'chitra')!);
+  const html = renderToStaticMarkup(createElement(KundliPage, {
+    data,
+    theme: artworkTheme,
+    lang: 'en',
+    instanceId: 'integration-artwork',
+    chartKind: 'd2',
+    frameSrc: 'data:image/svg+xml,test-frame',
+    chartFixture: CHART_FIXTURES.d2.chart,
+    ...fixture
+  }));
+  assert.match(html, /data-chart-frame="artwork"/);
+  assert.match(html, /data-chart-artwork="" data-chart-artwork-overlap="allowed"/);
+  assert.match(html, /aria-hidden="true"/);
+  assert.match(html, /data-chart-id="d2"/);
+});
 
 test('the page entry point selects the reference chart ID without changing the shell', () => {
   const d1 = render('d1');

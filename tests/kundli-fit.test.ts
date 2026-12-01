@@ -29,7 +29,7 @@ test('Dasha proof uses expanded fixture content and nested rendered fit checks',
   assert.ok(DASHA_FIXTURE.dasha.some((period) => period.subPeriod));
   const checker = readFileSync(new URL('../scripts/kundli-check.ts', import.meta.url), 'utf8');
   const proofRoute = readFileSync(new URL('../src/app/print/sample-kundli/[variant]/page.tsx', import.meta.url), 'utf8');
-  assert.match(proofRoute, /const chartKind: ChartKind = chart === 'd2' \? 'd2' : variant === 'dasha' \? 'dasha' : 'd1'/);
+  assert.match(proofRoute, /const chartKind: ChartKind = variant === 'dasha' \? 'dasha' : 'd1'/);
   assert.match(proofRoute, /DASHA_FIXTURE/);
   assert.match(checker, /data-chart-timeline/);
   assert.match(checker, /data-chart-detail/);
