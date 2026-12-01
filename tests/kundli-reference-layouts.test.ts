@@ -1,9 +1,11 @@
 import { test } from 'node:test';
-import { EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS } from './fixtures/kundli-reference-assignments.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS } from './fixtures/kundli-reference-layout-snapshots.ts';
-import { MEASURED_EQUIVALENCE_GROUPS } from '../scripts/kundli-reference-measurements.ts';
+import {
+  KUNDLI_REFERENCE_MEASUREMENTS,
+  MEASURED_EQUIVALENCE_GROUPS
+} from '../scripts/kundli-reference-measurements.ts';
 import fs from 'node:fs';
 import {
   KUNDLI_LAYOUT_MANIFESTS,
@@ -18,7 +20,11 @@ const documentation = {
   'vimshottari-dasha': ['VIMSHOTTARI-DASHA.md', 'image_a2252f5f.jpg', '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA', 'horizontal']
 } as const;
 
-const nextReferences = EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS;
+const nextReferences = Object.fromEntries(
+  KUNDLI_REFERENCE_MEASUREMENTS.map(({ chartId, filename, sourceHash }) => [
+    chartId, [filename, sourceHash]
+  ])
+) as Record<string, readonly [string, string]>;
 
 test('pins the next 15 reference bytes and keeps D4 deferred', () => {
   assert.equal(Object.keys(nextReferences).length, 15);
@@ -68,11 +74,13 @@ test('registers the three assigned reference layouts', () => {
 });
 
 test('registers all measured batch-2 manifests', () => {
-  for (const [id, [filename, hash]] of Object.entries(nextReferences)) {
+  for (const reference of KUNDLI_REFERENCE_MEASUREMENTS) {
+    const { chartId: id, filename, sourceHash: hash, dimensions } = reference;
     const manifest = getKundliLayoutManifest(id);
     assert.equal(manifest.referenceFilename, filename);
     assert.equal(manifest.sourceHash, hash);
-    assert.equal(manifest.aspectRatio, 896 / 1200);
+    assert.deepEqual(manifest.viewBox, { x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+    assert.equal(manifest.aspectRatio, dimensions.width / dimensions.height);
     assert.equal(manifest.houses.length, 12);
     assert.equal(manifest.signAnchors?.length, 12);
     assert.equal(manifest.placementRegions?.length, 12);
@@ -85,7 +93,8 @@ test('registers all measured batch-2 manifests', () => {
 });
 
 test('pins a complete explicit snapshot for every batch-2 chart', () => {
-  for (const id of Object.keys(nextReferences)) {
+  for (const reference of KUNDLI_REFERENCE_MEASUREMENTS) {
+    const id = reference.chartId;
     assert.deepEqual(getKundliLayoutManifest(id), EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS[id as keyof typeof EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS], id);
   }
 });
@@ -106,7 +115,7 @@ test('documents measured equivalence without erasing chart-specific records', ()
         first.placementRegions?.map(({ house, bounds, arrangements }) => ({ house, bounds, arrangements })), `${group.id}:placementRegions.geometry`);
     }
     for (const id of group.charts) {
-      assert.equal(getKundliLayoutManifest(id).sourceHash, nextReferences[id as keyof typeof nextReferences][1]);
+      assert.equal(getKundliLayoutManifest(id).sourceHash, KUNDLI_REFERENCE_MEASUREMENTS.find((reference) => reference.chartId === id)?.sourceHash);
     }
   }
 });

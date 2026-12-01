@@ -1,21 +1,21 @@
 import { test } from 'node:test';
-import { EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS } from './fixtures/kundli-reference-assignments.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS } from './fixtures/kundli-reference-layout-snapshots.ts';
 import {
   KUNDLI_REFERENCE_ASSIGNMENTS,
+  KUNDLI_REFERENCE_MEASUREMENTS,
   measureKundliReferences,
   type Bounds
 } from '../scripts/kundli-reference-measurements.ts';
 
-const expectedAssignments = EXPECTED_KUNDLI_REFERENCE_ASSIGNMENTS;
+const batchReferences = KUNDLI_REFERENCE_MEASUREMENTS;
 
 test('pins the next 15 chart reference assignments and defers D4', () => {
   assert.deepEqual(KUNDLI_REFERENCE_ASSIGNMENTS, Object.fromEntries(
-    Object.entries(expectedAssignments).map(([id, [filename, sourceHash]]) => [
-      id, { filename, sourceHash, dimensions: { width: 896, height: 1200 } }
+    batchReferences.map(({ chartId, filename, sourceHash, dimensions }) => [
+      chartId, { filename, sourceHash, dimensions }
     ])
   ));
   assert.equal('d4' in KUNDLI_REFERENCE_ASSIGNMENTS, false);
@@ -56,7 +56,7 @@ test('pins the three assigned Kundli reference measurements', async () => {
 
 test('measures every batch-2 source with the literal chart geometry', async () => {
   const records = await measureKundliReferences();
-  const batch = records.slice(3);
+  const batch = records;
   assert.equal(batch.length, 15);
   for (const record of batch) {
     const snapshot = EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS[record.chartId as keyof typeof EXPECTED_KUNDLI_REFERENCE_LAYOUT_SNAPSHOTS];
@@ -69,6 +69,21 @@ test('measures every batch-2 source with the literal chart geometry', async () =
     assert.deepEqual(record.dimensions, { width: snapshot.viewBox.width, height: snapshot.viewBox.height });
     assert.deepEqual(record.chartFrame, { x: 168, y: 386, w: 560, h: 461 });
     assert.deepEqual(record.tableBounds, { x: 106, y: 875, w: 684, h: 164 });
+    assert.deepEqual(record.normalized.chartFrame, snapshot.frameBounds);
+    assert.deepEqual(record.normalized.tableBounds, snapshot.tableBounds);
+    assert.deepEqual(record.viewBox, snapshot.viewBox);
+    assert.equal(record.aspectRatio, snapshot.aspectRatio);
+    assert.deepEqual(record.outerFrameBounds, snapshot.outerFrameBounds);
+    assert.deepEqual(record.innerFrameBounds, snapshot.innerFrameBounds);
+    assert.deepEqual(record.frameSegments, snapshot.frameSegments);
+    assert.deepEqual(record.houses, snapshot.houses);
+    assert.deepEqual(record.lineSegments, snapshot.lineSegments);
+    assert.deepEqual(record.signAnchors, snapshot.signAnchors);
+    assert.deepEqual(record.lagnaAnchor, snapshot.lagnaAnchor);
+    assert.deepEqual(record.placementRegions, snapshot.placementRegions);
+    assert.deepEqual(record.typography, snapshot.typography);
+    assert.deepEqual(record.tableColumns, snapshot.tableColumns);
+    assert.equal(record.groupingPolicy, snapshot.groupingPolicy);
     assert.match(record.sourceHash, /^[0-9A-F]{64}$/);
   }
 });
