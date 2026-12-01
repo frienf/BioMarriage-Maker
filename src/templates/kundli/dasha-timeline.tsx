@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
 import { buildDashaTimelineModel } from '../../lib/kundli/dasha.ts';
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
 import type { DashaPeriod } from '../../lib/kundli/types.ts';
 import type { PageTheme } from './page-theme.ts';
+import { getKundliLayoutManifest } from './layout-manifest.ts';
 
 type DashaTimelineProps = {
   periods?: readonly DashaPeriod[];
@@ -11,70 +11,75 @@ type DashaTimelineProps = {
   compact: boolean;
 };
 
-const timelineStyle = (count: number): CSSProperties => ({
-  display: 'grid',
-  gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
-  gap: 6,
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
-  borderTop: '1px solid var(--dasha-rule)'
-});
+const layout = getKundliLayoutManifest('vimshottari-dasha');
+const timeline = layout.dashaTimeline!;
+const measuredTimeline = timeline.bounds?.measured ? timeline.bounds : { measured: true, x: 108 / 896, y: 451 / 1200, width: 680 / 896, height: 174 / 1200 };
+const x = measuredTimeline.x * 896;
+const y = 20;
+const width = measuredTimeline.width * 896;
+const height = 110;
+const duration = (period: DashaPeriod) => Date.parse(period.end) - Date.parse(period.start);
 
-export function DashaTimeline({ periods, labels, theme, compact }: DashaTimelineProps) {
+export function DashaTimelineSVG({ periods, labels, theme, compact }: DashaTimelineProps) {
   const model = buildDashaTimelineModel(periods);
   if (model.status === 'unavailable') {
     return <p data-chart-unavailable data-dasha-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{labels.ui.unavailable}</p>;
   }
-
+  const total = model.periods.reduce((sum, period) => sum + duration(period), 0);
   const current = model.currentPeriod;
-  const tableLabel = labels.ui.dashaTitle;
   const summary = current
-    ? `${tableLabel}: ${labels.ui.currentPeriod} ${labels.graha[current.graha].name}${model.currentSubPeriod ? `; ${labels.ui.subPeriod} ${labels.graha[model.currentSubPeriod.graha].name}` : ''}`
-    : tableLabel;
+    ? `${labels.ui.dashaTitle}: ${labels.ui.currentPeriod} ${labels.graha[current.graha].name}${model.currentSubPeriod ? `; ${labels.ui.subPeriod} ${labels.graha[model.currentSubPeriod.graha].name}` : ''}`
+    : labels.ui.dashaTitle;
+  let cursor = x;
   return (
-    <div
-      data-dasha-timeline
-      role="group"
-      aria-label={summary}
-      className={`kundli-dasha-timeline${compact ? ' is-compact' : ''}`}
-      style={{ color: theme.ink, fontFamily: theme.body, fontSize: compact ? 11 : 13, height: '100%', overflow: 'hidden', '--dasha-rule': theme.rule } as CSSProperties}
-    >
-      <style>{'.kundli-dasha-timeline [data-chart-timeline]{min-width:0}.kundli-dasha-timeline [data-chart-timeline]>li>div:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;text-overflow:ellipsis}.kundli-dasha-timeline [data-current-pattern]{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;border:1px solid currentColor}@media(max-width:640px){.kundli-dasha-timeline [data-chart-timeline]{grid-template-columns:1fr!important}.kundli-dasha-timeline [data-chart-timeline]>li{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.kundli-dasha-timeline.is-compact [data-chart-timeline]>li{padding:2px!important;font-size:10px;line-height:1.05}.kundli-dasha-timeline.is-compact [data-current-pattern]{width:10px;height:10px}.kundli-dasha-timeline.is-compact [data-current-period]{font-size:9px}.kundli-dasha-timeline.is-compact [data-current-sub-period]{font-size:9px;line-height:1;margin-top:2px}.kundli-dasha-timeline.is-compact table{font-size:10px}.kundli-dasha-timeline.is-compact table th,.kundli-dasha-timeline.is-compact table td{padding:1px 2px!important}}'}</style>
-      <div data-dasha-method style={{ marginBottom: compact ? 5 : 8, textAlign: 'center', color: theme.accent, fontWeight: 600 }}>{labels.ui.dashaMethod}</div>
-      <ol data-chart-timeline style={timelineStyle(model.periods.length)}>
+    <svg data-dasha-timeline role="group" aria-label={summary} viewBox="0 0 896 300"
+      style={{ width: '100%', height: compact ? 220 : 300, color: theme.ink, fontFamily: theme.body }}>
+      <title>{summary}</title>
+      <desc>{labels.ui.dashaMethod}{model.currentSubPeriod ? `; ${labels.ui.subPeriod} ${labels.graha[model.currentSubPeriod.graha].name}` : ''}</desc>
+      <defs><pattern id="dasha-current" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="4" height="8" fill={theme.accent} />
+      </pattern></defs>
+      <text x="448" y="12" textAnchor="middle" fill={theme.accent} fontSize="14">{labels.ui.dashaMethod}</text>
+      <g data-chart-timeline>
         {model.periods.map((period, index) => {
+          const blockWidth = width * duration(period) / total;
           const isCurrent = period === current;
-          return (
-            <li key={`${period.graha}-${period.start}-${index}`} data-dasha-period={period.graha} aria-current={isCurrent ? 'true' : undefined} style={{ minWidth: 0, padding: compact ? '5px 4px' : '8px 6px', borderBottom: `1px solid ${theme.rule}`, textAlign: 'center' }}>
-              {isCurrent ? <span data-current-pattern aria-hidden="true" style={{ backgroundImage: `repeating-linear-gradient(135deg, transparent 0 3px, ${theme.accent} 3px 4px)` }} /> : null}
-              <strong>{labels.graha[period.graha].name}</strong>
-              {isCurrent ? <div data-current-period>{labels.ui.currentPeriod}</div> : null}
-              <div>{period.start} – {period.end}</div>
-              <div>{period.durationLabel}</div>
-              {isCurrent && model.currentSubPeriod ? (
-                <p data-current-sub-period style={{ gridColumn: '1 / -1', margin: '3px 0 0', textAlign: 'left' }}>
-                  <strong>{labels.ui.subPeriod}:</strong>{' '}
-                  {labels.graha[model.currentSubPeriod.graha].name} · {model.currentSubPeriod.start} – {model.currentSubPeriod.end} · {model.currentSubPeriod.durationLabel}
-                </p>
-              ) : null}
-            </li>
-          );
+          const block = <g key={`${period.graha}-${period.start}-${index}`} data-dasha-period={period.graha}
+            aria-current={isCurrent ? 'true' : undefined}>
+            <rect x={cursor} y={y} width={blockWidth} height={height} fill={isCurrent ? 'url(#dasha-current)' : 'none'} stroke={theme.rule}
+              data-current-pattern={isCurrent ? true : undefined} />
+            <text x={cursor + blockWidth / 2} y={y + 50} textAnchor="middle" fontWeight="700" fontSize="22" fill={theme.ink}>{labels.graha[period.graha].name}</text>
+            {isCurrent ? <text data-current-period x={cursor + blockWidth / 2} y={y + 75} textAnchor="middle" fontSize="14">{labels.ui.currentPeriod}</text> : null}
+            <text x={cursor + blockWidth / 2} y={y + 98} textAnchor="middle" fontSize="13">{period.durationLabel}</text>
+            <line x1={cursor} x2={cursor} y1={y + height} y2={y + height + 10} stroke={theme.rule} />
+            <text transform={`translate(${cursor + 4} ${y + height + 30}) rotate(-90)`} fontSize="12">{period.start}</text>
+          </g>;
+          cursor += blockWidth;
+          return block;
         })}
-      </ol>
-      <table data-dasha-period-table aria-label={tableLabel} style={{ width: '100%', marginTop: compact ? 7 : 10, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-        <caption data-dasha-table-caption style={{ textAlign: 'left', paddingBottom: 3 }}>{tableLabel}</caption>
-        <thead><tr>
-          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.grahaCol}</th>
-          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.datesCol}</th>
-          <th scope="col" style={{ textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui.durationCol}</th>
-        </tr></thead>
-        <tbody>{model.periods.map((period, index) => <tr key={`${period.graha}-${period.start}-${index}-row`}>
-          <td style={{ padding: '3px 4px' }}>{labels.graha[period.graha].name}</td>
-          <td style={{ padding: '3px 4px' }}>{period.start} – {period.end}</td>
-          <td style={{ padding: '3px 4px' }}>{period.durationLabel}</td>
-        </tr>)}</tbody>
-      </table>
-    </div>
+        <line x1={cursor} x2={cursor} y1={y + height} y2={y + height + 10} stroke={theme.rule} />
+        <text transform={`translate(${cursor + 4} ${y + height + 30}) rotate(-90)`} fontSize="12">{model.periods.at(-1)!.end}</text>
+      </g>
+    </svg>
   );
+}
+
+export function DashaTimeline(props: DashaTimelineProps) {
+  const model = buildDashaTimelineModel(props.periods);
+  if (model.status === 'unavailable') {
+    return <p data-chart-unavailable data-dasha-unavailable style={{ textAlign: 'center', fontSize: 15 }}>{props.labels.ui.unavailable}</p>;
+  }
+  const { labels, theme, compact } = props;
+  const tableLabel = labels.ui.dashaTitle;
+  return <div className={`kundli-dasha-timeline${compact ? ' is-compact' : ''}`} style={{ color: theme.ink, fontFamily: theme.body }}>
+    <DashaTimelineSVG {...props} />
+    <table data-dasha-period-table aria-label={tableLabel} style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+      <caption data-dasha-table-caption style={{ textAlign: 'left' }}>{tableLabel}</caption>
+      <thead><tr>{[['grahaCol', 'period'], ['datesCol', 'start'], ['datesCol', 'end'], ['durationCol', 'duration']].map(([label, id], index) =>
+        <th key={id} scope="col" style={{ width: `${(layout.tableColumns?.[index]?.widthRatio ?? 0.25) * 100}%`, textAlign: 'left', borderBottom: `1px solid ${theme.rule}` }}>{labels.ui[label as keyof typeof labels.ui]}</th>)}</tr></thead>
+      <tbody>{model.periods.map((period, index) => <tr key={`${period.graha}-${period.start}-${index}-row`}>
+        <td>{labels.graha[period.graha].name}</td><td>{period.start}</td><td>{period.end}</td><td>{period.durationLabel}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
 }

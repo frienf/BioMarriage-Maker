@@ -5,6 +5,7 @@ import { buildVimshottariPeriods, NAKSHATRA_SPAN } from '../src/lib/kundli/engin
 import { areDashaPeriodsValid, isValidDashaInstant } from '../src/lib/kundli/dasha-validation.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
 import type { DashaPeriod } from '../src/lib/kundli/types.ts';
+import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 
 const periods: DashaPeriod[] = [
   { graha: 'moon', start: '2044-04-12', end: '2054-04-12', durationLabel: '10 years' },
@@ -154,4 +155,17 @@ test('Vimshottari preserves ordering at sub-day precision', () => {
   });
   assert.ok(periods.length > 0);
   assert.ok(periods[0].end > periods[0].start);
+});
+
+test('Dasha manifest maps the exact reference and measured horizontal geometry', () => {
+  const manifest = getKundliLayoutManifest('vimshottari-dasha');
+  assert.equal(manifest.referenceFilename, 'image_a2252f5f.jpg');
+  assert.equal(manifest.sourceHash, '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA');
+  assert.equal(manifest.dashaTimeline?.axis, 'horizontal');
+  assert.deepEqual(manifest.dashaTimeline?.blocks.map(({ id }) => id), ['mercury', 'ketu', 'venus', 'sun', 'moon', 'mars', 'rahu']);
+  assert.deepEqual(manifest.dashaTimeline?.tickPositions, [0, 0.12, 0.24, 0.47, 0.56, 0.70, 0.80, 1]);
+  assert.deepEqual(manifest.tableColumns?.map(({ id }) => id), ['period', 'start', 'end', 'duration']);
+  assert.deepEqual(manifest.tableColumns?.map(({ widthRatio }) => widthRatio), [0.39, 0.21, 0.21, 0.19]);
+  assert.ok((manifest.dashaTimeline?.blocks ?? []).every(({ labelAnchor }) => labelAnchor?.measured));
+  assert.ok(manifest.typography?.titleToBody && manifest.typography.labelToBody);
 });

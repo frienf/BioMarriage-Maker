@@ -1,5 +1,6 @@
 import { D1_LAYOUT } from './layouts/d1.ts';
 import { D9_LAYOUT } from './layouts/d9.ts';
+import { VIMSHOTTARI_DASHA_LAYOUT } from './layouts/vimshottari-dasha.ts';
 
 export type KundliChartId = 'd1' | 'd9' | 'vimshottari-dasha';
 
@@ -30,10 +31,12 @@ export type TypographyRatios = Readonly<{
   lineHeight?: number;
 }>;
 export type TableColumn = Readonly<{ id: string; widthRatio?: number }>;
-export type DashaTimelineBlock = Readonly<{ id: string; bounds?: FrameBounds }>;
+export type DashaTimelineBlock = Readonly<{ id: string; bounds?: FrameBounds; labelAnchor?: FrameBounds }>;
 export type DashaTimeline = Readonly<{
   axis: 'horizontal' | 'vertical';
   blocks: readonly DashaTimelineBlock[];
+  bounds?: FrameBounds;
+  tickPositions?: readonly number[];
 }>;
 
 export type KundliLayoutManifest = Readonly<{
@@ -57,25 +60,10 @@ export type KundliLayoutManifest = Readonly<{
   dashaTimeline?: DashaTimeline;
 }>;
 
-const SOURCE_VIEW_BOX: ViewBox = { x: 0, y: 0, width: 896, height: 1200 };
-const SOURCE_ASPECT_RATIO = 896 / 1200;
-
-const dashaManifest: KundliLayoutManifest = {
-  id: 'vimshottari-dasha',
-  referenceFilename: 'image_a2252f5f.jpg',
-  viewBox: SOURCE_VIEW_BOX,
-  aspectRatio: SOURCE_ASPECT_RATIO,
-  houses: [],
-  dashaTimeline: {
-    axis: 'horizontal',
-    blocks: [{ id: 'mahadasha' }]
-  }
-};
-
 export const KUNDLI_LAYOUT_MANIFESTS: Readonly<Record<KundliChartId, KundliLayoutManifest>> = {
   d1: D1_LAYOUT,
   d9: D9_LAYOUT,
-  'vimshottari-dasha': dashaManifest
+  'vimshottari-dasha': VIMSHOTTARI_DASHA_LAYOUT
 };
 
 export function getKundliLayoutManifest(id: string): KundliLayoutManifest {
