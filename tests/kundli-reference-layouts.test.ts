@@ -50,3 +50,10 @@ test('rejects an unknown chart id', () => {
     /Unknown Kundli layout manifest: unknown/
   );
 });
+
+test('rejects inherited registry keys', () => {
+  assert.throws(
+    () => getKundliLayoutManifest('toString'),
+    /Unknown Kundli layout manifest: toString/
+  );
+});

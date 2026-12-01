@@ -73,7 +73,7 @@ export const KUNDLI_LAYOUT_MANIFESTS: Readonly<Record<KundliChartId, KundliLayou
 };
 
 export function getKundliLayoutManifest(id: string): KundliLayoutManifest {
-  if (!(id in KUNDLI_LAYOUT_MANIFESTS)) {
+  if (!Object.prototype.hasOwnProperty.call(KUNDLI_LAYOUT_MANIFESTS, id)) {
     throw new RangeError(`Unknown Kundli layout manifest: ${id}`);
   }
   return KUNDLI_LAYOUT_MANIFESTS[id as KundliChartId];
