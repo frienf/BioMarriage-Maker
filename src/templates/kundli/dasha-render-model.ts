@@ -30,8 +30,8 @@ export type DashaRenderModel = {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-const measuredOr = (bounds: FrameBounds | undefined, fallback: FrameBounds) =>
-  bounds?.measured ? bounds : fallback;
+const measuredOr = (bounds: FrameBounds | undefined, fallback: FrameBounds): { measured: true; x: number; y: number; width: number; height: number } =>
+  (bounds?.measured ? bounds : fallback) as { measured: true; x: number; y: number; width: number; height: number };
 
 export function buildDashaRenderModel(
   viewModel: DashaTimelineViewModel,

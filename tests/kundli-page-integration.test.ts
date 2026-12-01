@@ -12,8 +12,9 @@ import { CHART_FIXTURES, DASHA_FIXTURE } from '../src/lib/kundli/charts/fixtures
 import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 import { REFERENCE_CHART_SIZE, chartPageLayout } from '../src/templates/kundli/chart-layout.ts';
 import { selectSampleKundliChart } from '../src/app/print/sample-kundli/[variant]/chart-selection.ts';
+import type { Biodata } from '../src/lib/biodata.ts';
 
-const data = { fullName: 'Aarav Deshmukh', kundli: SAMPLE_MANUAL };
+const data = { fullName: 'Aarav Deshmukh', kundli: SAMPLE_MANUAL } as unknown as Biodata;
 const fixture = { fixture: true as const };
 
 const supportedNewCharts = ['chandra', 'surya', 'd2', 'd3', 'd7', 'd10', 'd12', 'd16',
@@ -29,7 +30,7 @@ function render(chartKind: 'd1' | 'd9' | 'dasha' | typeof supportedNewCharts[num
     ...(chartKind === 'dasha'
       ? { dashaFixture: DASHA_FIXTURE.dasha, ...fixture }
       : { chartFixture: chartKind === 'd1' || chartKind === 'chandra' || chartKind === 'surya'
-        ? data.kundli.chart
+        ? data.kundli!.chart
         : CHART_FIXTURES[chartKind].chart, ...fixture })
   }));
 }

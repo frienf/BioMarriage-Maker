@@ -11,7 +11,7 @@ import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
 import { D9_LAYOUT } from '../src/templates/kundli/layouts/d9.ts';
 import { D2_LAYOUT } from '../src/templates/kundli/layouts/d2.ts';
 import { validateChartFit } from '../src/templates/kundli/chart-fit-validator.ts';
-import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
+import { buildReferenceChartRenderModel, type RenderLabel } from '../src/templates/kundli/reference-render-model.ts';
 import { getKundliLayoutManifest } from '../src/templates/kundli/layout-manifest.ts';
 
 const model = (kundli: typeof SAMPLE_MANUAL) => buildChartViewModel(kundli, 'd1');
@@ -182,12 +182,13 @@ test('retains every adapted graha identity and degree in the render model', () =
       kundliLabels('en'), chartId, adaptBiodataTheme(defaultPageTheme())
     );
     assert.ok(render, chartId);
+    const renderModel = render!;
     for (const planet of data.planets) {
-      const label = render?.placements.flatMap((placement) => placement.labels)
+      const label: RenderLabel | undefined = renderModel.placements.flatMap((placement) => placement.labels)
         .find((item) => item.graha === planet.graha);
       assert.ok(label, `${chartId}:${planet.graha}`);
-      assert.equal(label?.text, planet.name);
-      assert.equal(label?.degree, planet.degree === undefined ? undefined : ` ${planet.degree}°`);
+      assert.equal(label!.text, planet.name);
+      assert.equal(label!.degree, planet.degree === undefined ? undefined : ` ${planet.degree}°`);
     }
   }
 });

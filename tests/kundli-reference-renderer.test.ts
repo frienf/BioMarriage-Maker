@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ReferenceLockedChart } from '../src/templates/kundli/reference-locked-chart.tsx';
 import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
 import { kundliLabels } from '../src/lib/kundli/labels.ts';
+import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
 import { buildChartViewModel } from '../src/lib/kundli/charts/view-model.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
 import { SAMPLE_DETAILED, SAMPLE_MANUAL } from '../src/lib/kundli/samples.ts';
@@ -50,7 +51,7 @@ function renderedPlanetLabels(html: string): RenderedPlanetLabel[] {
 
 test('rendered planet labels use the validator-selected positions', () => {
   const html = renderToStaticMarkup(createElement(ReferenceLockedChart, props));
-  const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', props.theme);
+  const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', adaptBiodataTheme(props.theme));
   assert.ok(renderModel);
 
   const expected = renderModel.placements.flatMap((placement) => placement.labels)
@@ -64,7 +65,7 @@ test('rendered planet labels use the validator-selected positions', () => {
 
 test('rendered labels preserve horizontal spacing selected for a multi-planet house', () => {
   const html = renderToStaticMarkup(createElement(ReferenceLockedChart, props));
-  const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', props.theme);
+  const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', adaptBiodataTheme(props.theme));
   assert.ok(renderModel);
 
   const horizontal = renderModel.placements.find((placement) =>
@@ -97,7 +98,7 @@ test('ReferenceLockedChart consumes manifest title typography in rendered output
       ...original,
       titleToBody: 2
     };
-    const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', props.theme);
+    const renderModel = buildReferenceChartRenderModel(props.model, labels, 'd1', adaptBiodataTheme(props.theme));
     assert.ok(renderModel);
     const html = renderToStaticMarkup(createElement(ReferenceLockedChart, props));
 
@@ -170,7 +171,7 @@ test('renders every supplied reference chart through its selected manifest', () 
     const model = buildChartViewModel(SAMPLE_MANUAL, chartId, chartFixture);
     const manifest = getKundliLayoutManifest(chartId);
     hashes.add(manifest.sourceHash!);
-    const renderModel = buildReferenceChartRenderModel(model, labels, chartId, props.theme);
+    const renderModel = buildReferenceChartRenderModel(model, labels, chartId, adaptBiodataTheme(props.theme));
     assert.ok(renderModel, chartId);
     assert.equal(renderModel.houses.length, manifest.houses.length);
     assert.equal(renderModel.signAnchors.length, manifest.signAnchors?.length);

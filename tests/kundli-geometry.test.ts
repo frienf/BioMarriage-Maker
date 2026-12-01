@@ -16,7 +16,7 @@ import {
   toCanonicalPoint
 } from '../src/templates/kundli/geometry.ts';
 import { buildReferenceChartRenderModel } from '../src/templates/kundli/reference-render-model.ts';
-import { validateChartFit } from '../src/templates/kundli/chart-fit-validator.ts';
+import { validateChartFit, type SelectedFitPlacement } from '../src/templates/kundli/chart-fit-validator.ts';
 import { adaptBiodataTheme } from '../src/templates/kundli/theme-adapter.ts';
 import { defaultPageTheme } from '../src/templates/kundli/page-theme.ts';
 import { D1_LAYOUT } from '../src/templates/kundli/layouts/d1.ts';
@@ -234,7 +234,9 @@ test('reference chart geometry transforms normalized manifest coordinates into t
       x: 448,
       y: layout.id === 'd1' ? 422.88 : 418.27
     });
-    const actual = toCanonicalBounds(layout.placementRegions![0].bounds!);
+    const bounds = layout.placementRegions![0].bounds!;
+    assert.ok(bounds.measured);
+    const actual = toCanonicalBounds(bounds);
     const expected = layout.id === 'd1'
       ? { x: 369.6, y: 510.47, width: 156.8, height: 78.37 }
       : { x: 397.6, y: 478.2, width: 100.8, height: 129.08 };
@@ -259,7 +261,7 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
       ? {
         lagna: 0,
         grahas: Object.fromEntries(Object.entries(SAMPLE_DETAILED.chart.grahas)
-          .map(([graha, position]) => [graha, { ...position, sign: 1, deg: undefined }]))
+          .map(([graha, position]) => [graha, { ...position, sign: 1, deg: undefined }])) as typeof SAMPLE_DETAILED.chart['grahas']
       }
       : undefined;
     const model = buildReferenceChartRenderModel(
@@ -327,7 +329,7 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
       box: toCanonicalBounds(placement.box)
     })));
     for (const placement of model.placements) {
-      const selected = fit.placements!.find((candidate) => candidate.house === placement.house)!;
+      const selected: SelectedFitPlacement = fit.placements!.find((candidate) => candidate.house === placement.house)!;
       assert.equal(placement.labels.length, selected.positions.length);
       placement.labels.forEach((label, index) => {
         assert.equal(label.x, selected.positions[index].x * CANONICAL_VIEWBOX.width);
@@ -336,6 +338,7 @@ test('reference builder returns validator-backed D1 and D9 geometry and dynamic 
     }
     for (const placement of model.placements) {
       const region = manifest.placementRegions!.find((item) => item.house === placement.house)!.bounds!;
+      assert.ok(region.measured);
       const regionBox = toCanonicalBounds(region);
       assert.ok(placement.box.x >= regionBox.x && placement.box.y >= regionBox.y);
       assert.ok(placement.box.x + placement.box.width <= regionBox.x + regionBox.width);

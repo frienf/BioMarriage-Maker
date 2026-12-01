@@ -231,6 +231,8 @@ test('Dasha typography line height is part of the emitted style contract', () =>
   const render = buildDashaRenderModel(buildDashaTimelineModel([periods[0]]),
     manifest, kundliLabels('en'));
   assert.equal(render.lineHeight, manifest.typography!.lineHeight);
-  assert.equal(render.table.height, manifest.dashaTimeline!.tableBounds!.height * manifest.viewBox.height);
+  const tableBounds = manifest.dashaTimeline!.tableBounds!;
+  assert.ok(tableBounds.measured);
+  assert.equal(render.table.height, tableBounds.height * manifest.viewBox.height);
   assert.notEqual(render.lineHeight, 1);
 });

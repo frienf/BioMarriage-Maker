@@ -96,7 +96,7 @@ export function validateChartFit(
 ): ChartFitResult {
   const labels = data.planets.map((planet) => planet.name);
   const diagnostics: FitDiagnostic[] = [];
-  const add = (reason: string, house: number | 'global' = 'global', affected = labels) =>
+  const add = (reason: string, house: number | 'global' = 'global', affected: readonly string[] = labels) =>
     diagnostics.push({ chartId: manifest.id, house, labels: [...affected], reason });
 
   if (data.status !== 'available' || data.diagnostics.length > 0) {
@@ -120,11 +120,11 @@ export function validateChartFit(
     }
   }
 
-  const explicit = options.placements ?? [];
-  const placements = explicit.length ? explicit : data.cells.flatMap((cell) => {
+  const explicit: readonly FitPlacement[] = options.placements ?? [];
+  const placements: readonly FitPlacement[] = explicit.length ? explicit : data.cells.flatMap((cell) => {
     if (cell.grahas.length === 0) return [];
     const cellLabels = data.planets.filter((planet) => planet.house === cell.house).map((planet) => planet.name);
-    return cellLabels.length ? [{ house: cell.house, labels: cellLabels }] : [];
+    return cellLabels.length ? [{ house: cell.house, labels: cellLabels as readonly string[], arrangement: undefined }] : [];
   });
   const signBoxes = (manifest.signAnchors ?? []).flatMap((anchor) => {
     const box = measured(anchor.labelBounds);
