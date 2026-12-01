@@ -12,6 +12,21 @@ const t = p(.5, 0), r = p(1, .5), m = p(.5, 1), l = p(0, .5), o = p(.5, .5);
 const u = p(.25, .25), v = p(.75, .25), w = p(.75, .75), z = p(.25, .75);
 const label = (x: number, y: number, width: number, height: number) =>
   ({ measured: true, x: X + x * W, y: Y + y * H, width: width * W, height: height * H } as const);
+const outerFrameBounds = { measured: true, x: X, y: Y, width: W, height: H } as const;
+const innerFrameBounds = {
+  measured: true, x: 174 / 896, y: 392 / 1200, width: 548 / 896, height: 449 / 1200
+} as const;
+const frameSegments: readonly LineSegment[] = [
+  q(a, b), q(b, c), q(c, d), q(d, a),
+  q({ x: innerFrameBounds.x, y: innerFrameBounds.y },
+    { x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y }),
+  q({ x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y },
+    { x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y + innerFrameBounds.height }),
+  q({ x: innerFrameBounds.x + innerFrameBounds.width, y: innerFrameBounds.y + innerFrameBounds.height },
+    { x: innerFrameBounds.x, y: innerFrameBounds.y + innerFrameBounds.height }),
+  q({ x: innerFrameBounds.x, y: innerFrameBounds.y + innerFrameBounds.height },
+    { x: innerFrameBounds.x, y: innerFrameBounds.y })
+];
 
 const houses: readonly HousePolygon[] = [
   { id: 'd1-house-1', points: [t, v, o, u], labelBounds: label(.36, .27, .28, .17) },
@@ -46,7 +61,10 @@ export const D1_LAYOUT: KundliLayoutManifest = {
   sourceHash: '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028',
   viewBox: { x: 0, y: 0, width: 896, height: 1200 },
   aspectRatio: 896 / 1200,
-  frameBounds: { measured: true, x: X, y: Y, width: W, height: H },
+  frameBounds: outerFrameBounds,
+  outerFrameBounds,
+  innerFrameBounds,
+  frameSegments,
   houses,
   lineSegments,
   signAnchors,

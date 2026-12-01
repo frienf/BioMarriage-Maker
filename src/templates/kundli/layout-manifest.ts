@@ -36,6 +36,9 @@ export type KundliLayoutManifest = Readonly<{
   viewBox: ViewBox;
   aspectRatio: number;
   frameBounds?: FrameBounds;
+  outerFrameBounds?: FrameBounds;
+  innerFrameBounds?: FrameBounds;
+  frameSegments?: readonly LineSegment[];
   sourceHash?: string;
   lineSegments?: readonly LineSegment[];
   houses: readonly HousePolygon[];
@@ -50,20 +53,6 @@ export type KundliLayoutManifest = Readonly<{
 
 const SOURCE_VIEW_BOX: ViewBox = { x: 0, y: 0, width: 896, height: 1200 };
 const SOURCE_ASPECT_RATIO = 896 / 1200;
-
-const houseSlots = (prefix: 'd1' | 'd9'): readonly HousePolygon[] =>
-  Array.from({ length: 12 }, (_, index) => ({ id: `${prefix}-house-${index + 1}` }));
-
-const chartManifest = (
-  id: 'd1' | 'd9',
-  referenceFilename: string
-): KundliLayoutManifest => ({
-  id,
-  referenceFilename,
-  viewBox: SOURCE_VIEW_BOX,
-  aspectRatio: SOURCE_ASPECT_RATIO,
-  houses: houseSlots(id)
-});
 
 const dashaManifest: KundliLayoutManifest = {
   id: 'vimshottari-dasha',

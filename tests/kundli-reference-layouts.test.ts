@@ -44,12 +44,34 @@ test('D1 and D9 use measured, bounded, independent geometry', () => {
 
   assert.deepEqual(d1.frameBounds, frame);
   assert.deepEqual(d9.frameBounds, frame);
+  const innerFrame = {
+    measured: true, x: 174 / 896, y: 392 / 1200, width: 548 / 896, height: 449 / 1200
+  };
+  for (const manifest of [d1, d9]) {
+    assert.deepEqual(manifest.outerFrameBounds, frame);
+    assert.deepEqual(manifest.innerFrameBounds, innerFrame);
+    assert.equal(manifest.frameSegments?.length, 8);
+    assert.deepEqual(manifest.frameSegments?.slice(0, 4), [
+      segment([0, 0], [1, 0]), segment([1, 0], [1, 1]),
+      segment([1, 1], [0, 1]), segment([0, 1], [0, 0])
+    ].map(([from, to]) => ({ from, to })));
+  }
   assert.equal(d1.sourceHash, '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028');
   assert.equal(d9.sourceHash, '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7');
   assert.notEqual(d1.sourceHash, d9.sourceHash);
   assert.ok(d1.lineSegments && d1.lineSegments.length > 0);
   assert.ok(d9.lineSegments && d9.lineSegments.length > 0);
+  const canonicalLines = [
+    [[0, 0], [1, 0]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[0, 1], [0, 0]],
+    [[.5, 0], [.5, .5]], [[1, .5], [.5, .5]], [[.5, 1], [.5, .5]], [[0, .5], [.5, .5]],
+    [[0, 0], [.5, .5]], [[1, 0], [.5, .5]], [[1, 1], [.5, .5]], [[0, 1], [.5, .5]],
+    [[.5, 0], [.25, .25]], [[.5, 0], [.75, .25]],
+    [[.5, 1], [.25, .75]], [[.5, 1], [.75, .75]]
+  ];
   for (const manifest of [d1, d9]) {
+    assert.deepEqual(manifest.lineSegments, canonicalLines.map(([from, to]) => ({
+      from: chartPoint(from as [number, number]), to: chartPoint(to as [number, number])
+    })));
     for (const segment of manifest.lineSegments ?? []) {
       for (const point of [segment.from, segment.to]) {
         assert.ok(point.x >= frame.x && point.x <= frame.x + frame.width);
@@ -63,12 +85,38 @@ test('D1 and D9 use measured, bounded, independent geometry', () => {
         assert.ok(point.y >= frame.y && point.y <= frame.y + frame.height);
       }
     }
+    assertHouseTopology(manifest.houses);
   }
   assert.equal(d1.groupingPolicy, 'inline-degree');
   assert.equal(d9.groupingPolicy, 'vertical-diamond-house');
   assert.notDeepEqual(d1.houses, d9.houses);
   assert.notDeepEqual(d1.signAnchors, d9.signAnchors);
 });
+
+function chartPoint([x, y]: [number, number]) {
+  return { x: 168 / 896 + x * (560 / 896), y: 386 / 1200 + y * (461 / 1200) };
+}
+
+function segment(from: [number, number], to: [number, number]) {
+  return [chartPoint(from), chartPoint(to)] as const;
+}
+
+function assertHouseTopology(houses: readonly { points?: readonly { x: number; y: number }[] }[]) {
+  const expected = [
+    [[.5, 0], [.75, .25], [.5, .5], [.25, .25]],
+    [[0, 0], [.5, 0], [.25, .25]], [[0, 0], [.25, .25], [0, .5]],
+    [[0, .5], [.25, .25], [.5, .5], [.25, .75]],
+    [[0, .5], [.25, .75], [0, 1]], [[0, 1], [.25, .75], [.5, 1]],
+    [[.5, 1], [.25, .75], [.5, .5], [.75, .75]],
+    [[.5, 1], [.75, .75], [1, 1]], [[1, 1], [.75, .75], [1, .5]],
+    [[1, .5], [.75, .75], [.5, .5], [.75, .25]],
+    [[1, .5], [.75, .25], [1, 0]], [[1, 0], [.75, .25], [.5, 0]]
+  ];
+  assert.deepEqual(houses.map((house) => house.points), expected.map((points) =>
+    points.map((point) => chartPoint(point as [number, number]))));
+  const center = chartPoint([.5, .5]);
+  assert.equal(houses.filter((house) => house.points?.some((point) => point.x === center.x && point.y === center.y)).length, 4);
+}
 
 test('sign anchors stay outside their label boxes', () => {
   for (const id of ['d1', 'd9'] as const) {
