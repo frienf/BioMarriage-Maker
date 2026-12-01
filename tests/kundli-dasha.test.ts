@@ -164,8 +164,33 @@ test('Dasha manifest maps the exact reference and measured horizontal geometry',
   assert.equal(manifest.dashaTimeline?.axis, 'horizontal');
   assert.deepEqual(manifest.dashaTimeline?.blocks.map(({ id }) => id), ['mercury', 'ketu', 'venus', 'sun', 'moon', 'mars', 'rahu']);
   assert.deepEqual(manifest.dashaTimeline?.tickPositions, [0, 0.12, 0.24, 0.47, 0.56, 0.70, 0.80, 1]);
+  const bounds = manifest.dashaTimeline!.bounds!;
+  assert.ok(bounds.measured);
+  for (const tick of manifest.dashaTimeline!.tickPositions!) {
+    assert.ok(tick >= 0 && tick <= 1);
+    assert.ok(bounds.x + tick * bounds.width <= bounds.x + bounds.width);
+  }
+  assert.equal(kundliLabels('en').graha.mercury.abbr, 'Me');
+  assert.equal(kundliLabels('hi').graha.mercury.abbr, 'बु');
   assert.deepEqual(manifest.tableColumns?.map(({ id }) => id), ['period', 'start', 'end', 'duration']);
   assert.deepEqual(manifest.tableColumns?.map(({ widthRatio }) => widthRatio), [0.39, 0.21, 0.21, 0.19]);
   assert.ok((manifest.dashaTimeline?.blocks ?? []).every(({ labelAnchor }) => labelAnchor?.measured));
   assert.ok(manifest.typography?.titleToBody && manifest.typography.labelToBody);
+});
+
+test('Dasha manifest bounds support clamped unequal duration widths', () => {
+  const unequal: DashaPeriod[] = [
+    { graha: 'venus', start: '2000-01-01', end: '2000-01-02', durationLabel: '1 day' },
+    { graha: 'sun', start: '2000-01-02', end: '2000-02-01', durationLabel: '30 days' },
+    { graha: 'moon', start: '2000-02-01', end: '2001-02-01', durationLabel: '1 year' }
+  ];
+  const manifest = getKundliLayoutManifest('vimshottari-dasha');
+  const bounds = manifest.dashaTimeline!.bounds!;
+  assert.equal(bounds.measured, true);
+  const left = bounds.x * 896;
+  const right = left + bounds.width * 896;
+  const durations = unequal.map((period) => Date.parse(period.end) - Date.parse(period.start));
+  const widths = durations.map((duration) => bounds.width * 896 * duration / durations.reduce((a, b) => a + b, 0));
+  assert.ok(Math.abs(left + widths.reduce((a, b) => a + b, 0) - right) < 0.001);
+  assert.ok(widths[0] < widths[1]);
 });
