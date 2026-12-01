@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   KUNDLI_LAYOUT_MANIFESTS,
   getKundliLayoutManifest,
@@ -7,6 +8,27 @@ import {
 } from '../src/templates/kundli/layout-manifest.ts';
 
 const ids = ['d1', 'd9', 'vimshottari-dasha'] as const;
+const documentation = {
+  d1: ['D1.md', 'image_84ea0f55.jpg', '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028', 'inline-degree'],
+  d9: ['D9.md', 'image_1fc34701.jpg', '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7', 'vertical-diamond-house'],
+  'vimshottari-dasha': ['VIMSHOTTARI-DASHA.md', 'image_a2252f5f.jpg', '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA', 'horizontal']
+} as const;
+
+test('documents the assigned layouts and evidence status', () => {
+  for (const id of ids) {
+    const [filename, source, hash, chartSpecific] = documentation[id];
+    const text = fs.readFileSync(`docs/kundali/layouts/${filename}`, 'utf8');
+    for (const required of [
+      source, hash, '896 × 1200', 'normalized', 'cropped chart reference region',
+      'exact geometry', 'sign anchors', 'planet label anchors', 'preferred grouping',
+      'typography ratios', 'table specification', 'immutable layout properties',
+      'theme-dependent properties', 'dynamic data properties', 'known reference defects',
+      'visual comparison screenshot/evidence paths', 'status', 'acceptance test results',
+      'remaining 15 chart docs are deferred'
+    ]) assert.match(text, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+    assert.match(text, new RegExp(chartSpecific.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+  }
+});
 
 test('registers the three assigned reference layouts', () => {
   assert.deepEqual(Object.keys(KUNDLI_LAYOUT_MANIFESTS), ids);
