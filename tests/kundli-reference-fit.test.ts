@@ -45,7 +45,8 @@ test('returns typed diagnostics instead of inventing unavailable data', () => {
     kundliLabels('en'),
     'd1'
   );
-  const invalid = adaptChartData(model(SAMPLE_MANUAL), kundliLabels('en'), 'not-a-chart' as never);
+  const invalid = adaptChartData(model(SAMPLE_MANUAL), kundliLabels('en'), 'not-a-chart');
+  const mismatch = adaptChartData(model(SAMPLE_MANUAL), kundliLabels('hi'), 'dasha');
 
   assert.equal(result.status, 'unavailable');
   assert.equal(result.planets.length, 0);
@@ -55,6 +56,15 @@ test('returns typed diagnostics instead of inventing unavailable data', () => {
   assert.equal(noLagna.cells.every((cell) => cell.sign === null), true);
   assert.equal(invalid.status, 'unavailable');
   assert.equal(invalid.diagnostics[0].code, 'invalid-chart-id');
+  assert.equal(invalid.diagnostics[0].message, 'This chart is not calculated yet.');
+  for (const locale of ['en', 'hi', 'mr'] as const) {
+    const localizedInvalid = adaptChartData(model(SAMPLE_MANUAL), kundliLabels(locale), 'not-a-chart');
+    assert.equal(localizedInvalid.diagnostics[0].message, kundliLabels(locale).ui.chartUnavailable);
+  }
+  assert.equal(mismatch.status, 'unavailable');
+  assert.equal(mismatch.planets.length, 0);
+  assert.equal(mismatch.diagnostics[0].code, 'chart-kind-mismatch');
+  assert.equal(mismatch.diagnostics[0].message, 'यह कुंडली अभी गणना नहीं की गई है।');
 });
 
 test('does not expose mutable source collections', () => {

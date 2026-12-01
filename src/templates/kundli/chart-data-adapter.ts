@@ -1,9 +1,9 @@
 import { GRAHAS, type Graha } from '../../lib/kundli/types.ts';
 import { CHART_KINDS, type ChartKind, type ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
-import { grahasByCell, signOfHouse } from './geometry.ts';
+import { grahasByCell, houseOfSign, signOfHouse } from './geometry.ts';
 
-export type ChartDiagnosticCode = 'invalid-chart-id' | 'missing-grahas' | 'missing-lagna';
+export type ChartDiagnosticCode = 'invalid-chart-id' | 'chart-kind-mismatch' | 'missing-grahas' | 'missing-lagna';
 export type ChartDiagnostic = Readonly<{ code: ChartDiagnosticCode; message: string }>;
 
 export type ChartPlanetRenderData = Readonly<{
@@ -38,11 +38,13 @@ const freeze = <T>(value: T): Readonly<T> => Object.freeze(value);
 export function adaptChartData(
   model: ChartViewModel,
   labels: KundliLabels,
-  chartId: ChartKind
+  chartId: ChartKind | string
 ): ChartRenderData {
   const validId = (CHART_KINDS as readonly string[]).includes(chartId);
   const diagnostics: ChartDiagnostic[] = [];
-  if (!validId) diagnostics.push({ code: 'invalid-chart-id', message: 'Unknown chart ID.' });
+  const kindMismatch = validId && model.kind !== chartId;
+  if (!validId) diagnostics.push({ code: 'invalid-chart-id', message: labels.ui.chartUnavailable });
+  if (kindMismatch) diagnostics.push({ code: 'chart-kind-mismatch', message: labels.ui.chartUnavailable });
   if (model.grahas === null) diagnostics.push({ code: 'missing-grahas', message: labels.ui.chartUnavailable });
   if (model.referenceLagna === null && model.grahas !== null) {
     diagnostics.push({ code: 'missing-lagna', message: labels.ui.noLagnaNote });
@@ -52,7 +54,8 @@ export function adaptChartData(
     sign: model.referenceLagna,
     label: labels.sign[model.referenceLagna] ?? ''
   });
-  const grahasByHouse = validId && model.grahas !== null ? grahasByCell(model, 'north') : new Map<number, Graha[]>();
+  const usable = validId && !kindMismatch;
+  const grahasByHouse = usable && model.grahas !== null ? grahasByCell(model, 'north') : new Map<number, Graha[]>();
   const cells = Array.from({ length: 12 }, (_, index) => {
     const house = index + 1;
     const sign = model.referenceLagna === null ? null : signOfHouse(house, model.referenceLagna);
@@ -63,7 +66,7 @@ export function adaptChartData(
       grahas: freeze([...(grahasByHouse.get(house) ?? [])])
     });
   });
-  const planets = model.grahas === null || !validId ? [] : GRAHAS.map((graha) => {
+  const planets = model.grahas === null || !usable ? [] : GRAHAS.map((graha) => {
     const position = model.grahas![graha];
     return freeze({
       graha,
@@ -71,7 +74,7 @@ export function adaptChartData(
       abbr: labels.graha[graha].abbr,
       sign: position.sign,
       signLabel: labels.sign[position.sign] ?? '',
-      house: model.referenceLagna === null ? null : ((position.sign - model.referenceLagna + 12) % 12) + 1,
+      house: model.referenceLagna === null ? null : houseOfSign(position.sign, model.referenceLagna),
       ...(position.deg === undefined ? {} : { degree: position.deg }),
       retrograde: position.retro === true
     });
