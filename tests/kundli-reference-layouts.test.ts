@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import {
   KUNDLI_LAYOUT_MANIFESTS,
@@ -9,7 +10,7 @@ import {
 
 const ids = ['d1', 'd9', 'vimshottari-dasha'] as const;
 const documentation = {
-  d1: ['D1.md', 'image_84ea0f55.jpg', '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028', 'inline-degree'],
+  d1: ['D1.md', 'image_84ea0f55.jpg', '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028B', 'inline-degree'],
   d9: ['D9.md', 'image_1fc34701.jpg', '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7', 'vertical-diamond-house'],
   'vimshottari-dasha': ['VIMSHOTTARI-DASHA.md', 'image_a2252f5f.jpg', '57CE53E3479E0EFB1CC40B6B2ECD54E07D880A073671990173F4698800D251FA', 'horizontal']
 } as const;
@@ -27,6 +28,20 @@ test('documents the assigned layouts and evidence status', () => {
       'remaining 15 chart docs are deferred'
     ]) assert.match(text, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
     assert.match(text, new RegExp(chartSpecific.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+  }
+});
+
+test('manifest source hashes match the assigned reference files', () => {
+  for (const id of ids) {
+    const [, source, hash] = documentation[id];
+    const manifest = getKundliLayoutManifest(id);
+    assert.equal(manifest.referenceFilename, source);
+    const actual = createHash('sha256')
+      .update(fs.readFileSync(`reference/Kundli/${source}`))
+      .digest('hex')
+      .toUpperCase();
+    assert.equal(actual, hash);
+    assert.equal(manifest.sourceHash, actual);
   }
 });
 
@@ -86,7 +101,7 @@ test('D1 and D9 use measured, bounded, independent geometry', () => {
     assertClosedJunctions(manifest.frameSegments?.slice(0, 4));
     assertClosedJunctions(manifest.frameSegments?.slice(4));
   }
-  assert.equal(d1.sourceHash, '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028');
+  assert.equal(d1.sourceHash, '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028B');
   assert.equal(d9.sourceHash, '12A3B9977503ACCA4361A647A4E63DAEEDB6D89A637DC5579BB1A0DE234842D7');
   assert.notEqual(d1.sourceHash, d9.sourceHash);
   assert.ok(d1.lineSegments && d1.lineSegments.length > 0);

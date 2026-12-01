@@ -62,7 +62,7 @@ const placementRegions = houses.map((house, index) => ({
 export const D1_LAYOUT: KundliLayoutManifest = {
   id: 'd1',
   referenceFilename: 'image_84ea0f55.jpg',
-  sourceHash: '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028',
+  sourceHash: '2EFE7885900EBF0D36DBD89054721A85755CF47D5A6EAA8D990A3418ED45028B',
   viewBox: { x: 0, y: 0, width: 896, height: 1200 },
   aspectRatio: 896 / 1200,
   frameBounds: outerFrameBounds,

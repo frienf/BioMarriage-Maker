@@ -47,6 +47,23 @@ Dynamic data properties are period names/order, start/end dates, durations,
 current-period state, translated labels, and table rows. Fixture block names
 are geometry labels, not production user data.
 
+### Date labels and current-period treatment
+
+Timeline date labels are renderer-generated tick labels, not fixed text from the
+JPG. The manifest supplies normalized tick positions
+`0,.12,.24,.47,.56,.70,.80,1`; the renderer clamps each position to `0..1`,
+maps it across the measured timeline box, and derives an ISO `YYYY-MM-DD` date
+from the first period start and the total period duration. Each date is centered
+on its tick, with a short rule below it, while each period's start/end dates and
+duration remain in the measured table below the timeline.
+
+The current period is identified by the data model and rendered with the
+`dasha-current` diagonal accent pattern, `aria-current="true"`, and a
+`Current period` label under the graha abbreviation. Non-current blocks have no
+pattern. The accent pattern is theme-dependent (`theme.accent`); block order,
+width proportions, label anchors, tick positions, and table placement remain
+manifest geometry.
+
 Known reference defects: the JPG is raster, its example dates are not a data
 contract, and the source/table measurements do not use exactly the same
 vertical bounds as the manifest timeline/table boxes. **Visual comparison screenshot/evidence paths:**
