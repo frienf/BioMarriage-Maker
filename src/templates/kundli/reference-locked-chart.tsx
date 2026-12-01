@@ -1,13 +1,13 @@
 import type { KundliLabels } from '../../lib/kundli/labels.ts';
 import type { ChartViewModel } from '../../lib/kundli/charts/types.ts';
 import type { DocLocale } from '../../lib/biodata.ts';
-import { adaptChartData } from './chart-data-adapter.ts';
+import { adaptChartData, type ChartRenderData } from './chart-data-adapter.ts';
 import { adaptBiodataTheme } from './theme-adapter.ts';
 import { getKundliLayoutManifest, type FrameBounds, type KundliChartId, type Point, type PlacementArrangement } from './layout-manifest.ts';
 import { validateChartFit } from './chart-fit-validator.ts';
 import type { PageTheme } from './page-theme.ts';
 import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
-import { estimateLabelWidth, toCanonicalBounds, toCanonicalPoint } from './geometry.ts';
+import { CANONICAL_VIEWBOX, estimateLabelWidth, toCanonicalBounds, toCanonicalPoint } from './geometry.ts';
 
 export type ReferenceLockedChartProps = {
   model: ChartViewModel;
@@ -20,6 +20,25 @@ export type ReferenceLockedChartProps = {
 const point = toCanonicalPoint;
 const points = (value: readonly Point[]) => value.map(point).map(({ x, y }) => `${x},${y}`).join(' ');
 const measured = (bounds: FrameBounds | undefined) => bounds?.measured ? bounds : undefined;
+
+export type RenderPlacement = {
+  house: number;
+  arrangement: PlacementArrangement;
+  fontPx: number;
+  box: ReturnType<typeof toCanonicalBounds>;
+  planets: ChartRenderData['planets'];
+};
+
+export type ReferenceChartRenderModel = {
+  viewBox: typeof CANONICAL_VIEWBOX;
+  preserveAspectRatio: 'xMidYMid meet';
+  houses: readonly string[];
+  frameSegments: ReadonlyArray<{ from: { x: number; y: number }; to: { x: number; y: number } }>;
+  signAnchors: ReadonlyArray<{ id: string; x: number; y: number }>;
+  lagnaAnchor?: Readonly<{ x: number; y: number }>;
+  placements: readonly RenderPlacement[];
+  data: ChartRenderData;
+};
 
 function placementBox(labels: readonly string[], region: Extract<FrameBounds, { measured: true }> | undefined, arrangement: PlacementArrangement,
   fontPx: number, manifestHeight: number, manifestWidth: number) {
@@ -36,64 +55,116 @@ function placementBox(labels: readonly string[], region: Extract<FrameBounds, { 
   return { x: region.x + (region.width - width) / 2, y: region.y + (region.height - lineHeight) / 2, width, height: lineHeight };
 }
 
-export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: ReferenceLockedChartProps) {
+function arrangementChoices(
+  placements: readonly { house: number; labels: readonly string[] }[],
+  manifest: ReturnType<typeof getKundliLayoutManifest>
+): PlacementArrangement[][] {
+  const choices = placements.map((placement) => {
+    const listed = manifest.placementRegions?.find((region) => region.house === placement.house)?.arrangements ?? [];
+    return placement.labels.length > 1 ? [...listed] : listed.slice(0, 1);
+  });
+  const result: PlacementArrangement[][] = [];
+  const visit = (index: number, current: PlacementArrangement[]) => {
+    if (index === choices.length) {
+      result.push([...current]);
+      return;
+    }
+    for (const choice of choices[index]) {
+      current.push(choice);
+      visit(index + 1, current);
+      current.pop();
+    }
+  };
+  visit(0, []);
+  return result;
+}
+
+export function buildReferenceChartRenderModel(
+  model: ChartViewModel, labels: KundliLabels, chartId: Extract<KundliChartId, 'd1' | 'd9'>
+): ReferenceChartRenderModel | undefined {
   const manifest = getKundliLayoutManifest(chartId);
   const data = adaptChartData(model, labels, chartId);
-  const tokens = adaptBiodataTheme(theme);
-  const placements = data.cells.filter((cell) => cell.grahas.length > 0).map((cell) => ({
+  const basePlacements = data.cells.filter((cell) => cell.grahas.length > 0).map((cell) => ({
     house: cell.house,
-    labels: data.planets.filter((planet) => planet.house === cell.house).map((planet) => planet.name),
-    box: { x: 0, y: 0, width: 0, height: 0 }
+    labels: data.planets.filter((planet) => planet.house === cell.house).map((planet) =>
+      `${planet.name}${planet.degree === undefined ? '' : ` ${planet.degree}°`}`)
   }));
-  const fitCandidates = [7, 5, 3, 2, 1].map((fontPx) => ({
-    fontPx,
-    result: validateChartFit(manifest, data, {
-      placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx
-    })
-  }));
-  const selected = fitCandidates.find((candidate) => candidate.result.ok);
-  if (data.status !== 'available' || !selected) {
+  if (data.status !== 'available') return undefined;
+  for (const fontPx of [7, 5, 3, 2, 1]) {
+    for (const arrangements of arrangementChoices(basePlacements, manifest)) {
+      const placements = basePlacements.map((placement, index) => ({
+        ...placement,
+        arrangement: arrangements[index],
+        box: { x: 0, y: 0, width: 0, height: 0 }
+      }));
+      const result = validateChartFit(manifest, data, {
+        placements, expectedPlanets: data.planets.map((planet) => planet.graha), fontPx
+      });
+      if (!result.ok) continue;
+      return {
+        viewBox: CANONICAL_VIEWBOX,
+        preserveAspectRatio: 'xMidYMid meet',
+        houses: manifest.houses.map((house) => points(house.points ?? [])),
+        frameSegments: (manifest.frameSegments ?? []).map((segment) => ({
+          from: point(segment.from), to: point(segment.to)
+        })),
+        signAnchors: (manifest.signAnchors ?? []).flatMap((anchor) => anchor.point
+          ? [{ id: anchor.id, ...point(anchor.point) }] : []),
+        lagnaAnchor: manifest.lagnaAnchor?.point ? point(manifest.lagnaAnchor.point) : undefined,
+        placements: placements.map((placement) => {
+          const region = measured(manifest.placementRegions?.find((item) => item.house === placement.house)?.bounds);
+          const fitBox = placementBox(placement.labels, region, placement.arrangement, fontPx,
+            manifest.viewBox.height, manifest.viewBox.width);
+          return {
+            house: placement.house,
+            arrangement: placement.arrangement,
+            fontPx,
+            box: toCanonicalBounds(fitBox!),
+            planets: data.planets.filter((planet) => planet.house === placement.house)
+          };
+        }),
+        data
+      };
+    }
+  }
+  return undefined;
+}
+
+export function ReferenceLockedChart({ model, labels, theme, locale, chartId }: ReferenceLockedChartProps) {
+  const manifest = getKundliLayoutManifest(chartId);
+  const renderModel = buildReferenceChartRenderModel(model, labels, chartId);
+  const tokens = adaptBiodataTheme(theme);
+  if (!renderModel) {
     return <p role="status" data-chart-unavailable>{labels.ui.chartUnavailable}</p>;
   }
 
   return (
     <svg role="img" aria-label={chartAriaLabel(model, labels)}
-      viewBox={`${manifest.viewBox.x} ${manifest.viewBox.y} ${manifest.viewBox.width} ${manifest.viewBox.height}`}
-      preserveAspectRatio="xMidYMid meet" width="440" height="440">
-      {manifest.frameSegments?.map((segment, index) => {
-        const from = point(segment.from), to = point(segment.to);
+      viewBox={`${renderModel.viewBox.x} ${renderModel.viewBox.y} ${renderModel.viewBox.width} ${renderModel.viewBox.height}`}
+      preserveAspectRatio={renderModel.preserveAspectRatio} width="440" height="440">
+      {renderModel.frameSegments.map((segment, index) => {
+        const from = segment.from, to = segment.to;
         return <line key={`frame-${index}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y}
           stroke={tokens.rule} strokeWidth="2" vectorEffect="non-scaling-stroke" />
       })}
-      {manifest.houses.map((house) => (
-        <polygon key={house.id} points={points(house.points ?? [])} fill={tokens.paper} stroke={tokens.rule}
+      {renderModel.houses.map((house, index) => (
+        <polygon key={manifest.houses[index].id} points={house} fill={tokens.paper} stroke={tokens.rule}
           strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
       ))}
-      {manifest.signAnchors?.map((anchor, index) => anchor.point ? (
-        <text key={anchor.id} data-sign-anchor={anchor.id} x={point(anchor.point).x} y={point(anchor.point).y}
+      {renderModel.signAnchors.map((anchor, index) => (
+        <text key={anchor.id} data-sign-anchor={anchor.id} x={anchor.x} y={anchor.y}
           textAnchor="middle" fontFamily={tokens.fontBody} fontSize="18" fill={tokens.ink}>
-          {String(((data.lagna?.sign ?? 0) + index) % 12 + 1)}
+          {String(((renderModel.data.lagna?.sign ?? 0) + index) % 12 + 1)}
         </text>
-      ) : null)}
-      {manifest.lagnaAnchor?.point && data.lagna ? (
-        <text data-lagna-marker x={point(manifest.lagnaAnchor.point).x} y={point(manifest.lagnaAnchor.point).y}
+      ))}
+      {renderModel.lagnaAnchor && renderModel.data.lagna ? (
+        <text data-lagna-marker x={renderModel.lagnaAnchor.x} y={renderModel.lagnaAnchor.y}
           textAnchor="middle" fontFamily={tokens.fontBody} fontSize="16" fontWeight={tokens.fontDisplayWeight} fill={tokens.accent}>
           {labels.ascAbbr}
         </text>
       ) : null}
-      {data.cells.map((cell) => {
-        const region = measured(manifest.placementRegions?.find((item) => item.house === cell.house)?.bounds);
-        if (!region || cell.grahas.length === 0) return null;
-        const planets = data.planets.filter((planet) => planet.house === cell.house);
-        const labelsForFit = planets.map((planet) => planet.name);
-        const fontPx = selected.fontPx;
-        const arrangement = manifest.placementRegions?.find((item) => item.house === cell.house)?.arrangements?.find(
-          (candidate) => placementBox(labelsForFit, region, candidate, selected.fontPx, manifest.viewBox.height, manifest.viewBox.width)
-        );
-        const fitBox = placementBox(labelsForFit, region, arrangement ?? 'reference', selected.fontPx,
-          manifest.viewBox.height, manifest.viewBox.width);
-        if (!fitBox) return null;
-        const box = toCanonicalBounds(fitBox);
+      {renderModel.placements.flatMap((placement) => {
+        const { box, planets, fontPx, arrangement } = placement;
         const lineHeight = 1.25 * fontPx;
         const top = box.y + (box.height - planets.length * lineHeight) / 2 + fontPx;
         const rowWidth = planets.reduce((sum, planet) => sum + estimateLabelWidth(

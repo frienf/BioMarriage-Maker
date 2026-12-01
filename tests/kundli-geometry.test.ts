@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   CHART_SIZE,
   CANONICAL_VIEWBOX,
@@ -232,6 +233,16 @@ test('normalized reference geometry is theme independent', () => {
   });
   assert.equal(geometry(D1_LAYOUT, 'light'), geometry(D1_LAYOUT, 'dark'));
   assert.equal(geometry(D9_LAYOUT, 'light'), geometry(D9_LAYOUT, 'dark'));
+});
+
+test('reference renderer JSX consumes the validator-backed render model', () => {
+  const source = readFileSync(new URL('../src/templates/kundli/reference-locked-chart.tsx', import.meta.url), 'utf8');
+  assert.match(source, /export function buildReferenceChartRenderModel/);
+  assert.match(source, /const renderModel = buildReferenceChartRenderModel/);
+  assert.match(source, /renderModel\.placements\.flatMap/);
+  assert.match(source, /if \(!renderModel\)/);
+  assert.doesNotMatch(source, /arrangements\?\.find\(/);
+  assert.doesNotMatch(source, /<image\b|<img\b/);
 });
 
 function pointInBox(point: Pt, box: Box): boolean {
