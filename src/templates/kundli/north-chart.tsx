@@ -5,6 +5,7 @@ import type { PageTheme } from './page-theme.ts';
 import type { DocLocale } from '../../lib/biodata.ts';
 import { chartAriaLabel } from '../../lib/kundli/chart-accessibility.ts';
 import { digits } from '../rows.ts';
+import { ReferenceLockedChart } from './reference-locked-chart.tsx';
 
 export type ChartProps = { model: ChartViewModel; labels: KundliLabels; theme: PageTheme; locale: DocLocale };
 
@@ -17,6 +18,9 @@ function signNumber(value: number, labels: KundliLabels, locale: DocLocale): str
 export { chartAriaLabel };
 
 export function NorthChart({ model, labels, theme, locale }: ChartProps) {
+  if (model.kind === 'd1' || model.kind === 'd9') {
+    return <ReferenceLockedChart model={model} labels={labels} theme={theme} locale={locale} chartId={model.kind} />;
+  }
   const byCell = grahasByCell(model, 'north');
   const lagna = model.referenceLagna;
 
