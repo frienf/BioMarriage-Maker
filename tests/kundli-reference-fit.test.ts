@@ -99,22 +99,32 @@ test('adapts PageTheme into appearance tokens', () => {
   assert.equal(tokens[0].fontDisplayWeight, themes[0].headWeight);
 });
 
-const projectD1Layout = () => ({
-  id: D1_LAYOUT.id,
-  viewBox: D1_LAYOUT.viewBox,
-  aspectRatio: D1_LAYOUT.aspectRatio,
-  frameBounds: D1_LAYOUT.frameBounds,
-  outerFrameBounds: D1_LAYOUT.outerFrameBounds,
-  innerFrameBounds: D1_LAYOUT.innerFrameBounds,
-  frameSegments: D1_LAYOUT.frameSegments,
-  houses: D1_LAYOUT.houses,
-  lineSegments: D1_LAYOUT.lineSegments,
-  signAnchors: D1_LAYOUT.signAnchors,
-  lagnaAnchor: D1_LAYOUT.lagnaAnchor,
-  typography: D1_LAYOUT.typography,
-  tableColumns: D1_LAYOUT.tableColumns,
-  groupingPolicy: D1_LAYOUT.groupingPolicy
-});
+type D1ChartComposition = {
+  layout: typeof D1_LAYOUT;
+  theme: ReturnType<typeof adaptBiodataTheme>;
+};
+
+const projectD1Layout = (composition: D1ChartComposition) => {
+  const { layout, theme } = composition;
+  assert.ok(theme.paper && theme.ink && theme.accent && theme.rule);
+
+  return {
+    id: layout.id,
+    viewBox: layout.viewBox,
+    aspectRatio: layout.aspectRatio,
+    frameBounds: layout.frameBounds,
+    outerFrameBounds: layout.outerFrameBounds,
+    innerFrameBounds: layout.innerFrameBounds,
+    frameSegments: layout.frameSegments,
+    houses: layout.houses,
+    lineSegments: layout.lineSegments,
+    signAnchors: layout.signAnchors,
+    lagnaAnchor: layout.lagnaAnchor,
+    typography: layout.typography,
+    tableColumns: layout.tableColumns,
+    groupingPolicy: layout.groupingPolicy
+  };
+};
 
 test('projects the same normalized D1 layout for every adapted theme', () => {
   const themes = [
@@ -122,13 +132,16 @@ test('projects the same normalized D1 layout for every adapted theme', () => {
     pageThemeFor(TEMPLATES.find((template) => template.slug === 'akash')!)
   ];
   const projected = themes.map((theme) => ({
-    tokens: adaptBiodataTheme(theme),
-    layout: projectD1Layout()
+    composition: {
+      layout: D1_LAYOUT,
+      theme: adaptBiodataTheme(theme)
+    } satisfies D1ChartComposition
   }));
 
-  assert.notDeepEqual(projected[0].tokens, projected[1].tokens);
-  assert.deepEqual(projected[0].layout, projected[1].layout);
-  assert.deepEqual(projected[0].layout, {
+  assert.notDeepEqual(projected[0].composition.theme, projected[1].composition.theme);
+  const layouts = projected.map(({ composition }) => projectD1Layout(composition));
+  assert.deepEqual(layouts[0], layouts[1]);
+  assert.deepEqual(layouts[0], {
     id: 'd1',
     viewBox: D1_LAYOUT.viewBox,
     aspectRatio: D1_LAYOUT.aspectRatio,
